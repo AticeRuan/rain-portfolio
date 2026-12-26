@@ -228,3 +228,14 @@ body {
     rgba(249, 248, 246, 0) 100%
   );
 }
+
+/* The project details modal on phones and in short windows. 90vh counts the
+   space behind the browser's toolbars, which pushed the links in the footer off
+   the screen, so size it from the visible height instead. */
+@media (max-width: 639px), (max-height: 639px) {
+  .portfolio-modal {
+    margin-top: 2rem;
+    margin-bottom: 4rem;
+    max-height: calc(min(var(--visual-viewport-height, 100dvh), 100dvh) - 6rem);
+  }
+}
