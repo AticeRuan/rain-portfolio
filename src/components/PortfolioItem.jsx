@@ -79,7 +79,7 @@ const PortfolioItem = ({ data }) => {
         isDismissable={true}
         backdrop="blur"
         placement="bottom-center"
-        scrollBehavior="outside"
+        scrollBehavior="inside"
         size="4xl"
         motionProps={{
           variants: {
@@ -104,9 +104,10 @@ const PortfolioItem = ({ data }) => {
           },
         }}
         classNames={{
-          body: 'py-6 max-h-[80vh] overflow-y-auto',
+          wrapper: 'overflow-hidden',
+          body: 'py-6 min-h-0 overflow-y-auto overscroll-contain',
           backdrop: 'bg-[#17352e]/60 backdrop-opacity-60',
-          base: 'portfolio-modal gouache-paper gouache-sheet max-h-[90vh]',
+          base: 'portfolio-modal gouache-paper gouache-sheet',
           closeButton: 'gouache-close',
           //   base: 'border-[#292f46] bg-[#19172c] dark:bg-[#19172c] text-[#a8b0d3]',
           //   header: 'border-b-[1px] border-[#292f46]',
@@ -125,7 +126,7 @@ const PortfolioItem = ({ data }) => {
                     : data.category}
                 </p>
               </ModalHeader>
-              <ModalBody className="flex flex-col gap-10 overflow-y-auto items-center ">
+              <ModalBody className="flex flex-col gap-10 items-center">
                 {data.category !== 'media' ? (
                   <Image
                     src={data.img}

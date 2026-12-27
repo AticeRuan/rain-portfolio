@@ -123,6 +123,12 @@ opened form without the roll animation.
 
 Keep the letter animation local to Contact and avoid real form submissions during testing.
 
+The Portfolio page leaves scrolling to the document, rather than putting the project list
+inside a full-height overflow container. The final invitation keeps a viewport-aware
+minimum height, so it and the footer fit on standard desktop sizes without inner scrolling;
+on smaller screens or with enlarged text, the content can grow naturally. Project detail
+modals scroll only their content area, while the title and link footer remain accessible.
+
 ## Integration and release
 
 The `next` branch combines the desktop closing-screen, resume page, home footer and latest

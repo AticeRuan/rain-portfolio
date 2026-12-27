@@ -37,12 +37,12 @@ const Portfolio = () => {
   return (
     <>
       <motion.div
-        className="h-full flex flex-col items-center justify-center overflow-x-hidden w-full "
+        className="portfolio-page flex w-full flex-col items-center"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 1, duration: 2.2 }}
       >
-        <div className="w-[90vw]  flex items-start justify-center mx-3 flex-col mt-10 gap-10">
+        <div className="w-[90%] flex items-start justify-center mx-3 flex-col mt-10 gap-10">
           <div className="relative">
             <h1
               className={`${brush.className} gouache-letters gouache-page-title font-semibold`}
@@ -115,7 +115,7 @@ const Portfolio = () => {
           )}
         </div>
         {/* last screen */}
-        <div className="portfolio-talk w-full h-screen relative flex flex-col gap-16 items-center justify-center text-center">
+        <div className="portfolio-talk w-full min-h-screen relative flex flex-col gap-16 items-center justify-center text-center">
           <SkyScene />
           <h1 className={`portfolio-talk-title relative font-semibold text-4xl mx-10 md:text-7xl  ${brush.className}`}>
             Let&apos;s talk about your project!

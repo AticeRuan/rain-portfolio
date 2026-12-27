@@ -1243,9 +1243,11 @@ body:has(.door-top) .floor-campervan {
 -- End Gouache Style
 */
 
-/* The project details modal on phones and in short windows. 90vh counts the
-   space behind the browser's toolbars, which pushed the links in the footer off
-   the screen, so size it from the visible height instead. */
+/* Only the modal body scrolls. Reserve its margins inside the visible
+   viewport so the heading, close control and project links stay reachable. */
+.portfolio-modal {
+  max-height: calc(min(var(--visual-viewport-height, 100dvh), 100dvh) - 8rem);
+}
 @media (max-width: 639px), (max-height: 639px) {
   .portfolio-modal {
     margin-top: 2rem;
@@ -1362,6 +1364,16 @@ body:has(.door-top) .floor-campervan {
   .contact-form input {
     margin-top: 0;
   }
+}
+
+/* Keep the projects, invitation and footer in the document's single scroll
+   flow. overflow-x:hidden would implicitly compute overflow-y:auto and create
+   an inner scroll container; the root already clips horizontal overflow. */
+.portfolio-page {
+  height: auto;
+  /* Clip drifting artwork horizontally without creating a vertical scroller. */
+  overflow-x: clip;
+  overflow-y: visible;
 }
 
 /* Keep each desktop closing scene and the shared footer within one viewport.
