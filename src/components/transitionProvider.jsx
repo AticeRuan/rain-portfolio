@@ -15,7 +15,7 @@ const TransitionProvider = ({ children }) => {
     <>
       {' '}
       <AnimatePresence>
-        <div key={pathName} className="w-screen h-auto area">
+        <div key={pathName} className="w-full h-auto area">
           <motion.div
             className="absolute  top-0 bottom-0 right-full h-screen w-screen z-[73] rounded-r-[100px] gouache-mint-wash"
             initial={{

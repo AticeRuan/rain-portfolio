@@ -115,7 +115,7 @@ const Portfolio = () => {
           )}
         </div>
         {/* last screen */}
-        <div className="w-screen h-screen relative flex flex-col gap-16 items-center justify-center text-center">
+        <div className="w-full h-screen relative flex flex-col gap-16 items-center justify-center text-center">
           <SkyScene />
           <h1 className={`relative font-semibold text-4xl mx-10 md:text-7xl  ${brush.className}`}>
             Let&apos;s talk about your project!

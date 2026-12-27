@@ -2,6 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
+/* clip, not hidden, so the page itself stays the only thing that scrolls */
+html {
+  overflow-x: clip;
+}
+
 body {
   /* the title font has one weight, so never let the browser fake a bold */
   font-synthesis-weight: none;
@@ -55,7 +60,8 @@ body {
 -- Start BackGround Animation 
 */
 .area {
-  width: 100vw;
+  /* not 100vw: that counts the scroll bar and lets the page slide sideways */
+  width: 100%;
   height: auto;
   position: absolute;
   z-index: -10;
@@ -836,7 +842,20 @@ body:has(.door-top) .floor-campervan {
   }
   .gouache-floor {
     align-items: flex-start;
-    min-height: 300px;
+    min-height: 178px;
+    margin-top: 1.5rem;
+    padding: 0 0.5rem 72px;
+    font-size: 0.7rem;
+    background-size: auto 72px;
+  }
+  .floor-penguin {
+    width: 138px;
+    bottom: 48px;
+  }
+  .floor-kiwi {
+    width: 88px;
+    bottom: 47px;
+    right: 24%;
   }
 }
 
