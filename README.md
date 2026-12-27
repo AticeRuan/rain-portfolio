@@ -82,3 +82,11 @@ The project is deployed with Vercel and connected to the GitHub repository. Chan
 
 This repository is actively maintained as both a personal portfolio and a practical project for improving modern web development, deployment and dependency-management workflows.
 
+
+## Resume
+
+The Resume navigation item opens `/resume`, a responsive HTML CV in the site’s gouache style.
+Edit `src/lib/resume/content.js` to update the resume. Both the page and the downloadable
+`Rain_Ruan_Resume.html` use the same content, semantic markup and styles. The download embeds
+the local fonts and painted textures, so it can be opened offline without the website.
+The first HTML edition retains the content from the former 2024 PDF pending Rain’s review.
