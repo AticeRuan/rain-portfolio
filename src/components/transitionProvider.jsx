@@ -16,7 +16,7 @@ const TransitionProvider = ({ children }) => {
       <AnimatePresence>
         <div key={pathName} className="w-screen h-auto area">
           <motion.div
-            className="absolute  top-0 bottom-0 right-full h-screen w-screen z-30 rounded-r-[100px] bg-[#E6F14A]"
+            className="absolute  top-0 bottom-0 right-full h-screen w-screen z-30 rounded-r-[100px] gouache-mint-wash"
             initial={{
               x: '100%',
               width: '100%',
@@ -32,13 +32,13 @@ const TransitionProvider = ({ children }) => {
             transition={{ duration: 0.8, ease: 'easeInOut' }}
           />
           <motion.div
-            className="absolute  top-0 bottom-0 right-full h-screen w-screen z-20 rounded-r-[100px] bg-[#ececec]"
+            className="absolute  top-0 bottom-0 right-full h-screen w-screen z-20 rounded-r-[100px] bg-[#fbf0d9]"
             initial={{ x: '100%', width: '100%' }}
             animate={{ x: 0, width: 0 }}
             transition={{ delay: 0.2, duration: 0.8, ease: 'easeInOut' }}
           />
           <motion.div
-            className="absolute  top-0 bottom-0 right-full h-screen w-screen  rounded-r-[100px] z-10 bg-[#2d2d2d]"
+            className="absolute  top-0 bottom-0 right-full h-screen w-screen  rounded-r-[100px] z-10 gouache-ink"
             initial={{ x: '100%', width: '100%' }}
             animate={{ x: 0, width: 0 }}
             transition={{ delay: 0.4, duration: 0.8, ease: 'easeInOut' }}

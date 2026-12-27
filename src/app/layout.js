@@ -1,10 +1,8 @@
-import { Inter, Montserrat } from 'next/font/google'
+import { hand } from '@/app/fonts'
 import './globals.css'
 import TransitionProvider from '../components/transitionProvider'
 import Raindrop from '@/components/raindrop'
 import { NextUIProvider } from '@nextui-org/system'
-const inter = Inter({ subsets: ['latin'] })
-const montserrat = Montserrat({ subsets: ['latin'], weight: ['500', '800'] })
 
 export const metadata = {
   title: 'Rain Ruan | Designer and Developer',
@@ -15,13 +13,33 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body className={montserrat.className}>
+      <body className={hand.className}>
         {' '}
         <NextUIProvider>
           {' '}
           <div>
-            <div className="fixed radial-gradient-lime w-full h-full  -z-20"></div>
-            <div className="fixed radial-gradient-blue w-full h-full  -z-20"></div>
+            <div className="fixed gouache-wall w-full h-full  -z-20"></div>
+            {/* gives the big titles a hand-painted edge */}
+            <svg className="absolute w-0 h-0" aria-hidden="true">
+              <filter id="gouache-edge" x="-2%" y="-5%" width="104%" height="110%">
+                <feTurbulence
+                  type="fractalNoise"
+                  baseFrequency="0.045"
+                  numOctaves="2"
+                  seed="7"
+                />
+                <feDisplacementMap in="SourceGraphic" scale="7" />
+              </filter>
+              <filter id="gouache-edge-small">
+                <feTurbulence
+                  type="fractalNoise"
+                  baseFrequency="0.09"
+                  numOctaves="2"
+                  seed="7"
+                />
+                <feDisplacementMap in="SourceGraphic" scale="3" />
+              </filter>
+            </svg>
             <TransitionProvider>
               {' '}
               {children}

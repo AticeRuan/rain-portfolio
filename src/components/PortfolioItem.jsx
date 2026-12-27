@@ -1,6 +1,6 @@
 import React from 'react'
 import Image from 'next/image'
-import { Barlow } from 'next/font/google'
+import { hand } from '@/app/fonts'
 import {
   Modal,
   ModalContent,
@@ -18,10 +18,6 @@ import Youtube from './svg/youtube'
 
 import { generateBlurPlaceholder } from '@/lib/generateBlurPlaceholder'
 
-const barlow = Barlow({
-  subsets: ['latin'],
-  weight: ['200', '400', '600', '900'],
-})
 
 const PortfolioItem = ({ data }) => {
   const { isOpen, onOpen, onOpenChange } = useDisclosure()
@@ -37,7 +33,7 @@ const PortfolioItem = ({ data }) => {
   return (
     <>
       <div
-        className=" flex flex-col gap-3 items-center justify-center group hover:cursor-pointer w-[300px] h-[300px]"
+        className="gouache-paper gouache-pinned flex flex-col gap-3 items-center justify-center group hover:cursor-pointer w-[280px] sm:w-[310px] h-[290px] px-6 pt-10 pb-6"
         onClick={onOpen}
       >
         {data.category !== 'media' ? (
@@ -48,15 +44,15 @@ const PortfolioItem = ({ data }) => {
             height={600}
             placeholder="blur"
             blurDataURL={generateBlurPlaceholder()}
-            className="rounded-lg object-cover group-hover:scale-105 transition-transform duration-[0.8s] hover:cursor-pointer w-[500px] h-[200px] bg-white"
+            className="rounded-sm object-cover group-hover:scale-105 transition-transform duration-[0.8s] hover:cursor-pointer w-full h-[170px] bg-white"
           />
         ) : (
           <iframe
-            className="hover:filter-none filter brightness-50 h-[200px] group-hover:scale-105 ransition-transform duration-[0.8s] hover:cursor-pointer rounded-lg object-cover "
+            className="hover:filter-none filter brightness-50 w-full h-[170px] group-hover:scale-105 ransition-transform duration-[0.8s] hover:cursor-pointer rounded-sm object-cover "
             src={data.img}
           ></iframe>
         )}
-        <p className={`${barlow.className} capitalize text-sm text-center`}>
+        <p className={`${hand.className} capitalize font-semibold text-base leading-tight text-center`}>
           {data.title}
         </p>
       </div>
@@ -92,8 +88,9 @@ const PortfolioItem = ({ data }) => {
         }}
         classNames={{
           body: 'py-6 max-h-[80vh] overflow-y-auto',
-          backdrop: 'bg-[#292f46]/50 backdrop-opacity-40',
-          base: 'portfolio-modal max-h-[90vh]',
+          backdrop: 'bg-[#17352e]/60 backdrop-opacity-60',
+          base: 'portfolio-modal gouache-paper gouache-sheet max-h-[90vh]',
+          closeButton: 'gouache-close',
           //   base: 'border-[#292f46] bg-[#19172c] dark:bg-[#19172c] text-[#a8b0d3]',
           //   header: 'border-b-[1px] border-[#292f46]',
           //   footer: 'border-t-[1px] border-[#292f46]',
@@ -102,16 +99,16 @@ const PortfolioItem = ({ data }) => {
         <ModalContent>
           {(onClose) => (
             <>
-              <ModalHeader className="flex flex-col md:flex-row md:gap-4 radial-gradient-blue">
+              <ModalHeader className="flex flex-col md:flex-row md:gap-4 md:items-center">
                 <p className="captalize text-xl">{data.title}</p>
 
-                <p className="text-sm uppercase text-white animate-pulse bg-[#cace64] w-fit h-fit py-1 px-2  rounded-tl-lg rounded-br-lg">
+                <p className="gouache-chip gouache-mint text-xs uppercase animate-pulse w-fit h-fit">
                   {data.category === 'media'
                     ? 'media production'
                     : data.category}
                 </p>
               </ModalHeader>
-              <ModalBody className="radial-gradient-lime flex flex-col gap-10 overflow-y-auto items-center ">
+              <ModalBody className="flex flex-col gap-10 overflow-y-auto items-center ">
                 {data.category !== 'media' ? (
                   <Image
                     src={data.img}
@@ -127,7 +124,7 @@ const PortfolioItem = ({ data }) => {
                   ></iframe>
                 )}
                 {data.hashtag && (
-                  <p className="text-[#7c7f1b] font-semibold w-full">
+                  <p className="text-[#b3231f] font-semibold w-full">
                     {data.hashtag}
                   </p>
                 )}
@@ -135,7 +132,7 @@ const PortfolioItem = ({ data }) => {
                 <div className="flex gap-3 flex-wrap w-full">
                   {data.skills.map((skill, index) => (
                     <div
-                      className="rounded p-2 text-[.6rem]  bg-black md:text-[.8rem] text-[#cace64] hover:bg-[#cace64] hover:text-black font-semibold transition-all duration-500 hover:cursor-pointer"
+                      className="gouache-chip gouache-yellow text-[.7rem] md:text-[.8rem] font-semibold transition-all duration-500 hover:cursor-pointer"
                       key={index}
                     >
                       {skill}

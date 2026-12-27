@@ -9,7 +9,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import Circle from './svg/circle'
 import BackToTopButton from './backToTopButton'
-import { Barlow } from 'next/font/google'
+import { brush } from '@/app/fonts'
 import {
   Modal,
   ModalContent,
@@ -21,7 +21,6 @@ import {
 } from '@nextui-org/react'
 import SingleDrop from './svg/singleDrop'
 
-const barlow = Barlow({ subsets: ['latin'], weight: ['200', '400', '600'] })
 const MobilePortfolio = () => {
   const developmentItems = [
     {
@@ -273,17 +272,17 @@ const MobilePortfolio = () => {
             onClick={(e) => smoothScroll(e, 'media')}
           >
             <h1
-              className={`${barlow.className} font-bold text-lg   opacity-50 mb-2 md:mb-0 `}
+              className={`${brush.className} font-bold text-lg   opacity-50 mb-2 md:mb-0 `}
             >
               Media Production
             </h1>
           </Link>
-          <h1 className={`font-bold text-4xl  mb-3 ${barlow.className} `}>
+          <h1 className={`font-bold text-4xl  mb-3 ${brush.className} `}>
             Development
           </h1>
           <Link href="/portfolio/#des" onClick={(e) => smoothScroll(e, 'des')}>
             <h1
-              className={`${barlow.className} font-bold text-lg   opacity-50 mb-2 md:mb-0 `}
+              className={`${brush.className} font-bold text-lg   opacity-50 mb-2 md:mb-0 `}
             >
               Design
             </h1>
@@ -384,12 +383,12 @@ const MobilePortfolio = () => {
           {' '}
           <Link href="/portfolio/#dev" onClick={(e) => smoothScroll(e, 'dev')}>
             <h1
-              className={`${barlow.className} font-bold text-lg   opacity-50 mb-2 md:mb-0 `}
+              className={`${brush.className} font-bold text-lg   opacity-50 mb-2 md:mb-0 `}
             >
               Development
             </h1>
           </Link>
-          <h1 className={`font-bold text-4xl  mb-3 ${barlow.className} `}>
+          <h1 className={`font-bold text-4xl  mb-3 ${brush.className} `}>
             Design
           </h1>
           <Link
@@ -397,7 +396,7 @@ const MobilePortfolio = () => {
             onClick={(e) => smoothScroll(e, 'media')}
           >
             <h1
-              className={`${barlow.className} font-bold text-lg   opacity-50 mb-2 md:mb-0 `}
+              className={`${brush.className} font-bold text-lg   opacity-50 mb-2 md:mb-0 `}
             >
               Media Production
             </h1>
@@ -498,17 +497,17 @@ const MobilePortfolio = () => {
           {' '}
           <Link href="portfolio/#des" onClick={(e) => smoothScroll(e, 'des')}>
             <h1
-              className={`${barlow.className} font-bold text-lg   opacity-50 mb-2 md:mb-0 `}
+              className={`${brush.className} font-bold text-lg   opacity-50 mb-2 md:mb-0 `}
             >
               Design
             </h1>
           </Link>
-          <h1 className={`font-bold text-4xl  mb-3 ${barlow.className} `}>
+          <h1 className={`font-bold text-4xl  mb-3 ${brush.className} `}>
             Media Production
           </h1>
           <Link href="portfolio/#dev" onClick={(e) => smoothScroll(e, 'dev')}>
             <h1
-              className={`${barlow.className} font-bold text-lg   opacity-50 mb-2 md:mb-0 `}
+              className={`${brush.className} font-bold text-lg   opacity-50 mb-2 md:mb-0 `}
             >
               Development
             </h1>
@@ -583,7 +582,7 @@ const MobilePortfolio = () => {
       </div>
       {/* last screen */}
       <div className="w-screen h-screen flex flex-col gap-16 items-center justify-center text-center md:hidden ">
-        <h1 className={`text-4xl mx-10 md:text-7xl  ${barlow.className}`}>
+        <h1 className={`text-4xl mx-10 md:text-7xl  ${brush.className}`}>
           Let&apos;s talk about your project!
         </h1>
         <div className="relative">

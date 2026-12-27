@@ -2,11 +2,9 @@
 import React from 'react'
 import { motion } from 'framer-motion'
 import { useState, useRef } from 'react'
-import { Barlow } from 'next/font/google'
-const barlow = Barlow({
-  subsets: ['latin'],
-  weight: ['200', '400', '600', '900'],
-})
+import { brush } from '@/app/fonts'
+import Drawing from '@/components/gouache/drawing'
+import SleepingCat from '@/components/gouache/sleepingCat'
 const Contact = () => {
   const [success, setSuccess] = useState(false)
   const [error, setError] = useState(false)
@@ -30,7 +28,8 @@ const Contact = () => {
     >
       <div className="min-h-[calc(100vh-6rem)] flex flex-col lg:flex-row px-4 sm:px-8 md:px-12 lg:px-20 xl:px-48 pt-2 md:pt-15">
         {/* text container */}
-        <div className="min-h-1/2 my-20 lg:my-0 lg:w-1/2 flex items-center justify-center text-6xl">
+        <div className="min-h-1/2 my-20 lg:my-0 lg:w-1/2 flex flex-col gap-8 items-center justify-center text-7xl md:text-8xl font-semibold">
+          <Drawing name="sheep" className="hello-sheep" />
           <motion.div>
             {text.split('').map((letter, index) => (
               <motion.span
@@ -42,7 +41,7 @@ const Contact = () => {
                   repeat: Infinity,
                   delay: index * 0.1,
                 }}
-                className={barlow.className}
+                className={brush.className}
               >
                 {letter}
               </motion.span>
@@ -51,21 +50,22 @@ const Contact = () => {
         </div>
         {/* form container */}
         <motion.div
-          className="h-full lg:w-1/2 bg-blue-50/30 shadow-lg ring-1 ring-black/5  rounded-xl backdrop-blur-md flex items-center justify-center lg:mt-[10vh]"
+          className="h-full lg:w-1/2 gouache-paper relative flex items-center justify-center mt-8 lg:mt-[14vh]"
           initial={{ y: '100vh' }}
           animate={{ y: '0' }}
           transition={{ duration: 1, delay: 1 }}
         >
+          <SleepingCat className="letter-cat" />
           <form
             ref={form}
-            className="text-lg md:text-lg flex flex-col gap-20 justify-center p-20 md:p-24 z-50 w-10/12"
+            className="text-lg md:text-lg flex flex-col gap-20 justify-center px-4 py-20 md:p-24 z-50 w-10/12"
             action="https://formsubmit.co/rainryy@gmail.com"
             method="POST"
           >
             <span>Dear Rain,</span>
             <textarea
               rows={6}
-              className="bg-transparent border-b-2 border-b-black outline-none resize-none"
+              className="bg-transparent border-b-2 border-b-[#17352e] outline-none resize-none"
               value={message}
               name="message"
               onChange={(e) => setMessage(e.target.value)}
@@ -75,23 +75,23 @@ const Contact = () => {
               value={email}
               type="text"
               onChange={(e) => setEmail(e.target.value)}
-              className="bg-transparent border-b-2 border-b-black outline-none z-50 mt-[-4rem]"
+              className="bg-transparent border-b-2 border-b-[#17352e] outline-none z-50 mt-[-4rem]"
               name="email"
             />
             <span>Regards</span>
             <button
               type="submit"
-              className="bg-[#E6F14A] rounded font-semibold text-gray-800 p-4"
+              className="gouache-button gouache-red font-semibold"
             >
               Send
             </button>
             {success && (
-              <span className="text-green-600 font-semibold">
+              <span className="text-[#2f7450] font-semibold">
                 Your message has been sent successfully!
               </span>
             )}
             {error && (
-              <span className="text-red-600 font-semibold">
+              <span className="text-[#cf3027] font-semibold">
                 Something went wrong!
               </span>
             )}
