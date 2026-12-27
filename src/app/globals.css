@@ -413,6 +413,7 @@ body {
   position: relative;
 }
 .gouache-pinned::before {
+  background-image: var(--portfolio-pin, url('/paint/mag_red.webp'));
   top: -8px;
   left: calc(50% - 20px);
   width: 40px;
@@ -423,15 +424,6 @@ body {
 }
 .gouache-pinboard > :nth-child(3n + 2) {
   transform: rotate(1.4deg);
-}
-.gouache-pinboard > :nth-child(4n + 2)::before {
-  background-image: url('/paint/mag_blue.webp');
-}
-.gouache-pinboard > :nth-child(4n + 3)::before {
-  background-image: url('/paint/mag_yel.webp');
-}
-.gouache-pinboard > :nth-child(4n)::before {
-  background-image: url('/paint/mag_green.webp');
 }
 .gouache-big-magnet {
   color: #fff;

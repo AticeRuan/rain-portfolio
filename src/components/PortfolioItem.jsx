@@ -19,6 +19,22 @@ import Youtube from './svg/youtube'
 import { generateBlurPlaceholder } from '@/lib/generateBlurPlaceholder'
 
 
+const colours = ['red', 'yel', 'blue', 'green']
+
+function pinColourForId(id) {
+  let hash = 2166136261
+  for (const character of String(id)) {
+    hash = Math.imul(hash ^ character.charCodeAt(0), 16777619)
+  }
+  // Mix the high and low bits so sequential MongoDB IDs do not form a colour cycle.
+  hash ^= hash >>> 16
+  hash = Math.imul(hash, 0x85ebca6b)
+  hash ^= hash >>> 13
+  hash = Math.imul(hash, 0xc2b2ae35)
+  hash ^= hash >>> 16
+  return colours[(hash >>> 0) % colours.length]
+}
+
 const PortfolioItem = ({ data }) => {
   const { isOpen, onOpen, onOpenChange } = useDisclosure()
 
@@ -34,6 +50,7 @@ const PortfolioItem = ({ data }) => {
     <>
       <div
         className="gouache-paper gouache-pinned flex flex-col gap-3 items-center justify-center group hover:cursor-pointer w-[280px] sm:w-[310px] h-[290px] px-6 pt-10 pb-6"
+        style={{ '--portfolio-pin': `url('/paint/mag_${pinColourForId(data._id)}.webp')` }}
         onClick={onOpen}
       >
         {data.category !== 'media' ? (

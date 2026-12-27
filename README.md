@@ -111,3 +111,7 @@ Keep the letter animation local to Contact and avoid real form submissions durin
 The `next` branch combines the desktop closing-screen, HTML resume, home footer and latest
 diagonal contact-letter updates. Overlapping layout rules use the newer tested implementations
 rather than stacking conflicting rules. Preview only until Rain approves production release.
+
+## Portfolio pinboard
+
+Project pins use a stable pseudorandom colour derived from each project's ID. The four existing painted magnets are retained, with no positional colour cycle; filtering and sorting keep each project's assigned colour.
