@@ -129,11 +129,11 @@ const Homepage = () => {
           <DownArrow />
         </motion.div>
         {/* text */}
-        <div className="relative flex flex-col justify-center items-center ">
+        <div className="home-intro-scene desktop-composition relative flex flex-col justify-center items-center ">
           {' '}
           <div
             id="text"
-            className="gouache-paper gouache-magnet w-[94vw] md:w-[88vw] lg:w-[74vw] xl:w-[62vw] max-w-5xl flex flex-col gap-8 px-8 pt-16 pb-12 md:px-16 md:pt-20 md:pb-16 justify-center relative z-10"
+            className="home-intro-paper gouache-paper gouache-magnet w-[94vw] md:w-[88vw] lg:w-[74vw] xl:w-[62vw] max-w-5xl flex flex-col gap-8 px-8 pt-16 pb-12 md:px-16 md:pt-20 md:pb-16 justify-center relative z-10"
           >
             {' '}
             <div ref={introRef}>
@@ -156,7 +156,7 @@ const Homepage = () => {
                 Welcome! I&apos;m thrilled to have you here.
               </motion.p>
             </div>
-            <div ref={contentRef} className="flex flex-col gap-8">
+            <div ref={contentRef} className="home-intro-content flex flex-col gap-8">
               <motion.p
                 initial={{ opacity: 0, y: '50%' }}
                 animate={isContentInView ? { y: 0, opacity: 1 } : {}}
@@ -181,7 +181,7 @@ const Homepage = () => {
               </motion.p>
               <div
                 ref={skillTagRef}
-                className="flex gap-2 md:gap-3 flex-wrap cursor-pointer w-full"
+                className="home-intro-skills flex gap-2 md:gap-3 flex-wrap cursor-pointer w-full"
               >
                 {skills.map((skill, index) => (
                   <motion.div

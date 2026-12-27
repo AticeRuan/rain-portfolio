@@ -25,9 +25,9 @@ const Contact = () => {
       animate={{ opacity: 1 }}
       transition={{ delay: 1, duration: 2.2 }}
     >
-      <div className="min-h-[calc(100vh-6rem)] flex flex-col lg:flex-row px-4 sm:px-8 md:px-12 lg:px-20 xl:px-48 pt-2 md:pt-15">
+      <div className="contact-scene desktop-composition min-h-[calc(100vh-6rem)] flex flex-col lg:flex-row px-4 sm:px-8 md:px-12 lg:px-20 xl:px-48 pt-2 md:pt-15">
         {/* text container */}
-        <div className="min-h-1/2 my-20 lg:my-0 lg:w-1/2 flex flex-col gap-8 items-center justify-center text-7xl md:text-8xl font-semibold">
+        <div className="contact-greeting min-h-1/2 my-20 lg:my-0 lg:w-1/2 flex flex-col gap-8 items-center justify-center text-7xl md:text-8xl font-semibold">
           <Drawing name="sheep" className="hello-sheep" />
           <motion.div>
             {text.split('').map((letter, index) => (
@@ -49,7 +49,7 @@ const Contact = () => {
         </div>
         {/* form container */}
         <motion.div
-          className="h-full lg:w-1/2 gouache-paper relative flex items-center justify-center mt-8 lg:mt-[14vh]"
+          className="contact-letter h-full lg:w-1/2 gouache-paper relative flex items-center justify-center mt-8 lg:mt-[14vh]"
           initial={{ y: '100vh' }}
           animate={{ y: '0' }}
           transition={{ duration: 1, delay: 1 }}

@@ -1258,3 +1258,166 @@ body:has(.door-top) .floor-campervan {
     max-height: calc(min(var(--visual-viewport-height, 100dvh), 100dvh) - 6rem);
   }
 }
+
+/* On desktop, the last scene and the painted floor share the space below the
+   fixed 80px menu. Use minimum heights, not clipping: at high zoom or in a
+   very short window, the content can still grow and scroll normally. */
+@media (min-width: 1024px) {
+  .desktop-composition-page {
+    --composition-nav: 5rem;
+    --composition-footer: clamp(124px, 20svh, 215px);
+    --composition-ground: clamp(48px, 7svh, 82px);
+    --composition-height: calc(100svh - var(--composition-nav) - var(--composition-footer));
+  }
+
+  .desktop-composition-page .desktop-composition {
+    min-height: var(--composition-height);
+    height: auto;
+  }
+
+  /* Home: make the welcome, copy, skill swatches and links fit together. */
+  .desktop-composition-page .home-intro-scene {
+    width: 100%;
+    padding: 22px 0 10px;
+  }
+  .desktop-composition-page .home-intro-paper {
+    width: min(90vw, 72rem);
+    max-width: none;
+    gap: clamp(10px, 1.65svh, 24px);
+    padding: clamp(28px, 4svh, 48px) clamp(32px, 4vw, 64px)
+      clamp(18px, 3svh, 36px);
+  }
+  .desktop-composition-page .home-intro-content {
+    gap: clamp(10px, 1.65svh, 24px);
+  }
+  .desktop-composition-page .home-intro-paper h1 {
+    font-size: clamp(2rem, 5.2svh, 3.75rem);
+    line-height: 1.08;
+  }
+  .desktop-composition-page .home-intro-paper p {
+    font-size: clamp(1rem, 2.2svh, 1.125rem);
+    line-height: 1.45;
+  }
+  .desktop-composition-page .home-intro-paper p.font-bold {
+    font-size: clamp(1.125rem, 2.6svh, 1.5rem);
+  }
+  .desktop-composition-page .home-intro-skills {
+    gap: clamp(4px, 0.8svh, 10px);
+  }
+  .desktop-composition-page .home-intro-skills .gouache-chip {
+    padding: 0.25rem 0.65rem 0.4rem;
+  }
+  .desktop-composition-page .home-intro-paper .gouache-button {
+    font-size: clamp(1rem, 2.2svh, 1.25rem);
+    padding: 0.55rem 1.15rem 0.75rem;
+  }
+
+  /* Contact: keep the sheep, animated greeting, kiwi and letter together. */
+  .desktop-composition-page .contact-scene {
+    align-items: center;
+    gap: clamp(12px, 2vw, 32px);
+    padding-top: 12px;
+    padding-bottom: 12px;
+    padding-inline: clamp(32px, 6vw, 120px);
+  }
+  .desktop-composition-page .contact-greeting {
+    gap: clamp(10px, 2svh, 32px);
+    font-size: clamp(3.5rem, 9svh, 6rem);
+  }
+  .desktop-composition-page .contact-greeting .hello-sheep {
+    width: clamp(180px, 32svh, 340px);
+  }
+  .desktop-composition-page .contact-letter {
+    height: auto;
+    margin-top: clamp(76px, 11svh, 125px);
+  }
+  .desktop-composition-page .contact-letter .letter-kiwi {
+    width: clamp(136px, 21svh, 240px);
+    bottom: calc(100% - clamp(44px, 7svh, 80px));
+  }
+  .desktop-composition-page .contact-letter form {
+    width: 100%;
+    gap: clamp(10px, 1.9svh, 28px);
+    padding: clamp(28px, 4svh, 48px) clamp(32px, 4vw, 64px);
+    font-size: clamp(1rem, 2.2svh, 1.125rem);
+  }
+  .desktop-composition-page .contact-letter textarea {
+    height: clamp(96px, 15svh, 150px);
+  }
+  .desktop-composition-page .contact-letter input {
+    margin-top: 0;
+  }
+
+  /* The portfolio grid remains scrollable, regardless of the item count.
+     Its final invitation and rotating badge form a separate final scene. */
+  .desktop-composition-page .portfolio-talk-scene {
+    box-sizing: border-box;
+    gap: 0;
+    padding: 18px 0 12px;
+    justify-content: flex-start;
+  }
+  .desktop-composition-page .portfolio-talk-scene h1 {
+    font-size: clamp(2rem, 6svh, 4.5rem);
+    line-height: 1.15;
+  }
+  .desktop-composition-page .portfolio-talk-circle {
+    margin: 0;
+  }
+  .desktop-composition-page .portfolio-talk-circle > svg {
+    width: clamp(300px, calc(var(--composition-height) - 116px), 600px);
+    height: clamp(300px, calc(var(--composition-height) - 116px), 600px);
+  }
+  .desktop-composition-page .portfolio-talk-scene .sky-shelf-items {
+    --k: 0.72;
+  }
+
+  /* Preserve the drawings and their animations, but give the floor a height
+     proportional to the visible window instead of a fixed 330px. */
+  .desktop-composition-page > .gouache-floor {
+    min-height: var(--composition-footer);
+    margin-top: 0;
+    padding: 0 0.5rem calc(var(--composition-ground) + 8px);
+    background-size: auto var(--composition-ground);
+  }
+  .desktop-composition-page > .gouache-floor .drawing {
+    bottom: calc(var(--composition-ground) * 0.68);
+  }
+  .desktop-composition-page .floor-penguin {
+    width: clamp(112px, 20svh, 210px);
+  }
+  .desktop-composition-page .floor-sombrero {
+    width: clamp(60px, 10svh, 110px);
+    left: calc(3% + clamp(112px, 20svh, 210px));
+  }
+  .desktop-composition-page .floor-campervan {
+    width: clamp(100px, 17svh, 180px);
+    right: calc(10% + clamp(82px, 14svh, 145px));
+  }
+  .desktop-composition-page .floor-kiwi {
+    width: clamp(82px, 14svh, 145px);
+    right: 10%;
+  }
+}
+@media (min-width: 1024px) and (max-height: 800px) {
+  .desktop-composition-page .portfolio-talk-scene .sky-shelf-items {
+    --k: 0.52;
+  }
+  .desktop-composition-page .portfolio-talk-scene .sky-cloud {
+    width: clamp(100px, 14svh, 150px);
+  }
+}
+/* A narrow desktop needs a little more usable paper width and a shorter
+   heading to keep the complete introduction below the menu. */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .desktop-composition-page .home-intro-paper {
+    width: 92vw;
+    padding-inline: 32px;
+    gap: clamp(8px, 1.3svh, 20px);
+  }
+  .desktop-composition-page .home-intro-content {
+    gap: clamp(8px, 1.3svh, 20px);
+  }
+  .desktop-composition-page .home-intro-paper h1 {
+    font-size: clamp(2rem, 4.2svh, 3.25rem);
+  }
+}

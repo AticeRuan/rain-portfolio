@@ -47,7 +47,7 @@ const TransitionProvider = ({ children }) => {
           <MenuBar>
             <Navbar />
           </MenuBar>
-          <div className=" md:h-auto z-20">
+          <div className={`md:h-auto z-20 ${['/', '/portfolio', '/contact'].includes(pathName) ? 'desktop-composition-page' : ''}`}>
             {children}
             <Footer />
           </div>
