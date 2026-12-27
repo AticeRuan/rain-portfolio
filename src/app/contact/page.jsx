@@ -4,7 +4,6 @@ import { motion } from 'framer-motion'
 import { useState, useRef } from 'react'
 import { brush } from '@/app/fonts'
 import Drawing from '@/components/gouache/drawing'
-import SleepingCat from '@/components/gouache/sleepingCat'
 const Contact = () => {
   const [success, setSuccess] = useState(false)
   const [error, setError] = useState(false)
@@ -55,7 +54,7 @@ const Contact = () => {
           animate={{ y: '0' }}
           transition={{ duration: 1, delay: 1 }}
         >
-          <SleepingCat className="letter-cat" />
+          <Drawing name="letter-kiwi" className="letter-kiwi" />
           <form
             ref={form}
             className="text-lg md:text-lg flex flex-col gap-20 justify-center px-4 py-20 md:p-24 z-50 w-10/12"

@@ -537,68 +537,28 @@ body {
   }
 }
 
-/* the cat, laid out in em on a 240 x 150 sheet */
-.gouache-cat {
+/* the strip behind the fixed menu: the same wall, cropped, with a painted edge */
+.menu-strip {
   position: absolute;
-  width: 24em;
-  height: 15em;
+  inset: 0;
+  overflow: hidden;
   pointer-events: none;
+  border-bottom: 4px solid #17352e;
+  border-radius: 0 0 255px 15px / 0 0 6px 4px;
 }
-.gouache-cat span {
+.menu-strip::before {
+  content: '';
   position: absolute;
-  background-size: 100% 100%;
+  inset: 0 0 auto;
+  height: 100vh;
+  background: #f6c53a url('/paint/wall.webp') center top / cover no-repeat;
 }
-.cat-tail {
-  left: 0;
-  top: 6.4em;
-  width: 6em;
-  height: 8em;
-  background-image: url('/paint/cat/tail.webp');
-}
-.cat-body {
-  left: 2.2em;
-  top: 0.8em;
-  width: 18.2em;
-  height: 8.2em;
-  background-image: url('/paint/cat/body.webp');
-}
-.cat-face {
-  left: 15.8em;
-  top: 0.4em;
-  width: 8.4em;
-  height: 8.6em;
-}
-.cat-ear {
-  left: 0.8em;
-  top: 0;
-  width: 4em;
-  height: 4.2em;
-  background-image: url('/paint/cat/ear.webp');
-}
-.cat-head {
-  left: 0;
-  top: 0.2em;
-  width: 8.4em;
-  height: 8.4em;
-  background-image: url('/paint/cat/head.webp');
-}
-.cat-paws {
-  left: 16.2em;
-  top: 6.4em;
-  width: 7.6em;
-  height: 5.4em;
-  background-image: url('/paint/cat/paws.webp');
-}
-.letter-cat {
-  font-size: 8px;
-  right: 6%;
-  top: -8.6em;
-}
-@media (min-width: 768px) {
-  .letter-cat {
-    font-size: 11px;
+@media (max-width: 767px) {
+  .menu-strip::before {
+    background-image: url('/paint/wallm.webp');
   }
 }
+
 /*
 -- Start Rain's drawings
    Placement first, then the motion for each character. All of it stops
@@ -615,10 +575,7 @@ body {
   background-size: 100% 100%;
 }
 .gouache-floor .drawing,
-.gouache-desk .drawing,
-.talk-cloud,
-.talk-mask,
-.talk-shelf {
+.gouache-desk .drawing {
   position: absolute;
 }
 .floor-penguin {
@@ -641,6 +598,18 @@ body {
   right: 7%;
   bottom: 70px;
 }
+/* sits on the top edge of the letter with its boots and beak over the paper */
+.drawing.letter-kiwi {
+  position: absolute;
+  width: 300px;
+  right: 7%;
+  bottom: calc(100% - 96px);
+  transform: scaleX(-1);
+}
+/* it has left the floor to read the letter */
+body:has(.letter-kiwi) .floor-kiwi {
+  display: none;
+}
 .hello-sheep {
   width: min(64vw, 340px);
   z-index: 0;
@@ -653,45 +622,65 @@ body {
   background: #b5dfce url('/paint/mintx.webp') 0 0 / 380px;
   z-index: -1;
 }
-.door-top,
-.door-magnets {
-  display: flex;
-  align-items: flex-end;
-  pointer-events: none;
-}
+/* parked on top of the fridge */
 .door-top {
   position: absolute;
-  right: 5%;
-  bottom: calc(100% + 2px);
-  gap: 1.25rem;
-}
-.door-magnets {
-  justify-content: center;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: -0.75rem;
-}
-.talk-cloud {
-  width: 130px;
-  left: 8%;
-  top: 12%;
-}
-.talk-mask {
-  width: 120px;
-  right: 13%;
-  top: 29%;
-}
-/* two little painted shelves either side of the "Email me" magnet */
-.talk-shelf {
+  right: 6%;
+  bottom: calc(100% + 4px);
   display: flex;
-  justify-content: center;
   align-items: flex-end;
-  gap: 0.75rem;
-  width: 270px;
-  bottom: 16%;
-  padding-bottom: 24px;
+  gap: 0.5rem;
+  pointer-events: none;
 }
-.talk-shelf::after {
+.top-van {
+  width: 215px;
+}
+.top-cactus {
+  width: 150px;
+}
+body:has(.door-top) .floor-campervan {
+  display: none;
+}
+
+/* the sky behind "Let's talk about your project!" */
+.talk-sky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.drifter {
+  position: absolute;
+  left: 0;
+  animation: sky-drift var(--time) linear var(--delay) infinite;
+}
+/* narrow screens keep a wide track, so neighbours stay apart */
+@keyframes sky-drift {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(max(102vw, 1000px));
+  }
+}
+.sky-cloud {
+  width: calc(clamp(120px, 15vw, 220px) * var(--size));
+}
+/* the lanes run below the heading, so nothing passes behind the words */
+.sky-top {
+  top: 26%;
+}
+.sky-middle {
+  top: 43%;
+}
+.sky-low {
+  top: 60%;
+}
+.sky-shelf {
+  bottom: 3%;
+  padding-bottom: 20px;
+}
+.sky-shelf::after {
   content: '';
   position: absolute;
   inset: auto 0 0;
@@ -700,36 +689,120 @@ body {
   border-image: url('/paint/chip_mint.webp') 45 fill / 14px stretch;
   z-index: -1;
 }
-.talk-shelf-left {
-  left: 6%;
+.sky-shelf-items {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+  padding: 0 1.75rem;
 }
-.talk-shelf-right {
-  right: 6%;
+.sky-shelf-items > div {
+  width: calc(var(--w) * var(--k, 1));
 }
-@media (min-width: 1280px) {
-  .door-magnets {
-    position: absolute;
-    top: 1.6rem;
-    right: 3.5rem;
-    gap: 1.6rem;
-    margin: 0;
+
+/* the "Fun fact" bubble beside the page title */
+.fun-fact {
+  position: absolute;
+  left: calc(100% + 0.5rem);
+  top: 0;
+  z-index: 30;
+}
+.fun-bubble {
+  position: relative;
+  padding: 0.7rem 1.1rem;
+  white-space: nowrap;
+  font-weight: 700;
+  color: #17352e;
+  background: #fffefb;
+  border: 3px solid #17352e;
+  border-radius: 58% 42% 48% 52% / 60% 54% 46% 40%;
+  animation: draw-bob 3s ease-in-out infinite;
+}
+.fun-bubble:hover {
+  background: #b5dfce;
+}
+/* the tail, pointing back at the title */
+.fun-bubble::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  bottom: -9px;
+  width: 14px;
+  height: 14px;
+  background: inherit;
+  border: solid #17352e;
+  border-width: 0 0 3px 3px;
+  border-radius: 0 0 0 5px;
+  transform: skew(-18deg, 8deg);
+}
+.fun-note {
+  position: absolute;
+  top: calc(100% + 1rem);
+  left: 0;
+  width: 270px;
+  padding: 1.5rem 2.6rem 1.8rem 1.6rem;
+  font-weight: 600;
+  line-height: 1.45;
+  transform-origin: 20% 0;
+}
+.fun-close {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.9rem;
+  width: 2rem;
+  height: 2rem;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+@keyframes draw-bob {
+  50% {
+    transform: translateY(-5px) rotate(-2deg);
   }
 }
 @media (max-width: 1279px) {
-  .door-top,
+  .gouache-door {
+    margin-top: 7rem;
+  }
+  .top-van {
+    width: 165px;
+  }
+  .top-cactus {
+    width: 112px;
+  }
   .floor-sombrero,
   .floor-campervan {
     display: none;
   }
 }
 @media (max-width: 1023px) {
-  .talk-mask {
-    width: 84px;
-    inset: auto auto 6% 11%;
+  .fun-fact {
+    left: auto;
+    right: -0.5rem;
+    top: -2.1rem;
   }
-  .talk-cloud,
-  .talk-shelf {
-    display: none;
+  .fun-bubble {
+    padding: 0.45rem 0.9rem;
+    font-size: 0.85rem;
+  }
+  .fun-bubble::after {
+    left: 20px;
+  }
+  .fun-note {
+    left: auto;
+    right: 0;
+    transform-origin: 80% 0;
+  }
+  .sky-top {
+    top: 33%;
+  }
+  .sky-middle {
+    top: 44%;
+  }
+  .sky-low {
+    top: 64%;
+  }
+  .drawing.letter-kiwi {
+    width: 200px;
+    bottom: calc(100% - 64px);
   }
   .floor-penguin {
     width: 190px;
@@ -742,6 +815,9 @@ body {
   }
 }
 @media (max-width: 767px) {
+  .sky-shelf-items {
+    --k: 0.72;
+  }
   .gouache-floor {
     align-items: flex-start;
     min-height: 300px;
@@ -795,6 +871,32 @@ body {
 .drawing-kiwi .part-base {
   transform-origin: 38% 70%;
   animation: draw-peck 3.4s ease-in-out infinite;
+}
+.part-legs {
+  transform-origin: 36% 64%;
+  animation: draw-dangle 2.8s ease-in-out infinite;
+}
+.part-body {
+  transform-origin: 36% 66%;
+  animation: draw-read 5s ease-in-out infinite;
+}
+@keyframes draw-dangle {
+  0%,
+  100% {
+    transform: rotate(-7deg);
+  }
+  50% {
+    transform: rotate(9deg);
+  }
+}
+@keyframes draw-read {
+  0%,
+  100% {
+    transform: rotate(2deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
 }
 .drawing-sheep .part-base {
   transform-origin: 42% 98%;
@@ -1095,8 +1197,13 @@ body {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .drawing > span {
+  .drawing > span,
+  .fun-bubble,
+  .drifter {
     animation: none !important;
+  }
+  .drifter {
+    left: calc(var(--start) * 100% - 60px);
   }
 }
 /*

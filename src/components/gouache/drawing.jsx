@@ -16,6 +16,8 @@ const drawings = {
   'cactus-sombrero': { ratio: '520 / 634', parts: ['base', 'notes'] },
   penguin: { ratio: '720 / 481', parts: ['lupinsa', 'lupinsb', 'base'] },
   kiwi: { ratio: '620 / 514', parts: ['feet', 'base'] },
+  // the kiwi with dangling legs, for sitting on an edge
+  'letter-kiwi': { ratio: '620 / 513', parts: ['legs', 'body'] },
   sheep: { ratio: '680 / 518', parts: ['base', 'bubble'] },
   campervan: { ratio: '640 / 440', parts: ['base'] },
   pie: { ratio: '340 / 353', parts: ['base', 'steam'] },
@@ -29,7 +31,8 @@ const drawings = {
   cedarwood: { ratio: '460 / 525', parts: ['base'] },
   orris: { ratio: '460 / 502', parts: ['base'] },
   mask: { ratio: '360 / 605', parts: ['base'] },
-  cloud: { ratio: '360 / 133', parts: ['base'] },
+  cloud: { ratio: '420 / 170', parts: ['base'] },
+  'cloud-sunset': { ratio: '420 / 270', parts: ['base'] },
 }
 
 const Drawing = ({ name, className = '' }) => {

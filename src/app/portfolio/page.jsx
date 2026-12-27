@@ -9,6 +9,8 @@ import { brush, hand } from '@/app/fonts'
 import useRead from '@/hooks/useRead'
 import PortfolioItem from '@/components/PortfolioItem'
 import Drawing from '@/components/gouache/drawing'
+import SkyScene from '@/components/gouache/skyScene'
+import FunFact from '@/components/gouache/funFact'
 import Loader from '@/components/Loader'
 
 const Portfolio = () => {
@@ -41,11 +43,14 @@ const Portfolio = () => {
         transition={{ delay: 1, duration: 2.2 }}
       >
         <div className="w-[90vw]  flex items-start justify-center mx-3 flex-col mt-10 gap-10">
-          <h1
-            className={`${brush.className} gouache-letters gouache-page-title font-semibold`}
-          >
-            Portfolio
-          </h1>
+          <div className="relative">
+            <h1
+              className={`${brush.className} gouache-letters gouache-page-title font-semibold`}
+            >
+              Portfolio
+            </h1>
+            <FunFact />
+          </div>
           <p
             className={`${hand.className} text-lg md:text-xl font-semibold w-10/12 xl:w-3/5 md:ml-10 `}
           >
@@ -78,16 +83,8 @@ const Portfolio = () => {
           ) : (
             <div className="gouache-door relative w-full flex flex-col gap-10">
               <div className="door-top" aria-hidden="true">
-                <Drawing name="cedarwood" className="w-[170px] hidden 2xl:block" />
-                <Drawing name="cake" className="w-[150px]" />
-                <Drawing name="orris" className="w-[185px]" />
-              </div>
-              <div className="door-magnets" aria-hidden="true">
-                <Drawing name="pie" className="w-[74px]" />
-                <Drawing name="watermelon" className="w-[72px]" />
-                <Drawing name="cherries" className="w-[56px]" />
-                <Drawing name="icecream" className="w-[46px]" />
-                <Drawing name="strawberry" className="w-[68px] hidden sm:block" />
+                <Drawing name="campervan" className="top-van" />
+                <Drawing name="cactus-llama" className="top-cactus" />
               </div>
               <div className="flex flex-wrap items-center justify-center md:justify-start text-center gap-2 md:gap-4">
                 {filterButtons.map((button) => (
@@ -119,16 +116,8 @@ const Portfolio = () => {
         </div>
         {/* last screen */}
         <div className="w-screen h-screen relative flex flex-col gap-16 items-center justify-center text-center">
-          <Drawing name="cloud" className="talk-cloud" />
-          <Drawing name="mask" className="talk-mask" />
-          <div className="talk-shelf talk-shelf-left" aria-hidden="true">
-            <Drawing name="cactus-llama" className="w-[190px]" />
-          </div>
-          <div className="talk-shelf talk-shelf-right" aria-hidden="true">
-            <Drawing name="pomegranate" className="w-[105px]" />
-            <Drawing name="drink" className="w-[88px]" />
-          </div>
-          <h1 className={`font-semibold text-4xl mx-10 md:text-7xl  ${brush.className}`}>
+          <SkyScene />
+          <h1 className={`relative font-semibold text-4xl mx-10 md:text-7xl  ${brush.className}`}>
             Let&apos;s talk about your project!
           </h1>
           <div className="relative">
