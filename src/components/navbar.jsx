@@ -7,7 +7,7 @@ import Github from './svg/github'
 import LinkedIn from './svg/linkedIn'
 import Email from './svg/email'
 import Logo from './svg/logo'
-import { Barlow } from 'next/font/google'
+import { brush } from '@/app/fonts'
 import { usePathname } from 'next/navigation'
 
 import {
@@ -21,10 +21,6 @@ import {
 } from '@nextui-org/react'
 import Loader from './Loader'
 import Medium from './svg/medium'
-const barlow = Barlow({
-  subsets: ['latin'],
-  weight: ['200', '400', '600', '900'],
-})
 const links = [
   { url: '/portfolio', title: 'Portfolio' },
   { url: '/contact', title: 'Contact' },
@@ -41,7 +37,7 @@ const topVariants = {
   },
   open: {
     rotate: 45,
-    backgroundColor: '#cace64',
+    backgroundColor: '#fffdf2',
   },
 }
 const centreVariants = {
@@ -59,7 +55,7 @@ const bottomVariants = {
   },
   open: {
     rotate: -45,
-    backgroundColor: '#cace64',
+    backgroundColor: '#fffdf2',
   },
 }
 
@@ -89,6 +85,7 @@ const listItemVariants = {
 
 const Navbar = () => {
   const [open, setOpen] = useState(false)
+  const [nameHover, setNameHover] = useState(false)
   const { isOpen, onOpen, onOpenChange } = useDisclosure()
   const [isLoading, setIsLoading] = useState(true)
   const pdfUrl = '/assets/CV_Rain_Ruan_2024.pdf'
@@ -102,17 +99,33 @@ const Navbar = () => {
         <div className="hidden z-0 md:z-10 md:flex w-1/3 md:w-[80%] 2xl:w-1/3 gap-12 items-center ">
           <Link
             href="/"
-            className="h-fit flex text-sm bg-black rounded-md p-1 font-semibold items-center justify-center group w-[108px] relative"
+            className="h-fit flex text-sm gouache-ink rounded-[12px_10px_13px_9px] p-1 font-semibold items-center justify-center group w-[108px] relative"
+            onPointerEnter={() => setNameHover(true)}
+            onPointerLeave={() => setNameHover(false)}
           >
-            <span className="w-12 h-8 flex items-center justify-center text-[#E6F14A] group-hover:bg-white group-hover:text-black group-hover:rounded transition-all duration-300">
+            {/* the light tile: slides across, stretches on the way, bounces to a stop */}
+            <motion.span
+              className="absolute top-1 right-1 w-[50px] h-8 bg-[#fffefb] rounded-lg"
+              initial={false}
+              animate={{
+                x: nameHover ? -50 : 0,
+                scaleX: [1, 1.45, 0.82, 1.1, 1],
+                scaleY: [1, 0.78, 1.14, 0.95, 1],
+              }}
+              transition={{
+                x: { type: 'spring', stiffness: 260, damping: 18 },
+                default: { duration: 0.6, times: [0, 0.25, 0.5, 0.75, 1] },
+              }}
+            ></motion.span>
+            <span className="relative w-[50px] h-8 flex items-center justify-center text-[#fffdf2] group-hover:text-[#17352e] transition-colors duration-300">
               Rain
             </span>
-            <span className="w-12 h-8 flex items-center justify-center text-black bg-white rounded group-hover:text-[#E6F14A] group-hover:bg-black transition-all duration-300">
+            <span className="relative w-[50px] h-8 flex items-center justify-center text-[#17352e] group-hover:text-[#fffdf2] transition-colors duration-300">
               Ruan
             </span>
             {!isHome && (
               <span
-                className={`transition-all duration-500 absolute -bottom-8 -right-10 bg-[#f5f1d0] p-2 rounded-b-lg rounded-tr-lg ${barlow.className} group-hover:opacity-80 opacity-0 text-sm`}
+                className={`transition-all duration-500 absolute -bottom-8 -right-10 gouache-chip gouache-cream group-hover:opacity-80 opacity-0 text-sm`}
               >
                 Back to Home
               </span>
@@ -130,7 +143,7 @@ const Navbar = () => {
         </div>
         {/* Social links */}
         <div className="hidden lg:flex text-xs gap-4 items-center justify-center w-1/3">
-          <button className="text-xl hover:animate-pulse" onClick={onOpen}>
+          <button className="text-xl font-bold hover:animate-pulse" onClick={onOpen}>
             Resume
           </button>
           <Link href="https://github.com/AticeRuan">
@@ -173,17 +186,17 @@ const Navbar = () => {
             onClick={() => setOpen((prev) => !prev)}
           >
             <motion.div
-              className="w-10 h-1 bg-black rounded origin-left "
+              className="w-10 h-1.5 bg-[#17352e] rounded origin-left "
               variants={topVariants}
               animate={open ? 'open' : 'closed'}
             ></motion.div>
             <motion.div
-              className="w-10 h-1 bg-[black] rounded"
+              className="w-10 h-1.5 bg-[#17352e] rounded"
               variants={centreVariants}
               animate={open ? 'open' : 'closed'}
             ></motion.div>
             <motion.div
-              className="w-10 h-1 bg-black rounded origin-left"
+              className="w-10 h-1.5 bg-[#17352e] rounded origin-left"
               variants={bottomVariants}
               animate={open ? 'open' : 'closed'}
             ></motion.div>
@@ -192,7 +205,7 @@ const Navbar = () => {
           {/* menu list */}
           {open && (
             <motion.div
-              className="fixed top-0 left-0 w-screen h-screen bg-black text-[#E6F14A] flex flex-col items-center justify-center gap-8 text-4xl z-40"
+              className="fixed top-0 left-0 w-screen h-screen gouache-ink text-[#fffdf2] font-semibold flex flex-col items-center justify-center gap-8 text-4xl z-40"
               variants={listVariants}
               initial="closed"
               animate="open"
@@ -201,7 +214,7 @@ const Navbar = () => {
                 <motion.div key={link.url} variants={listItemVariants}>
                   <Link
                     href={link.url}
-                    className={`z-40 ${barlow.className}`}
+                    className={`z-40 ${brush.className}`}
                     onClick={() => setOpen((prev) => !prev)}
                   >
                     {link.title}
@@ -218,6 +231,11 @@ const Navbar = () => {
         scrollBehavior="inside"
         placement="center"
         size="4xl"
+        classNames={{
+          backdrop: 'bg-[#17352e]/60 backdrop-opacity-60',
+          base: 'gouache-paper gouache-sheet',
+          closeButton: 'gouache-close',
+        }}
         motionProps={{
           variants: {
             enter: {
@@ -244,10 +262,10 @@ const Navbar = () => {
         <ModalContent>
           {(onClose) => (
             <>
-              <ModalHeader className="flex flex-col gap-1 radial-gradient-blue">
+              <ModalHeader className="flex flex-col gap-1">
                 Resume
               </ModalHeader>
-              <ModalBody className="radial-gradient-lime">
+              <ModalBody>
                 <div className="relative w-full h-[70vh]  bg-white">
                   {isLoading && (
                     <div className="absolute inset-0 flex items-center justify-center">
@@ -264,7 +282,7 @@ const Navbar = () => {
               </ModalBody>
               <ModalFooter>
                 <Button
-                  className="text-black bg-[#E6F14A] hover:text-[#E6F14A] hover:bg-black transition-all duration-700 font-semibold"
+                  className="gouache-button gouache-red transition-all duration-700 font-semibold h-auto"
                   onClick={() => window.open(pdfUrl, '_blank')}
                 >
                   Download

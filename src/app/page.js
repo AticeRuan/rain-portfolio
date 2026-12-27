@@ -4,15 +4,11 @@ import { motion } from 'framer-motion'
 import { useScroll, useTransform, useInView } from 'framer-motion'
 import { useRef } from 'react'
 import Link from 'next/link'
-import { Stalemate, Barlow } from 'next/font/google'
+import { brush, signature } from '@/app/fonts'
 import Logo from '@/components/svg/logo'
 import BackToTopButton from '@/components/backToTopButton'
+import DeskScene from '@/components/gouache/deskScene'
 
-const nicone = Stalemate({ subsets: ['latin'], weight: '400' })
-const barlow = Barlow({
-  subsets: ['latin'],
-  weight: ['200', '400', '600', '900'],
-})
 // skills data
 const skills = [
   'JavaScript',
@@ -43,6 +39,9 @@ const skills = [
   'CapCut',
   'Garage Band',
 ]
+
+// painted swatches for the skill tags
+const swatches = ['mint', 'yellow', 'cream', 'blue', 'peach']
 
 const Homepage = () => {
   const targetRef = useRef()
@@ -85,9 +84,10 @@ const Homepage = () => {
           style={{ opacity }}
         >
           {' '}
+          <DeskScene />
           {/* title */}
           <motion.div
-            className="fixed mt-[40vh] "
+            className="fixed gouache-hero-spot"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 1, duration: 1.5 }}
@@ -98,12 +98,12 @@ const Homepage = () => {
                 style={{ scale }}
               >
                 <h1
-                  className={`${barlow.className} text-8xl sm:text-[10rem] md:text-[11rem] lg:text-[16rem] xl:text-[18rem] 2xl:text-[23rem]    leading-10  font-light tracking-tightest  `}
+                  className={`${brush.className} gouache-letters gouache-hero-title font-semibold`}
                 >
                   Developer
                 </h1>
                 <h1
-                  className={`${barlow.className} text-8xl sm:text-[10rem] md:text-[11rem] lg:text-[16rem] xl:text-[18rem] 2xl:text-[23rem]      font-light tracking-tightest   `}
+                  className={`${brush.className} gouache-letters gouache-hero-title font-semibold`}
                 >
                   Designer
                 </h1>{' '}
@@ -113,8 +113,8 @@ const Homepage = () => {
                 style={{ nameScale }}
               >
                 {' '}
-                <div className={nicone.className}>
-                  <p className="text-[#d124b4] text-7xl md:text-[7rem] sm:text-8xl lg:text-[8rem] xl:text-[10rem]  2xl:text-[13rem] whitespace-nowrap ">
+                <div className={signature.className}>
+                  <p className="gouache-signature text-7xl md:text-[7rem] sm:text-8xl lg:text-[8rem] xl:text-[10rem]  2xl:text-[13rem] whitespace-nowrap ">
                     Rain Ruan{' '}
                   </p>
                 </div>
@@ -133,7 +133,7 @@ const Homepage = () => {
           {' '}
           <div
             id="text"
-            className="h-vh md:h-[calc(100vh-6rem)] lg:w-1/2 flex flex-col gap-8 px-10  md:px-12 lg:px-1 justify-center relative z-10 overflow-clip "
+            className="gouache-paper gouache-magnet w-[94vw] md:w-[88vw] lg:w-[74vw] xl:w-[62vw] max-w-5xl flex flex-col gap-8 px-8 pt-16 pb-12 md:px-16 md:pt-20 md:pb-16 justify-center relative z-10"
           >
             {' '}
             <div ref={introRef}>
@@ -141,7 +141,7 @@ const Homepage = () => {
                 initial={{ opacity: 0, y: '50%' }}
                 animate={isIntroInView ? { y: 0, opacity: 1 } : {}}
                 transition={{ delay: 0.5, duration: 0.5 }}
-                className={`${barlow.className} text-4xl md:text-6xl  origin-bottom-left `}
+                className={`${brush.className} font-semibold text-4xl md:text-6xl  origin-bottom-left `}
               >
                 Limitless creativity transcends knowledge boundaries
               </motion.h1>
@@ -161,7 +161,7 @@ const Homepage = () => {
                 initial={{ opacity: 0, y: '50%' }}
                 animate={isContentInView ? { y: 0, opacity: 1 } : {}}
                 transition={{ delay: 1, duration: 0.5 }}
-                className="text-sm md:text-xl text-justify"
+                className="text-sm md:text-lg"
               >
                 I&apos;m passionate about creating, whether it&apos;s crafting
                 websites, developing software, designing graphics, composing
@@ -172,7 +172,7 @@ const Homepage = () => {
                 initial={{ opacity: 0, y: '50%' }}
                 animate={isContentInView ? { y: 0, opacity: 1 } : {}}
                 transition={{ delay: 1.1, duration: 0.5 }}
-                className="text-sm md:text-xl text-justify"
+                className="text-sm md:text-lg"
               >
                 I&apos;m currently open to new opportunities, whether it&apos;s
                 a part-time or full-time position, or a freelance project, big
@@ -181,7 +181,7 @@ const Homepage = () => {
               </motion.p>
               <div
                 ref={skillTagRef}
-                className="flex gap-1 md:gap-4 flex-wrap cursor-pointer md:w-[70vw] lg:w-[50vw] xl:w-[40vw] 2xl:w-[30vw]"
+                className="flex gap-2 md:gap-3 flex-wrap cursor-pointer w-full"
               >
                 {skills.map((skill, index) => (
                   <motion.div
@@ -189,7 +189,7 @@ const Homepage = () => {
                     animate={isSkillTagRefInView ? { y: 0, opacity: 1 } : {}}
                     transition={{ delay: index * 0.1 + 1, duration: 0.2 }}
                     key={index}
-                    className="rounded p-2 text-xs md:text-sm  bg-black text-white hover:bg-white hover:text-black font-semibold"
+                    className={`gouache-chip gouache-${swatches[index % swatches.length]} text-xs md:text-sm font-semibold`}
                   >
                     {skill}
                   </motion.div>
@@ -213,13 +213,13 @@ const Homepage = () => {
               >
                 <Link href="/portfolio">
                   <button
-                    className={`p-3 md:p-4 rounded-full bg-black text-[#E6F14A] text-sm md:text-xl font-semibold hover:bg-[#E6F14A] hover:text-black transition-all duration-300`}
+                    className="gouache-button gouache-red text-sm md:text-xl font-semibold transition-all duration-300"
                   >
                     View My Work
                   </button>
                 </Link>
                 <Link href="/contact">
-                  <button className="p-3 md:p-4 rounded-full ring-1 ring-[#E6F14A] text-sm md:text-xl font-bold hover:text-[#E6F14A] hover:bg-white  transition-all duration-300 hover:ring-white">
+                  <button className="gouache-button gouache-white text-sm md:text-xl font-bold transition-all duration-300">
                     Contact me
                   </button>
                 </Link>
@@ -228,7 +228,7 @@ const Homepage = () => {
           </div>
         </div>
       </div>
-      <BackToTopButton bgcolor="#E6F14A" />
+      <BackToTopButton />
     </motion.div>
   )
 }

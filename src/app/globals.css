@@ -1,10 +1,16 @@
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* clip, not hidden, so the page itself stays the only thing that scrolls */
+html {
+  overflow-x: clip;
+}
+
 body {
-  font-family: 'Montserrat', sans-serif;
+  /* the title font has one weight, so never let the browser fake a bold */
+  font-synthesis-weight: none;
+  color: #17352e;
   scroll-behavior: smooth;
 }
 
@@ -54,7 +60,8 @@ body {
 -- Start BackGround Animation 
 */
 .area {
-  width: 100vw;
+  /* not 100vw: that counts the scroll bar and lets the page slide sideways */
+  width: 100%;
   height: auto;
   position: absolute;
   z-index: -10;
@@ -77,7 +84,7 @@ body {
   list-style: none;
   width: 20px;
   height: 20px;
-  background: #e6f14a;
+  background: #f9bd9b;
   animation: animate 25s linear infinite;
   bottom: -150px;
 }
@@ -228,6 +235,1018 @@ body {
     rgba(249, 248, 246, 0) 100%
   );
 }
+
+/*
+-- Start Gouache Style
+   Painted artwork lives in /public/paint. Frames are stretched with
+   border-image, so any box can wear them without fixed sizes.
+*/
+.gouache-wall {
+  background: #f6c53a url('/paint/wall.webp') center top / cover no-repeat;
+}
+@media (max-width: 767px) {
+  .gouache-wall {
+    background-image: url('/paint/wallm.webp');
+  }
+  .gouache-letters.gouache-letters {
+    filter: url(#gouache-edge-small);
+  }
+}
+.gouache-ink {
+  background: #17352e url('/paint/inkx.webp') 0 0 / 220px;
+}
+.gouache-mint-wash {
+  background: #b5dfce url('/paint/mintx.webp') 0 0 / 380px;
+}
+.circles li:nth-child(3n) {
+  background: #b5dfce;
+}
+.circles li:nth-child(4n) {
+  background: #fde691;
+}
+
+/* lettering */
+.gouache-letters {
+  color: transparent;
+  background: #17352e url('/paint/inkx.webp') 0 0 / 300px;
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: url(#gouache-edge);
+}
+.gouache-hero-spot {
+  /* clear of the desk in short windows too */
+  margin-top: max(3rem, min(40vh, 78svh - 390px));
+}
+/* on phones, centre the title between the menu and the desk. svh is the height
+   left when the browser's own bars are showing. */
+@media (max-width: 1279px) {
+  .gouache-hero-spot {
+    margin-top: max(3rem, min(40vh, 50svh - 190px));
+  }
+}
+@media (max-width: 767px) {
+  .gouache-hero-spot {
+    margin-top: calc(50svh - 180px);
+  }
+  .gouache-signature.gouache-signature {
+    top: 0.34em;
+  }
+}
+.gouache-hero-title {
+  font-size: min(21vw, 25vh, 20rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  padding: 0 0.08em 0.12em;
+  margin-bottom: -0.38em;
+}
+.gouache-page-title {
+  font-size: min(23vw, 16rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  padding: 0 0.08em 0.1em 0;
+}
+/* red reads on the yellow wall and on the dark title by itself; the cream edge
+   is a plain text shadow, because iOS Safari drops drop-shadow filters here */
+.gouache-signature {
+  --e: 0.024em;
+  color: #dc2f24;
+  -webkit-text-stroke: 0.022em #dc2f24;
+  text-shadow: var(--e) 0 #fffdf2, calc(var(--e) * -1) 0 #fffdf2,
+    0 var(--e) #fffdf2, 0 calc(var(--e) * -1) #fffdf2,
+    var(--e) var(--e) #fffdf2, calc(var(--e) * -1) var(--e) #fffdf2,
+    var(--e) calc(var(--e) * -1) #fffdf2,
+    calc(var(--e) * -1) calc(var(--e) * -1) #fffdf2;
+  position: relative;
+  top: 0.22em;
+}
+.gouache-underline {
+  padding-bottom: 6px;
+  background: linear-gradient(#fffdf2, #fffdf2) 0 100% / 100% 4px no-repeat;
+}
+
+/* paper, fridge door, tags and buttons */
+.gouache-paper {
+  border: 0 solid transparent;
+  border-image: url('/paint/fpaper.webp') 64 fill / 32px / 8px round;
+  /* sits behind the frame so its joins never show on tilted cards */
+  background: linear-gradient(#fffefb, #fffefb) 6px 6px / calc(100% - 26px)
+    calc(100% - 24px) no-repeat;
+}
+.gouache-door {
+  border: 14px solid transparent;
+  border-radius: 46px;
+  background: #b5dfce url('/paint/mintx.webp') 0 0 / 380px;
+  background-clip: padding-box;
+  border-image: url('/paint/fmint.webp') 112 / 56px round;
+  padding: 2.5rem 1rem 4rem;
+}
+@media (min-width: 768px) {
+  .gouache-door {
+    padding: 3rem 3.5rem 5rem;
+  }
+}
+.gouache-chip,
+.gouache-button {
+  border: 0 solid transparent;
+  background: transparent;
+  color: #17352e;
+}
+.gouache-chip {
+  padding: 0.5rem 0.9rem 0.65rem;
+}
+.gouache-button {
+  min-width: 4.5rem;
+  padding: 0.7rem 1.25rem 0.95rem;
+}
+.gouache-mint {
+  border-image: url('/paint/chip_mint.webp') 45 fill / 15px stretch;
+}
+.gouache-yellow {
+  border-image: url('/paint/chip_yel.webp') 45 fill / 15px stretch;
+}
+.gouache-peach {
+  border-image: url('/paint/chip_peach.webp') 45 fill / 15px stretch;
+}
+.gouache-blue {
+  border-image: url('/paint/chip_blue.webp') 45 fill / 15px stretch;
+}
+.gouache-cream {
+  border-image: url('/paint/chip_cream.webp') 45 fill / 15px stretch;
+}
+.gouache-red {
+  color: #fff;
+  border-image: url('/paint/bred.webp') 72 fill / 22px stretch;
+}
+.gouache-white {
+  border-image: url('/paint/bwhite.webp') 72 fill / 22px stretch;
+}
+/* the old hover colour swaps, in paint */
+.gouache-chip:hover {
+  border-image: url('/paint/bwhite.webp') 72 fill / 20px stretch;
+}
+.gouache-red:hover {
+  color: #17352e;
+  border-image-source: url('/paint/bwhite.webp');
+}
+.gouache-white:hover {
+  color: #fff;
+  border-image-source: url('/paint/bred.webp');
+}
+.gouache-wall ~ * :focus-visible,
+.gouache-sheet :focus-visible {
+  outline: 3px solid #2a4690;
+  outline-offset: 2px;
+}
+
+/* magnets */
+.gouache-magnet::before,
+.gouache-pinned::before {
+  content: '';
+  position: absolute;
+  top: -14px;
+  left: calc(50% - 26px);
+  width: 52px;
+  height: 52px;
+  background: url('/paint/mag_red.webp') center / contain no-repeat;
+}
+.gouache-pinned {
+  position: relative;
+}
+.gouache-pinned::before {
+  top: -8px;
+  left: calc(50% - 20px);
+  width: 40px;
+  height: 40px;
+}
+.gouache-pinboard > :nth-child(odd) {
+  transform: rotate(-1.2deg);
+}
+.gouache-pinboard > :nth-child(3n + 2) {
+  transform: rotate(1.4deg);
+}
+.gouache-pinboard > :nth-child(4n + 2)::before {
+  background-image: url('/paint/mag_blue.webp');
+}
+.gouache-pinboard > :nth-child(4n + 3)::before {
+  background-image: url('/paint/mag_yel.webp');
+}
+.gouache-pinboard > :nth-child(4n)::before {
+  background-image: url('/paint/mag_green.webp');
+}
+.gouache-big-magnet {
+  color: #fff;
+  background: url('/paint/bigred.webp') center / contain no-repeat;
+}
+.gouache-round-magnet {
+  background: url('/paint/mag_blue.webp') center / 100% 100% no-repeat;
+}
+.gouache-round-magnet:hover {
+  filter: drop-shadow(0 8px 10px rgba(23, 53, 46, 0.35));
+}
+.gouache-close {
+  top: 1rem;
+  right: 1.4rem;
+  color: #17352e;
+  font-size: 1.1rem;
+}
+.gouache-sheet {
+  box-shadow: none;
+  padding: 0.75rem;
+}
+.gouache-floor {
+  min-height: 330px;
+  padding-bottom: 126px;
+  background: url('/paint/floor.webp') center bottom -5px / auto 115px repeat-x;
+}
+
+/* the desk on the home page */
+.gouache-desk {
+  --k: 1;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 170px;
+  pointer-events: none;
+}
+.gouache-desk > * {
+  position: absolute;
+}
+.desk-top {
+  inset: 0;
+  background: url('/paint/desk.webp') center top / auto 230px repeat-x;
+}
+.desk-prop {
+  bottom: 112px;
+  width: calc(var(--w) * var(--k));
+  aspect-ratio: var(--r);
+  background: var(--img) center bottom / contain no-repeat;
+}
+.desk-juggler,
+.desk-guitarist {
+  bottom: 112px;
+  width: calc(165px * var(--k));
+}
+.desk-juggler {
+  left: 1.5%;
+}
+.desk-guitarist {
+  left: calc(1.5% + 165px * var(--k));
+}
+.desk-jar {
+  --img: url('/paint/jar.webp');
+  --w: 98px;
+  --r: 200 / 330;
+  right: calc(2% + 340px * var(--k));
+}
+.desk-tubes {
+  --img: url('/paint/tubes.webp');
+  --w: 170px;
+  --r: 260 / 110;
+  bottom: 100px;
+  left: calc(2% + 325px * var(--k));
+}
+.desk-laptop {
+  --img: url('/paint/laptop.webp');
+  --w: 310px;
+  --r: 400 / 280;
+  right: 2%;
+}
+.desk-camera {
+  --img: url('/paint/camera.webp');
+  --w: 120px;
+  --r: 240 / 180;
+  right: calc(2% + 450px * var(--k));
+  bottom: 104px;
+}
+@media (max-width: 1279px) {
+  .gouache-desk {
+    --k: 0.75;
+  }
+  .desk-camera,
+  .desk-tubes {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .gouache-desk {
+    --k: 0.58;
+    height: 140px;
+  }
+  .desk-prop,
+  .desk-juggler,
+  .desk-guitarist {
+    bottom: 84px;
+  }
+  .desk-jar {
+    display: none;
+  }
+}
+@media (max-height: 760px) {
+  .gouache-desk {
+    --k: 0.55;
+  }
+}
+
+/* the strip behind the fixed menu: the same wall, cropped, with a painted edge */
+.menu-strip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  border-bottom: 4px solid #17352e;
+  border-radius: 0 0 255px 15px / 0 0 6px 4px;
+}
+.menu-strip::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100vh;
+  background: #f6c53a url('/paint/wall.webp') center top / cover no-repeat;
+}
+@media (max-width: 767px) {
+  .menu-strip::before {
+    background-image: url('/paint/wallm.webp');
+  }
+}
+
+/*
+-- Start Rain's drawings
+   Placement first, then the motion for each character. All of it stops
+   under prefers-reduced-motion.
+*/
+.drawing {
+  position: relative;
+  flex: none;
+  pointer-events: none;
+}
+.drawing > span {
+  position: absolute;
+  inset: 0;
+  background-size: 100% 100%;
+}
+.gouache-floor .drawing,
+.gouache-desk .drawing {
+  position: absolute;
+}
+.floor-penguin {
+  width: 250px;
+  left: 3%;
+  bottom: 76px;
+}
+.floor-sombrero {
+  width: 135px;
+  left: calc(3% + 250px);
+  bottom: 92px;
+}
+.floor-campervan {
+  width: 230px;
+  right: calc(8% + 170px);
+  bottom: 84px;
+}
+.floor-kiwi {
+  width: 170px;
+  right: 7%;
+  bottom: 70px;
+}
+/* sits on the top edge of the letter with its boots and beak over the paper */
+.drawing.letter-kiwi {
+  position: absolute;
+  width: 300px;
+  right: 7%;
+  bottom: calc(100% - 96px);
+  transform: scaleX(-1);
+}
+/* it has left the floor to read the letter */
+body:has(.letter-kiwi) .floor-kiwi {
+  display: none;
+}
+.hello-sheep {
+  width: min(64vw, 340px);
+  z-index: 0;
+}
+.hello-sheep::before {
+  content: '';
+  position: absolute;
+  inset: 12% 18% -3% 8%;
+  border-radius: 52% 48% 46% 54% / 50% 53% 47% 50%;
+  background: #b5dfce url('/paint/mintx.webp') 0 0 / 380px;
+  z-index: -1;
+}
+/* parked on top of the fridge */
+.door-top {
+  position: absolute;
+  right: 6%;
+  bottom: calc(100% + 4px);
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+.top-van {
+  width: 215px;
+}
+.top-cactus {
+  width: 150px;
+}
+body:has(.door-top) .floor-campervan {
+  display: none;
+}
+
+/* the sky behind "Let's talk about your project!" */
+.talk-sky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.drifter {
+  position: absolute;
+  left: 0;
+  animation: sky-drift var(--time) linear var(--delay) infinite;
+}
+/* narrow screens keep a wider track, so neighbours stay apart */
+@keyframes sky-drift {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(max(102vw, 720px));
+  }
+}
+.sky-cloud {
+  width: clamp(120px, 15vw, 220px);
+}
+/* the lanes run below the heading, so nothing passes behind the words */
+.sky-top {
+  top: 26%;
+}
+.sky-middle {
+  top: 47%;
+}
+.sky-bottom {
+  bottom: 3%;
+}
+.sky-shelf {
+  padding-bottom: 20px;
+}
+.sky-shelf::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 30px;
+  border: 0 solid transparent;
+  border-image: url('/paint/chip_mint.webp') 45 fill / 14px stretch;
+  z-index: -1;
+}
+.sky-shelf-items {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+  padding: 0 1.75rem;
+}
+.sky-shelf-items > div {
+  width: calc(var(--w) * var(--k, 1));
+}
+
+@media (max-height: 760px) and (min-width: 768px) {
+  .sky-shelf-items {
+    --k: 0.72;
+  }
+  .sky-cloud {
+    width: 130px;
+  }
+  .sky-top {
+    top: 28%;
+  }
+}
+
+/* the "Fun fact" bubble beside the page title */
+.fun-fact {
+  position: absolute;
+  left: calc(100% + 0.5rem);
+  top: 0;
+  z-index: 30;
+}
+.fun-bubble {
+  position: relative;
+  padding: 0.7rem 1.1rem;
+  white-space: nowrap;
+  font-weight: 700;
+  color: #17352e;
+  background: #fffefb;
+  border: 3px solid #17352e;
+  border-radius: 58% 42% 48% 52% / 60% 54% 46% 40%;
+  animation: draw-bob 3s ease-in-out infinite;
+}
+.fun-bubble:hover {
+  background: #b5dfce;
+}
+/* the tail, pointing back at the title */
+.fun-bubble::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  bottom: -9px;
+  width: 14px;
+  height: 14px;
+  background: inherit;
+  border: solid #17352e;
+  border-width: 0 0 3px 3px;
+  border-radius: 0 0 0 5px;
+  transform: skew(-18deg, 8deg);
+}
+.fun-note {
+  position: absolute;
+  top: calc(100% + 1rem);
+  left: 0;
+  width: 270px;
+  padding: 1.5rem 2.6rem 1.8rem 1.6rem;
+  font-weight: 600;
+  line-height: 1.45;
+  transform-origin: 20% 0;
+}
+.fun-close {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.9rem;
+  width: 2rem;
+  height: 2rem;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+@keyframes draw-bob {
+  50% {
+    transform: translateY(-5px) rotate(-2deg);
+  }
+}
+@media (max-width: 1279px) {
+  .gouache-door {
+    margin-top: 7rem;
+  }
+  .top-van {
+    width: 165px;
+  }
+  .top-cactus {
+    width: 112px;
+  }
+  .floor-sombrero,
+  .floor-campervan {
+    display: none;
+  }
+}
+@media (max-width: 1023px) {
+  .fun-fact {
+    left: auto;
+    right: -0.5rem;
+    top: -2.1rem;
+  }
+  .fun-bubble {
+    padding: 0.45rem 0.9rem;
+    font-size: 0.85rem;
+  }
+  .fun-bubble::after {
+    left: 20px;
+  }
+  .fun-note {
+    left: auto;
+    right: 0;
+    transform-origin: 80% 0;
+  }
+  .sky-top {
+    top: 35%;
+  }
+  .sky-middle {
+    top: 49%;
+  }
+  .drawing.letter-kiwi {
+    width: 200px;
+    bottom: calc(100% - 64px);
+  }
+  .floor-penguin {
+    width: 190px;
+    bottom: 82px;
+  }
+  .floor-kiwi {
+    width: 120px;
+    bottom: 82px;
+    right: 14%;
+  }
+}
+@media (max-width: 767px) {
+  .sky-shelf-items {
+    --k: 0.72;
+  }
+  .sky-top {
+    top: 30%;
+  }
+  .gouache-floor {
+    align-items: flex-start;
+    min-height: 178px;
+    margin-top: 1.5rem;
+    padding: 0 0.5rem 72px;
+    font-size: 0.7rem;
+    background-size: auto 72px;
+  }
+  .floor-penguin {
+    width: 138px;
+    bottom: 48px;
+  }
+  .floor-kiwi {
+    width: 88px;
+    bottom: 47px;
+    right: 24%;
+  }
+}
+
+.part-avocado {
+  transform-origin: 59.3% 12.9%;
+  animation: juggle-avocado 3.6s linear infinite;
+}
+.part-chillia {
+  transform-origin: 32.6% 29.7%;
+  animation: juggle-chillia 3.6s linear infinite;
+}
+.part-chillib {
+  transform-origin: 82.7% 31.7%;
+  animation: juggle-chillib 3.6s linear infinite;
+}
+.drawing-cactus-guitar .part-base {
+  transform-origin: 48% 98%;
+  animation: draw-sway 3.2s ease-in-out infinite;
+}
+.part-guitar {
+  transform-origin: 30% 76%;
+  animation: draw-strum 0.8s ease-in-out infinite;
+}
+.part-hearts,
+.part-notes,
+.part-steam {
+  animation: draw-float 2.8s ease-in-out infinite;
+}
+.drawing-cactus-sombrero .part-base {
+  transform-origin: 50% 98%;
+  animation: draw-dance 1.8s ease-in-out infinite;
+}
+.part-llama {
+  animation: draw-peek 3.4s ease-in-out infinite;
+}
+.drawing-penguin .part-base {
+  transform-origin: 38% 95%;
+  animation: draw-waddle 1.6s ease-in-out infinite;
+}
+.part-lupinsa,
+.part-lupinsb {
+  transform-origin: 50% 74%;
+  animation: draw-breeze 4s ease-in-out infinite;
+}
+.part-lupinsb {
+  animation-delay: -1.4s;
+}
+.drawing-kiwi .part-base {
+  transform-origin: 38% 70%;
+  animation: draw-peck 3.4s ease-in-out infinite;
+}
+.part-legs {
+  transform-origin: 36% 64%;
+  animation: draw-dangle 2.8s ease-in-out infinite;
+}
+.part-body {
+  transform-origin: 36% 66%;
+  animation: draw-read 5s ease-in-out infinite;
+}
+@keyframes draw-dangle {
+  0%,
+  100% {
+    transform: rotate(-7deg);
+  }
+  50% {
+    transform: rotate(9deg);
+  }
+}
+@keyframes draw-read {
+  0%,
+  100% {
+    transform: rotate(2deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
+}
+.drawing-sheep .part-base {
+  transform-origin: 42% 98%;
+  animation: draw-sway 3.2s ease-in-out infinite;
+}
+.part-bubble {
+  transform-origin: 59% 80%;
+  animation: draw-speak 3.2s ease-in-out infinite;
+}
+.drawing-campervan .part-base {
+  transform-origin: 50% 92%;
+  animation: draw-engine 0.7s ease-in-out infinite;
+}
+.drawing-cherries .part-base {
+  transform-origin: 54% 3%;
+  animation: draw-swing 2.6s ease-in-out infinite;
+}
+.drawing-watermelon .part-base,
+.drawing-strawberry .part-base {
+  transform-origin: 50% 95%;
+  animation: draw-dance 2.4s ease-in-out infinite;
+}
+.drawing-icecream .part-base,
+.drawing-cake .part-base,
+.drawing-drink .part-base {
+  transform-origin: 50% 98%;
+  animation: draw-jelly 2.6s ease-in-out infinite;
+}
+.drawing-mask .part-base {
+  transform-origin: 50% 40%;
+  animation: draw-scream 4s ease-in-out infinite;
+}
+@keyframes draw-scream {
+  0%,
+  55%,
+  100% {
+    transform: none;
+  }
+  62%,
+  70%,
+  78%,
+  86% {
+    transform: scale(1.06) rotate(-3deg);
+  }
+  66%,
+  74%,
+  82% {
+    transform: scale(1.06) rotate(3deg);
+  }
+}
+@keyframes draw-sway {
+  0%,
+  100% {
+    transform: rotate(-1.6deg);
+  }
+  50% {
+    transform: rotate(1.6deg);
+  }
+}
+@keyframes draw-strum {
+  0%,
+  100% {
+    transform: rotate(-1.5deg);
+  }
+  50% {
+    transform: rotate(2deg);
+  }
+}
+@keyframes draw-float {
+  0% {
+    transform: translateY(5%);
+    opacity: 0;
+  }
+  35%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-6%);
+    opacity: 0;
+  }
+}
+@keyframes draw-dance {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes draw-peek {
+  0%,
+  100% {
+    transform: translateX(-1.6%);
+  }
+  50% {
+    transform: translateX(1.6%);
+  }
+}
+@keyframes draw-waddle {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  25%,
+  75% {
+    transform: translateY(-1.5%);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes draw-breeze {
+  0%,
+  100% {
+    transform: skewX(-2.5deg);
+  }
+  50% {
+    transform: skewX(2.5deg);
+  }
+}
+@keyframes draw-peck {
+  0%,
+  46%,
+  74%,
+  100% {
+    transform: none;
+  }
+  53%,
+  67% {
+    transform: rotate(9deg);
+  }
+  60% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes draw-speak {
+  0%,
+  100% {
+    transform: scale(0.96) rotate(-1.5deg);
+  }
+  50% {
+    transform: scale(1.04) rotate(1.5deg);
+  }
+}
+@keyframes draw-engine {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: translateY(-1.4%) rotate(-0.5deg);
+  }
+}
+@keyframes draw-swing {
+  0%,
+  100% {
+    transform: rotate(-7deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
+}
+@keyframes draw-jelly {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: scale(1.03, 0.97);
+  }
+  60% {
+    transform: scale(0.98, 1.03);
+  }
+}
+@keyframes juggle-avocado {
+  0.0% {
+    transform: translate(-1.1%, 0.0%) rotate(0deg);
+  }
+  8.33% {
+    transform: translate(11.7%, 1.5%) rotate(30deg);
+  }
+  16.67% {
+    transform: translate(21.1%, 5.6%) rotate(60deg);
+  }
+  25.0% {
+    transform: translate(24.5%, 11.2%) rotate(90deg);
+  }
+  33.33% {
+    transform: translate(21.1%, 16.8%) rotate(120deg);
+  }
+  41.67% {
+    transform: translate(11.7%, 20.9%) rotate(150deg);
+  }
+  50.0% {
+    transform: translate(-1.1%, 22.4%) rotate(180deg);
+  }
+  58.33% {
+    transform: translate(-14.0%, 20.9%) rotate(210deg);
+  }
+  66.67% {
+    transform: translate(-23.3%, 16.8%) rotate(240deg);
+  }
+  75.0% {
+    transform: translate(-26.8%, 11.2%) rotate(270deg);
+  }
+  83.33% {
+    transform: translate(-23.3%, 5.6%) rotate(300deg);
+  }
+  91.67% {
+    transform: translate(-14.0%, 1.5%) rotate(330deg);
+  }
+  100.0% {
+    transform: translate(-1.1%, 0.0%) rotate(360deg);
+  }
+}
+@keyframes juggle-chillia {
+  0.0% {
+    transform: translate(3.4%, 0.0%) rotate(0deg);
+  }
+  8.33% {
+    transform: translate(0.0%, -5.6%) rotate(30deg);
+  }
+  16.67% {
+    transform: translate(3.4%, -11.2%) rotate(60deg);
+  }
+  25.0% {
+    transform: translate(12.8%, -15.3%) rotate(90deg);
+  }
+  33.33% {
+    transform: translate(25.6%, -16.8%) rotate(120deg);
+  }
+  41.67% {
+    transform: translate(38.4%, -15.3%) rotate(150deg);
+  }
+  50.0% {
+    transform: translate(47.8%, -11.2%) rotate(180deg);
+  }
+  58.33% {
+    transform: translate(51.3%, -5.6%) rotate(210deg);
+  }
+  66.67% {
+    transform: translate(47.8%, 0.0%) rotate(240deg);
+  }
+  75.0% {
+    transform: translate(38.4%, 4.1%) rotate(270deg);
+  }
+  83.33% {
+    transform: translate(25.6%, 5.6%) rotate(300deg);
+  }
+  91.67% {
+    transform: translate(12.8%, 4.1%) rotate(330deg);
+  }
+  100.0% {
+    transform: translate(3.4%, 0.0%) rotate(360deg);
+  }
+}
+@keyframes juggle-chillib {
+  0.0% {
+    transform: translate(-2.3%, -2.0%) rotate(0deg);
+  }
+  8.33% {
+    transform: translate(-11.7%, 2.1%) rotate(30deg);
+  }
+  16.67% {
+    transform: translate(-24.5%, 3.6%) rotate(60deg);
+  }
+  25.0% {
+    transform: translate(-37.3%, 2.1%) rotate(90deg);
+  }
+  33.33% {
+    transform: translate(-46.7%, -2.0%) rotate(120deg);
+  }
+  41.67% {
+    transform: translate(-50.1%, -7.6%) rotate(150deg);
+  }
+  50.0% {
+    transform: translate(-46.7%, -13.2%) rotate(180deg);
+  }
+  58.33% {
+    transform: translate(-37.3%, -17.3%) rotate(210deg);
+  }
+  66.67% {
+    transform: translate(-24.5%, -18.8%) rotate(240deg);
+  }
+  75.0% {
+    transform: translate(-11.7%, -17.3%) rotate(270deg);
+  }
+  83.33% {
+    transform: translate(-2.3%, -13.2%) rotate(300deg);
+  }
+  91.67% {
+    transform: translate(1.1%, -7.6%) rotate(330deg);
+  }
+  100.0% {
+    transform: translate(-2.3%, -2.0%) rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drawing > span,
+  .fun-bubble,
+  .drifter {
+    animation: none !important;
+  }
+  .drifter {
+    left: calc(var(--start) * 100% - 60px);
+  }
+}
+/*
+-- End Rain's drawings
+*/
+/*
+-- End Gouache Style
+*/
 
 /* The project details modal on phones and in short windows. 90vh counts the
    space behind the browser's toolbars, which pushed the links in the footer off
