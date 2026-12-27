@@ -554,6 +554,9 @@ body {
   inset: 0;
   overflow: hidden;
   pointer-events: none;
+}
+/* Home and Contact keep the wall continuous; other routes keep the edge. */
+.menu-strip-divider {
   border-bottom: 4px solid #17352e;
   border-radius: 0 0 255px 15px / 0 0 6px 4px;
 }
@@ -1256,5 +1259,267 @@ body:has(.door-top) .floor-campervan {
     margin-top: 2rem;
     margin-bottom: 4rem;
     max-height: calc(min(var(--visual-viewport-height, 100dvh), 100dvh) - 6rem);
+  }
+}
+
+/* A diagonal paper roll opens from the kiwi's corner towards the lower
+   left. One shared progress value keeps the paper and its rolled edge aligned,
+   without changing the layout or moving the kiwi. */
+@property --letter-unroll-progress {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+.contact-letter {
+  --unroll-duration: 2.2s;
+  --unroll-delay: 1s;
+  --unroll-ease: cubic-bezier(0.35, 0.1, 0.25, 1);
+  --roll-diameter: clamp(64px, 8vw, 112px);
+  isolation: isolate;
+}
+.contact-letter .letter-kiwi {
+  z-index: 3;
+}
+.contact-paper {
+  isolation: isolate;
+}
+/* The same hand-painted paper, with a subtle dry, fibrous surface. */
+.contact-paper::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  pointer-events: none;
+  background: url('/paint/mintx.webp') center / 240px;
+  filter: grayscale(1);
+  mix-blend-mode: multiply;
+  opacity: 0.18;
+  z-index: -1;
+}
+.letter-roll {
+  display: none;
+}
+@supports (width: hypot(1px, 1px)) and (transform: rotate(atan2(1px, 1px))) {
+  .contact-letter {
+    animation: letter-unroll var(--unroll-duration) var(--unroll-ease)
+      var(--unroll-delay) both;
+  }
+  .contact-paper {
+    clip-path: polygon(
+      calc(100% + 12px - (200% + 48px) * var(--letter-unroll-progress)) -12px,
+      calc(100% + 12px) -12px,
+      calc(100% + 12px) calc(-12px + (200% + 48px) * var(--letter-unroll-progress))
+    );
+  }
+  .letter-roll {
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    container-type: size;
+  }
+  .letter-roll::before {
+    content: '';
+    position: absolute;
+    --travel: clamp(0, var(--letter-unroll-progress), 1);
+    --chord: calc(2 * min(var(--travel), 1 - var(--travel)));
+    left: calc(100% * (1 - var(--travel)));
+    top: calc(100% * var(--travel));
+    width: max(var(--roll-diameter), calc(hypot(100cqw, 100cqh) * var(--chord) + 22px));
+    height: calc(var(--roll-diameter) * (1 - 0.45 * var(--travel)));
+    transform: translate(-50%, -50%) rotate(atan2(100cqh, 100cqw));
+    border-radius: 12px / 50%;
+    /* Muted, diffuse shading and texture instead of a glossy highlight. */
+    background:
+      linear-gradient(180deg, #b7a48cdd, #ded1b5bc 28%, #e4d9c1a8 52%, #c7b497ca 81%, #aa987fdd),
+      url('/paint/mintx.webp') center / 180px;
+    background-color: #e6d8bf;
+    background-blend-mode: normal, luminosity;
+    box-shadow: 0 5px 8px #6d563b33;
+    opacity: clamp(0, calc((1 - var(--travel)) * 9), 1);
+  }
+}
+@keyframes letter-unroll {
+  from { --letter-unroll-progress: 0; }
+  to { --letter-unroll-progress: 1.02; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .contact-letter {
+    animation: none;
+  }
+  .contact-paper {
+    clip-path: none;
+  }
+  .letter-roll {
+    display: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  .contact-layout .contact-greeting {
+    margin-bottom: 4.5rem;
+  }
+  .contact-letter .contact-form {
+    width: 94%;
+    max-width: 620px;
+    padding: clamp(28px, 6vw, 54px) clamp(14px, 5vw, 40px);
+    gap: 20px;
+  }
+  .contact-form textarea {
+    height: clamp(140px, 25svh, 240px);
+  }
+  .contact-form input {
+    margin-top: 0;
+  }
+}
+
+/* Keep each desktop closing scene and the shared footer within one viewport.
+   Allow ordinary scrolling in extremely short windows instead of clipping. */
+@media (min-width: 1024px) {
+  .area:has(.home-intro-screen, .portfolio-talk, .contact-page) {
+    --ending-footer-height: clamp(116px, 18svh, 190px);
+    --ending-main-height: calc(100svh - 6rem - var(--ending-footer-height));
+  }
+  .area:has(.home-intro-screen, .portfolio-talk, .contact-page) .gouache-floor {
+    min-height: var(--ending-footer-height);
+    margin-top: 0;
+    padding-bottom: calc(clamp(48px, 7svh, 72px) + 4px);
+    background-size: auto clamp(48px, 7svh, 72px);
+  }
+  .area:has(.home-intro-screen, .portfolio-talk, .contact-page) .gouache-floor .drawing {
+    bottom: clamp(32px, 5svh, 55px);
+  }
+  .area:has(.home-intro-screen, .portfolio-talk, .contact-page) .floor-penguin {
+    width: clamp(112px, 17svh, 180px);
+  }
+  .area:has(.home-intro-screen, .portfolio-talk, .contact-page) .floor-sombrero {
+    width: clamp(60px, 9svh, 95px);
+    left: calc(3% + clamp(112px, 17svh, 180px));
+  }
+  .area:has(.home-intro-screen, .portfolio-talk, .contact-page) .floor-kiwi {
+    width: clamp(72px, 12svh, 125px);
+  }
+
+  .home-intro-screen {
+    width: 100%;
+    min-height: calc(100svh - 5rem - var(--ending-footer-height));
+    padding: 18px 0 12px;
+  }
+  .home-intro-screen .home-intro-paper {
+    width: min(86%, 1050px);
+    max-width: none;
+    padding: clamp(24px, 4svh, 56px) clamp(32px, 4vw, 64px);
+    gap: clamp(8px, 1.45svh, 20px);
+  }
+  .home-intro-screen .home-intro-copy {
+    gap: clamp(8px, 1.45svh, 20px);
+  }
+  .home-intro-screen .home-intro-paper h1 {
+    font-size: clamp(30px, 4.6svh, 60px);
+    line-height: 1.08;
+  }
+  .home-intro-screen .home-intro-paper p {
+    font-size: clamp(14px, 1.8svh, 18px);
+    line-height: 1.45;
+  }
+  .home-intro-screen .home-intro-paper .home-intro-welcome {
+    font-size: clamp(17px, 2.3svh, 24px);
+  }
+  .home-intro-screen .gouache-chip {
+    padding: 0.32rem 0.7rem 0.42rem;
+    font-size: clamp(12px, 1.5svh, 14px);
+  }
+  .home-intro-screen .gouache-button {
+    font-size: clamp(14px, 1.9svh, 20px);
+    padding: 0.45rem 1rem 0.65rem;
+  }
+
+  .portfolio-talk {
+    height: auto;
+    min-height: max(300px, var(--ending-main-height));
+    gap: 0;
+    padding: 12px 0;
+  }
+  .portfolio-talk .portfolio-talk-title {
+    font-size: clamp(2.2rem, 7svh, 4.5rem);
+    line-height: 1.1;
+    z-index: 1;
+  }
+  .portfolio-talk .portfolio-talk-circle {
+    margin: 0;
+  }
+  .portfolio-talk-circle > svg {
+    width: max(220px, min(540px, 57svh, calc(var(--ending-main-height) - 100px)));
+    height: auto;
+    aspect-ratio: 1;
+  }
+  .portfolio-talk .sky-shelf-items {
+    --k: 0.72;
+  }
+
+  .contact-page .contact-layout {
+    min-height: max(390px, var(--ending-main-height));
+    align-items: center;
+    padding: 0 clamp(2rem, 7vw, 12rem) 12px;
+    gap: clamp(1rem, 3vw, 3rem);
+  }
+  .contact-page .contact-greeting {
+    min-height: 0;
+    gap: clamp(0.5rem, 2svh, 1.5rem);
+    font-size: clamp(3.25rem, 9svh, 6rem);
+    line-height: 1;
+  }
+  .contact-greeting .hello-sheep {
+    width: min(340px, 37svh);
+  }
+  .contact-page .contact-letter {
+    margin-top: clamp(48px, 8svh, 88px);
+  }
+  .contact-letter .letter-kiwi {
+    width: clamp(140px, 23svh, 245px);
+    bottom: calc(100% - clamp(44px, 7.4svh, 78px));
+  }
+  .contact-letter .contact-form {
+    width: 94%;
+    max-width: 540px;
+    padding: clamp(18px, 3svh, 44px) clamp(12px, 2.8vw, 36px);
+    gap: clamp(8px, 1.7svh, 22px);
+  }
+  .contact-form textarea {
+    height: clamp(90px, 18svh, 190px);
+  }
+  .contact-form input {
+    margin-top: 0;
+  }
+}
+@media (min-width: 1024px) and (max-height: 700px) {
+  .contact-form textarea {
+    height: clamp(80px, 16svh, 112px);
+  }
+}
+@media (min-width: 1280px) {
+  .area:has(.home-intro-screen, .portfolio-talk, .contact-page) .floor-campervan {
+    width: clamp(100px, 15svh, 165px);
+    right: calc(8% + 125px);
+  }
+}
+
+@media (min-width: 1024px) and (max-height: 700px) {
+  .home-intro-screen .home-intro-paper {
+    padding-block: 20px;
+    gap: 6px;
+  }
+  .home-intro-screen .home-intro-copy {
+    gap: 6px;
+  }
+  .home-intro-screen .home-intro-skills {
+    gap: 6px 10px;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  /* Leave space for the fixed back-to-top magnet on narrow desktops. */
+  .area:has(.home-intro-screen, .portfolio-talk) .floor-kiwi {
+    right: 13%;
   }
 }

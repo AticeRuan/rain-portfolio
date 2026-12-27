@@ -82,3 +82,32 @@ The project is deployed with Vercel and connected to the GitHub repository. Chan
 
 This repository is actively maintained as both a personal portfolio and a practical project for improving modern web development, deployment and dependency-management workflows.
 
+
+## Resume
+
+The Resume navigation item opens `/resume`, a responsive HTML CV in the site's gouache style.
+Edit `src/lib/resume/content.js` to update the resume. Both the page and downloadable
+`Rain_Ruan_Resume.html` use the same content, semantic markup and styles. The download embeds
+the local fonts and painted textures, so it can be opened offline without the website.
+The first HTML edition retains the content from the former 2024 PDF pending Rain's review.
+
+## Closing-screen layout
+
+The desktop home introduction, portfolio invitation and contact form share viewport-aware
+footer sizing. The complete footer and final scene fit together on ordinary desktop screens;
+mobile and exceptionally short or zoomed windows retain natural scrolling. The fixed menu
+keeps its painted divider on Portfolio and other unchanged routes, but not on Home or Contact.
+
+The Contact page opens the letter diagonally from the upper-right corner, behind the stationary
+kiwi. The paper and thicker matte roll share an animated CSS progress value. The final form
+is larger on desktop, with shorter-screen adjustments and a stacked layout on smaller devices.
+Reduced-motion preferences and browsers without the required CSS geometry receive the fully
+opened form without the roll animation.
+
+Keep the letter animation local to Contact and avoid real form submissions during testing.
+
+## Integration and release
+
+The `next` branch combines the desktop closing-screen, HTML resume, home footer and latest
+diagonal contact-letter updates. Overlapping layout rules use the newer tested implementations
+rather than stacking conflicting rules. Preview only until Rain approves production release.

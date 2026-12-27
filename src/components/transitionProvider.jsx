@@ -44,7 +44,7 @@ const TransitionProvider = ({ children }) => {
           />
           {/* keeps the space the fixed menu bar covers */}
           <div className="h-24 "></div>
-          <MenuBar>
+          <MenuBar showDivider={pathName !== '/' && pathName !== '/contact'}>
             <Navbar />
           </MenuBar>
           <div className=" md:h-auto z-20">
