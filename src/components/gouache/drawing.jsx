@@ -32,6 +32,7 @@ const drawings = {
   nashi: { ratio: '460 / 493', parts: ['base'] },
   orris: { ratio: '460 / 502', parts: ['base'] },
   mask: { ratio: '360 / 605', parts: ['base'] },
+  'mask-framed': { ratio: '640 / 752', parts: ['base'] },
   cloud: { ratio: '420 / 170', parts: ['base'] },
   'cloud-sunset': { ratio: '420 / 270', parts: ['base'] },
 }
