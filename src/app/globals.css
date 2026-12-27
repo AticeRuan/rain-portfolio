@@ -1258,3 +1258,171 @@ body:has(.door-top) .floor-campervan {
     max-height: calc(min(var(--visual-viewport-height, 100dvh), 100dvh) - 6rem);
   }
 }
+
+/* A rolled letter unfurls from its stationary top edge. The reveal and the
+   cylindrical paper edge share a timeline, without changing the page height. */
+.contact-letter {
+  --unroll-duration: 1.9s;
+  --unroll-delay: 1s;
+  --unroll-ease: cubic-bezier(0.35, 0.1, 0.25, 1);
+  isolation: isolate;
+}
+.contact-paper {
+  animation: letter-unroll var(--unroll-duration) var(--unroll-ease)
+    var(--unroll-delay) both;
+}
+.contact-letter::after {
+  content: '';
+  position: absolute;
+  z-index: 60;
+  top: 0;
+  left: -1%;
+  width: 102%;
+  height: clamp(24px, 4vw, 44px);
+  pointer-events: none;
+  border-radius: 12px / 50%;
+  background: linear-gradient(
+    180deg,
+    #cbb99b 0%,
+    #e4d7bf 15%,
+    #fffefb 38%,
+    #f8edda 62%,
+    #d0bda1 86%,
+    #b8a78d 100%
+  );
+  box-shadow: 0 5px 9px #745b3433, inset 0 1px 2px #fffefb;
+  transform: translateY(-50%);
+  animation: letter-roll-edge var(--unroll-duration) var(--unroll-ease)
+    var(--unroll-delay) both;
+}
+@keyframes letter-unroll {
+  from {
+    clip-path: inset(-10px -10px 100% -10px);
+  }
+  to {
+    clip-path: inset(-10px -10px -10px -10px);
+  }
+}
+@keyframes letter-roll-edge {
+  0% {
+    top: 0;
+    opacity: 1;
+    transform: translateY(-50%) scaleY(1);
+  }
+  88% {
+    opacity: 1;
+    transform: translateY(-50%) scaleY(0.7);
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+    transform: translateY(-50%) scaleY(0.05);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .contact-paper {
+    animation: none;
+  }
+  .contact-letter::after {
+    display: none;
+  }
+}
+
+/* Keep each desktop closing scene and the shared footer within one viewport.
+   Allow ordinary scrolling in extremely short windows instead of clipping. */
+@media (min-width: 1024px) {
+  .area:has(.portfolio-talk),
+  .area:has(.contact-page) {
+    --ending-footer-height: clamp(116px, 18svh, 190px);
+    --ending-main-height: calc(100svh - 6rem - var(--ending-footer-height));
+  }
+  .area:has(.portfolio-talk) .gouache-floor,
+  .area:has(.contact-page) .gouache-floor {
+    min-height: var(--ending-footer-height);
+    margin-top: 0;
+    padding-bottom: calc(clamp(48px, 7svh, 72px) + 4px);
+    background-size: auto clamp(48px, 7svh, 72px);
+  }
+  .area:has(.portfolio-talk) .gouache-floor .drawing,
+  .area:has(.contact-page) .gouache-floor .drawing {
+    bottom: clamp(32px, 5svh, 55px);
+  }
+  .area:has(.portfolio-talk) .floor-penguin,
+  .area:has(.contact-page) .floor-penguin {
+    width: clamp(112px, 17svh, 180px);
+  }
+  .area:has(.portfolio-talk) .floor-sombrero,
+  .area:has(.contact-page) .floor-sombrero {
+    width: clamp(60px, 9svh, 95px);
+    left: calc(3% + clamp(112px, 17svh, 180px));
+  }
+  .area:has(.portfolio-talk) .floor-kiwi,
+  .area:has(.contact-page) .floor-kiwi {
+    width: clamp(72px, 12svh, 125px);
+  }
+
+  .portfolio-talk {
+    height: auto;
+    min-height: max(300px, var(--ending-main-height));
+    gap: 0;
+    padding: 12px 0;
+  }
+  .portfolio-talk .portfolio-talk-title {
+    font-size: clamp(2.2rem, 7svh, 4.5rem);
+    line-height: 1.1;
+    z-index: 1;
+  }
+  .portfolio-talk .portfolio-talk-circle {
+    margin: 0;
+  }
+  .portfolio-talk-circle > svg {
+    width: max(220px, min(540px, 57svh, calc(var(--ending-main-height) - 100px)));
+    height: auto;
+    aspect-ratio: 1;
+  }
+  .portfolio-talk .sky-shelf-items {
+    --k: 0.72;
+  }
+
+  .contact-page .contact-layout {
+    min-height: max(390px, var(--ending-main-height));
+    align-items: center;
+    padding: 0 clamp(2rem, 7vw, 12rem) 12px;
+    gap: clamp(1rem, 3vw, 3rem);
+  }
+  .contact-page .contact-greeting {
+    min-height: 0;
+    gap: clamp(0.5rem, 2svh, 1.5rem);
+    font-size: clamp(3.25rem, 9svh, 6rem);
+    line-height: 1;
+  }
+  .contact-greeting .hello-sheep {
+    width: min(340px, 37svh);
+  }
+  .contact-page .contact-letter {
+    margin-top: clamp(60px, 11svh, 110px);
+  }
+  .contact-letter .letter-kiwi {
+    width: clamp(140px, 23svh, 245px);
+    bottom: calc(100% - clamp(44px, 7.4svh, 78px));
+  }
+  .contact-letter .contact-form {
+    width: 90%;
+    max-width: 460px;
+    padding: clamp(18px, 4svh, 48px) clamp(12px, 3vw, 44px);
+    gap: clamp(8px, 1.6svh, 20px);
+  }
+  .contact-form textarea {
+    height: clamp(60px, 13svh, 145px);
+  }
+  .contact-form input {
+    margin-top: 0;
+  }
+}
+@media (min-width: 1280px) {
+  .area:has(.portfolio-talk) .floor-campervan,
+  .area:has(.contact-page) .floor-campervan {
+    width: clamp(100px, 15svh, 165px);
+    right: calc(8% + 125px);
+  }
+}

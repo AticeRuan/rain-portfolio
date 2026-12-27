@@ -115,12 +115,12 @@ const Portfolio = () => {
           )}
         </div>
         {/* last screen */}
-        <div className="w-full h-screen relative flex flex-col gap-16 items-center justify-center text-center">
+        <div className="portfolio-talk w-full h-screen relative flex flex-col gap-16 items-center justify-center text-center">
           <SkyScene />
-          <h1 className={`relative font-semibold text-4xl mx-10 md:text-7xl  ${brush.className}`}>
+          <h1 className={`portfolio-talk-title relative font-semibold text-4xl mx-10 md:text-7xl  ${brush.className}`}>
             Let&apos;s talk about your project!
           </h1>
-          <div className="relative lg:-my-20">
+          <div className="portfolio-talk-circle relative lg:-my-20">
             <Circle />
 
             <Link
