@@ -19,15 +19,10 @@ const Contact = () => {
   }
 
   return (
-    <motion.div
-      className="h-full"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ delay: 1, duration: 2.2 }}
-    >
-      <div className="min-h-[calc(100vh-6rem)] flex flex-col lg:flex-row px-4 sm:px-8 md:px-12 lg:px-20 xl:px-48 pt-2 md:pt-15">
+    <div className="contact-page h-full">
+      <div className="contact-layout min-h-[calc(100vh-6rem)] flex flex-col lg:flex-row px-4 sm:px-8 md:px-12 lg:px-20 xl:px-48 pt-2 md:pt-15">
         {/* text container */}
-        <div className="min-h-1/2 my-20 lg:my-0 lg:w-1/2 flex flex-col gap-8 items-center justify-center text-7xl md:text-8xl font-semibold">
+        <div className="contact-greeting min-h-1/2 my-20 lg:my-0 lg:w-1/2 flex flex-col gap-8 items-center justify-center text-7xl md:text-8xl font-semibold">
           <Drawing name="sheep" className="hello-sheep" />
           <motion.div>
             {text.split('').map((letter, index) => (
@@ -48,56 +43,54 @@ const Contact = () => {
           </motion.div>
         </div>
         {/* form container */}
-        <motion.div
-          className="h-full lg:w-1/2 gouache-paper relative flex items-center justify-center mt-8 lg:mt-[14vh]"
-          initial={{ y: '100vh' }}
-          animate={{ y: '0' }}
-          transition={{ duration: 1, delay: 1 }}
-        >
+        <div className="contact-letter relative lg:w-1/2 mt-8 lg:mt-[14vh]">
           <Drawing name="letter-kiwi" className="letter-kiwi" />
-          <form
-            ref={form}
-            className="text-lg md:text-lg flex flex-col gap-20 justify-center px-4 py-20 md:p-24 z-50 w-10/12"
-            action="https://formsubmit.co/rainryy@gmail.com"
-            method="POST"
-          >
-            <span>Dear Rain,</span>
-            <textarea
-              rows={6}
-              className="bg-transparent border-b-2 border-b-[#17352e] outline-none resize-none"
-              value={message}
-              name="message"
-              onChange={(e) => setMessage(e.target.value)}
-            />
-            <span>My email address is:</span>
-            <input
-              value={email}
-              type="text"
-              onChange={(e) => setEmail(e.target.value)}
-              className="bg-transparent border-b-2 border-b-[#17352e] outline-none z-50 mt-[-4rem]"
-              name="email"
-            />
-            <span>Regards</span>
-            <button
-              type="submit"
-              className="gouache-button gouache-red font-semibold"
+          <div className="letter-roll" aria-hidden="true" />
+          <div className="contact-paper gouache-paper relative flex items-center justify-center">
+            <form
+              ref={form}
+              className="contact-form text-lg md:text-lg flex flex-col gap-20 justify-center px-4 py-20 md:p-24 z-50 w-10/12"
+              action="https://formsubmit.co/rainryy@gmail.com"
+              method="POST"
             >
-              Send
-            </button>
-            {success && (
-              <span className="text-[#2f7450] font-semibold">
-                Your message has been sent successfully!
-              </span>
-            )}
-            {error && (
-              <span className="text-[#cf3027] font-semibold">
-                Something went wrong!
-              </span>
-            )}
-          </form>
-        </motion.div>
+              <span>Dear Rain,</span>
+              <textarea
+                rows={6}
+                className="bg-transparent border-b-2 border-b-[#17352e] outline-none resize-none"
+                value={message}
+                name="message"
+                onChange={(e) => setMessage(e.target.value)}
+              />
+              <span>My email address is:</span>
+              <input
+                value={email}
+                type="text"
+                onChange={(e) => setEmail(e.target.value)}
+                className="bg-transparent border-b-2 border-b-[#17352e] outline-none z-50 mt-[-4rem]"
+                name="email"
+              />
+              <span>Regards</span>
+              <button
+                type="submit"
+                className="gouache-button gouache-red font-semibold"
+              >
+                Send
+              </button>
+              {success && (
+                <span className="text-[#2f7450] font-semibold">
+                  Your message has been sent successfully!
+                </span>
+              )}
+              {error && (
+                <span className="text-[#cf3027] font-semibold">
+                  Something went wrong!
+                </span>
+              )}
+            </form>
+          </div>
+        </div>
       </div>
-    </motion.div>
+    </div>
   )
 }
 

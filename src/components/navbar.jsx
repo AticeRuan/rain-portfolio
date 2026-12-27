@@ -10,16 +10,6 @@ import Logo from './svg/logo'
 import { brush } from '@/app/fonts'
 import { usePathname } from 'next/navigation'
 
-import {
-  Modal,
-  ModalContent,
-  ModalHeader,
-  ModalBody,
-  ModalFooter,
-  Button,
-  useDisclosure,
-} from '@nextui-org/react'
-import Loader from './Loader'
 import Medium from './svg/medium'
 const links = [
   { url: '/portfolio', title: 'Portfolio' },
@@ -29,6 +19,7 @@ const mobileLinks = [
   { url: '/', title: 'Home' },
   { url: '/portfolio', title: 'Portfolio' },
   { url: '/contact', title: 'Contact' },
+  { url: '/resume', title: 'Resume' },
 ]
 
 const topVariants = {
@@ -86,9 +77,6 @@ const listItemVariants = {
 const Navbar = () => {
   const [open, setOpen] = useState(false)
   const [nameHover, setNameHover] = useState(false)
-  const { isOpen, onOpen, onOpenChange } = useDisclosure()
-  const [isLoading, setIsLoading] = useState(true)
-  const pdfUrl = '/assets/CV_Rain_Ruan_2024.pdf'
   const pathname = usePathname()
   const isHome = pathname === '/'
 
@@ -143,9 +131,9 @@ const Navbar = () => {
         </div>
         {/* Social links */}
         <div className="hidden lg:flex text-xs gap-4 items-center justify-center w-1/3">
-          <button className="text-xl font-bold hover:animate-pulse" onClick={onOpen}>
+          <Link href="/resume" aria-current={pathname === "/resume" ? "page" : undefined} className={`text-xl font-bold ${pathname === "/resume" ? "gouache-underline" : "hover:animate-pulse"}`}>
             Resume
-          </button>
+          </Link>
           <Link href="https://github.com/AticeRuan">
             <Github />
           </Link>
@@ -161,9 +149,9 @@ const Navbar = () => {
           </Link>
         </div>
         <div className="hidden md:flex lg:hidden text-xs gap-2 items-center justify-end w-1/3">
-          <button className="font-bold" onClick={onOpen}>
+          <Link href="/resume" aria-current={pathname === "/resume" ? "page" : undefined} className={`font-bold ${pathname === "/resume" ? "gouache-underline" : ""}`}>
             Resume
-          </button>
+          </Link>
           <Link href="https://github.com/AticeRuan">
             <Github width="20" height="auto" />
           </Link>
@@ -225,73 +213,6 @@ const Navbar = () => {
           )}
         </div>
       </div>
-      <Modal
-        isOpen={isOpen}
-        onOpenChange={onOpenChange}
-        scrollBehavior="inside"
-        placement="center"
-        size="4xl"
-        classNames={{
-          backdrop: 'bg-[#17352e]/60 backdrop-opacity-60',
-          base: 'gouache-paper gouache-sheet',
-          closeButton: 'gouache-close',
-        }}
-        motionProps={{
-          variants: {
-            enter: {
-              transformOrigin: 'center',
-              height: 'fit-content',
-              opacity: 1,
-              transition: {
-                duration: 0.3,
-                ease: 'easeOut',
-              },
-            },
-            exit: {
-              transformOrigin: 'center',
-              height: 0,
-              opacity: 0,
-              transition: {
-                duration: 0.2,
-                ease: 'easeIn',
-              },
-            },
-          },
-        }}
-      >
-        <ModalContent>
-          {(onClose) => (
-            <>
-              <ModalHeader className="flex flex-col gap-1">
-                Resume
-              </ModalHeader>
-              <ModalBody>
-                <div className="relative w-full h-[70vh]  bg-white">
-                  {isLoading && (
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <Loader />
-                    </div>
-                  )}
-                  <iframe
-                    src={`${pdfUrl}#toolbar=0`}
-                    className="w-full h-full border-0 rounded"
-                    onLoad={() => setIsLoading(false)}
-                    title="PDF Viewer"
-                  />
-                </div>
-              </ModalBody>
-              <ModalFooter>
-                <Button
-                  className="gouache-button gouache-red transition-all duration-700 font-semibold h-auto"
-                  onClick={() => window.open(pdfUrl, '_blank')}
-                >
-                  Download
-                </Button>
-              </ModalFooter>
-            </>
-          )}
-        </ModalContent>
-      </Modal>
     </>
   )
 }
