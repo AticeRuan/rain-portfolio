@@ -4,13 +4,11 @@ import { motion } from 'framer-motion'
 import { useScroll, useTransform, useInView } from 'framer-motion'
 import { useRef } from 'react'
 import Link from 'next/link'
-import { Stalemate } from 'next/font/google'
-import { brush } from '@/app/fonts'
+import { brush, signature } from '@/app/fonts'
 import Logo from '@/components/svg/logo'
 import BackToTopButton from '@/components/backToTopButton'
 import DeskScene from '@/components/gouache/deskScene'
 
-const nicone = Stalemate({ subsets: ['latin'], weight: '400' })
 // skills data
 const skills = [
   'JavaScript',
@@ -115,7 +113,7 @@ const Homepage = () => {
                 style={{ nameScale }}
               >
                 {' '}
-                <div className={nicone.className}>
+                <div className={signature.className}>
                   <p className="gouache-signature text-7xl md:text-[7rem] sm:text-8xl lg:text-[8rem] xl:text-[10rem]  2xl:text-[13rem] whitespace-nowrap ">
                     Rain Ruan{' '}
                   </p>

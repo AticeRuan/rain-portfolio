@@ -5,9 +5,7 @@ import Navbar from './navbar'
 import MenuBar from './gouache/menuBar'
 import { usePathname } from 'next/navigation'
 import Footer from './footer'
-import { Stalemate } from 'next/font/google'
 
-const nicone = Stalemate({ subsets: ['latin'], weight: '400' })
 
 const TransitionProvider = ({ children }) => {
   const pathName = usePathname()
