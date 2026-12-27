@@ -1267,6 +1267,9 @@ body:has(.door-top) .floor-campervan {
   --unroll-ease: cubic-bezier(0.35, 0.1, 0.25, 1);
   isolation: isolate;
 }
+.contact-letter .letter-kiwi {
+  z-index: 1;
+}
 .contact-paper {
   animation: letter-unroll var(--unroll-duration) var(--unroll-ease)
     var(--unroll-delay) both;
@@ -1409,7 +1412,7 @@ body:has(.door-top) .floor-campervan {
   .contact-letter .contact-form {
     width: 90%;
     max-width: 460px;
-    padding: clamp(18px, 4svh, 48px) clamp(12px, 3vw, 44px);
+    padding: clamp(18px, 3svh, 44px) clamp(12px, 3vw, 44px);
     gap: clamp(8px, 1.6svh, 20px);
   }
   .contact-form textarea {
