@@ -120,11 +120,11 @@ const Portfolio = () => {
           <h1 className={`relative font-semibold text-4xl mx-10 md:text-7xl  ${brush.className}`}>
             Let&apos;s talk about your project!
           </h1>
-          <div className="relative">
+          <div className="relative lg:-my-20">
             <Circle />
 
             <Link
-              className="gouache-big-magnet w-32 h-32 md:w-52 md:h-52 absolute top-0 left-0 right-0 bottom-0 m-auto font-bold flex items-center justify-center z-30"
+              className="gouache-big-magnet w-32 h-32 md:w-52 md:h-52 lg:w-[42%] lg:h-[42%] lg:text-2xl absolute top-0 left-0 right-0 bottom-0 m-auto font-bold flex items-center justify-center z-30"
               href="/contact"
             >
               <button>Email me</button>

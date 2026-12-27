@@ -6,7 +6,7 @@ const Circle = () => {
       animate={{ rotate: 360 }}
       transition={{ duration: 15, ease: 'linear', repeat: Infinity }}
       viewBox="0 0 300 300"
-      className="w-80 h-80 md:w-[500px] md:h-[500px] "
+      className="w-80 h-80 md:w-[500px] md:h-[500px] lg:w-[max(500px,min(680px,72vh))] lg:h-[max(500px,min(680px,72vh))]"
     >
       <defs>
         <path

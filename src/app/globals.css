@@ -299,12 +299,17 @@ body {
   letter-spacing: -0.03em;
   padding: 0 0.08em 0.1em 0;
 }
+/* red reads on the yellow wall and on the dark title by itself; the cream edge
+   is a plain text shadow, because iOS Safari drops drop-shadow filters here */
 .gouache-signature {
-  color: #fffdf2;
-  -webkit-text-stroke: 0.022em #fffdf2;
-  /* a thin ink edge keeps the light letters readable on the yellow wall */
-  filter: drop-shadow(0.012em 0 0 #17352e) drop-shadow(-0.012em 0 0 #17352e)
-    drop-shadow(0 0.012em 0 #17352e) drop-shadow(0 -0.012em 0 #17352e);
+  --e: 0.024em;
+  color: #dc2f24;
+  -webkit-text-stroke: 0.022em #dc2f24;
+  text-shadow: var(--e) 0 #fffdf2, calc(var(--e) * -1) 0 #fffdf2,
+    0 var(--e) #fffdf2, 0 calc(var(--e) * -1) #fffdf2,
+    var(--e) var(--e) #fffdf2, calc(var(--e) * -1) var(--e) #fffdf2,
+    var(--e) calc(var(--e) * -1) #fffdf2,
+    calc(var(--e) * -1) calc(var(--e) * -1) #fffdf2;
   position: relative;
   top: 0.22em;
 }
@@ -654,30 +659,29 @@ body:has(.door-top) .floor-campervan {
   left: 0;
   animation: sky-drift var(--time) linear var(--delay) infinite;
 }
-/* narrow screens keep a wide track, so neighbours stay apart */
+/* narrow screens keep a wider track, so neighbours stay apart */
 @keyframes sky-drift {
   from {
     transform: translateX(-110%);
   }
   to {
-    transform: translateX(max(102vw, 1000px));
+    transform: translateX(max(102vw, 720px));
   }
 }
 .sky-cloud {
-  width: calc(clamp(120px, 15vw, 220px) * var(--size));
+  width: clamp(120px, 15vw, 220px);
 }
 /* the lanes run below the heading, so nothing passes behind the words */
 .sky-top {
   top: 26%;
 }
 .sky-middle {
-  top: 43%;
+  top: 47%;
 }
-.sky-low {
-  top: 60%;
+.sky-bottom {
+  bottom: 3%;
 }
 .sky-shelf {
-  bottom: 3%;
   padding-bottom: 20px;
 }
 .sky-shelf::after {
@@ -697,6 +701,18 @@ body:has(.door-top) .floor-campervan {
 }
 .sky-shelf-items > div {
   width: calc(var(--w) * var(--k, 1));
+}
+
+@media (max-height: 760px) and (min-width: 768px) {
+  .sky-shelf-items {
+    --k: 0.72;
+  }
+  .sky-cloud {
+    width: 130px;
+  }
+  .sky-top {
+    top: 28%;
+  }
 }
 
 /* the "Fun fact" bubble beside the page title */
@@ -792,13 +808,10 @@ body:has(.door-top) .floor-campervan {
     transform-origin: 80% 0;
   }
   .sky-top {
-    top: 33%;
+    top: 35%;
   }
   .sky-middle {
-    top: 44%;
-  }
-  .sky-low {
-    top: 64%;
+    top: 49%;
   }
   .drawing.letter-kiwi {
     width: 200px;
@@ -817,6 +830,9 @@ body:has(.door-top) .floor-campervan {
 @media (max-width: 767px) {
   .sky-shelf-items {
     --k: 0.72;
+  }
+  .sky-top {
+    top: 30%;
   }
   .gouache-floor {
     align-items: flex-start;

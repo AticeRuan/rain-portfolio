@@ -29,6 +29,7 @@ const drawings = {
   cake: { ratio: '360 / 262', parts: ['base'] },
   drink: { ratio: '240 / 428', parts: ['base'] },
   cedarwood: { ratio: '460 / 525', parts: ['base'] },
+  nashi: { ratio: '460 / 493', parts: ['base'] },
   orris: { ratio: '460 / 502', parts: ['base'] },
   mask: { ratio: '360 / 605', parts: ['base'] },
   cloud: { ratio: '420 / 170', parts: ['base'] },
