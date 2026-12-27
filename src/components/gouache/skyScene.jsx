@@ -51,7 +51,7 @@ const lanes = [
         start: 0.86,
         tray: [
           ['cake', 118],
-          ['mask', 62],
+          ['mask-framed', 112],
           ['cherries', 64],
           ['pomegranate', 78],
         ],
