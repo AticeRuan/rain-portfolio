@@ -19,12 +19,7 @@ const Contact = () => {
   }
 
   return (
-    <motion.div
-      className="contact-page h-full"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ delay: 0.8, duration: 0.65 }}
-    >
+    <div className="contact-page h-full">
       <div className="contact-layout min-h-[calc(100vh-6rem)] flex flex-col lg:flex-row px-4 sm:px-8 md:px-12 lg:px-20 xl:px-48 pt-2 md:pt-15">
         {/* text container */}
         <div className="contact-greeting min-h-1/2 my-20 lg:my-0 lg:w-1/2 flex flex-col gap-8 items-center justify-center text-7xl md:text-8xl font-semibold">
@@ -95,7 +90,7 @@ const Contact = () => {
           </div>
         </div>
       </div>
-    </motion.div>
+    </div>
   )
 }
 

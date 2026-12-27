@@ -15,13 +15,13 @@ export default function ResumePage() {
       <div className="flex justify-end mb-8 md:mb-10 print:hidden">
         <a
           href="/resume/download"
-          download="Rain_Ruan_Resume.html"
+          download="Rain_Ruan_Resume.pdf"
           className="gouache-button gouache-red inline-flex items-center gap-2 font-semibold text-sm md:text-base"
         >
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" />
           </svg>
-          Download HTML
+          Download full PDF
         </a>
       </div>
       <article

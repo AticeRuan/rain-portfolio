@@ -1263,9 +1263,8 @@ body:has(.door-top) .floor-campervan {
   initial-value: 1;
 }
 .contact-letter {
-  --unroll-duration: 2.2s;
-  --unroll-delay: 1s;
-  --unroll-ease: cubic-bezier(0.35, 0.1, 0.25, 1);
+  --unroll-duration: 1.35s;
+  --unroll-ease: cubic-bezier(0.22, 0.65, 0.35, 1);
   --roll-diameter: clamp(64px, 8vw, 112px);
   isolation: isolate;
 }
@@ -1292,8 +1291,7 @@ body:has(.door-top) .floor-campervan {
 }
 @supports (width: hypot(1px, 1px)) and (transform: rotate(atan2(1px, 1px))) {
   .contact-letter {
-    animation: letter-unroll var(--unroll-duration) var(--unroll-ease)
-      var(--unroll-delay) both;
+    animation: letter-unroll var(--unroll-duration) var(--unroll-ease) both;
   }
   .contact-paper {
     clip-path: polygon(
@@ -1320,14 +1318,15 @@ body:has(.door-top) .floor-campervan {
     width: max(var(--roll-diameter), calc(hypot(100cqw, 100cqh) * var(--chord) + 22px));
     height: calc(var(--roll-diameter) * (1 - 0.45 * var(--travel)));
     transform: translate(-50%, -50%) rotate(atan2(100cqh, 100cqw));
-    border-radius: 12px / 50%;
-    /* Muted, diffuse shading and texture instead of a glossy highlight. */
+    /* Use the site's actual painted cream swatch as the reverse of the
+       letter, keeping its irregular edge, brush marks and dry pigment. */
+    border-radius: 14px / 48%;
     background:
-      linear-gradient(180deg, #b7a48cdd, #ded1b5bc 28%, #e4d9c1a8 52%, #c7b497ca 81%, #aa987fdd),
-      url('/paint/mintx.webp') center / 180px;
-    background-color: #e6d8bf;
-    background-blend-mode: normal, luminosity;
-    box-shadow: 0 5px 8px #6d563b33;
+      linear-gradient(180deg, #94784c30, #fffdf200 35%, #fffdf200 55%, #9d805b40),
+      url('/paint/chip_cream.webp') center / 100% 100% no-repeat;
+    background-blend-mode: multiply, normal;
+    mask: url('/paint/chip_cream.webp') center / 100% 100% no-repeat;
+    filter: url('#gouache-edge-small');
     opacity: clamp(0, calc((1 - var(--travel)) * 9), 1);
   }
 }

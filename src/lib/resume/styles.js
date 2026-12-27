@@ -1,4 +1,4 @@
-// Shared styling for the web page and standalone, offline-downloadable HTML.
+// Gouache styling for the web resume; the formal PDF has a separate layout.
 export const resumeStyles = `
 .resume-paper, .resume-paper * { box-sizing: border-box; }
 .resume-paper {
@@ -46,6 +46,7 @@ export const resumeStyles = `
 }
 .resume-profile { margin-top: 1.3rem; max-width: 56rem; }
 .resume-profile p + p { margin-top: 0.6rem; }
+.resume-profile-highlight strong { font-weight: 750; }
 .resume-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
@@ -53,35 +54,32 @@ export const resumeStyles = `
   padding-top: 2rem;
 }
 .resume-side-column { border-left: 1px solid #d8dcd1; padding-left: clamp(1.25rem, 3vw, 2rem); min-width: 0; }
-.resume-section + .resume-section { margin-top: 2rem; }
+.resume-section + .resume-section { margin-top: 1.65rem; }
 .resume-paper .resume-section-title {
   font-size: clamp(1.5rem, 2vw, 1.95rem);
-  margin-bottom: 1.1rem;
+  margin-bottom: 0.85rem;
   padding-bottom: 0.45rem;
   border-bottom: 3px solid #b5dfce;
   border-radius: 0 0 7% 1%;
 }
 .resume-paper h3 { font-size: 1.02rem; line-height: 1.5; font-weight: 750; overflow-wrap: anywhere; }
-.resume-entry + .resume-entry { margin-top: 1.15rem; padding-top: 1.15rem; border-top: 1px solid #e5e4da; }
+.resume-entry + .resume-entry { margin-top: 0.85rem; padding-top: 0.85rem; border-top: 1px solid #e5e4da; }
+.resume-entry-meta { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.65rem; row-gap: 0.1rem; }
+.resume-paper .resume-summary { margin-top: 0.32rem; }
 .resume-organisation { font-size: 0.93rem; font-weight: 550; color: var(--muted); }
 .resume-paper .resume-date { font-size: 0.83rem; color: var(--muted); margin-top: 0.15rem; }
-.resume-entry ul { padding-left: 1.12rem; margin-top: 0.48rem; list-style: disc; }
-.resume-entry li { padding-left: 0.12rem; margin-top: 0.2rem; }
-.resume-entry li::marker { color: var(--red); }
 .resume-contact { font-style: normal; font-size: 0.9rem; }
 .resume-contact > div + div { margin-top: 0.6rem; }
 .resume-contact span { display: block; color: var(--muted); font-size: 0.78rem; }
 .resume-contact a { color: var(--ink); text-decoration: underline; text-decoration-color: #94b4a3; text-underline-offset: 3px; overflow-wrap: anywhere; }
 .resume-contact a:hover { color: var(--red); }
 .resume-contact a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
-.resume-paper .resume-coursework { margin-top: 0.8rem; font-size: 0.91rem; }
 .resume-skill-group + .resume-skill-group { margin-top: 1rem; }
 .resume-paper .resume-skills { padding: 0; display: flex; flex-wrap: wrap; gap: 0.28rem; list-style: none; margin-top: 0.35rem; }
 .resume-skills li { padding: 0.24rem 0.65rem 0.35rem; font-size: 0.79rem; border: 0 solid transparent; border-image: url('/paint/chip_mint.webp') 45 fill / 12px stretch; }
 .resume-skills-1 li { border-image-source: url('/paint/chip_yel.webp'); }
 .resume-skills-2 li { border-image-source: url('/paint/chip_blue.webp'); }
 .resume-skills-3 li { border-image-source: url('/paint/chip_peach.webp'); }
-.resume-award p { font-size: 0.88rem; }
 @media (max-width: 699px) {
   .resume-paper { padding: 2.5rem 1.4rem 2rem; }
   .resume-grid { grid-template-columns: minmax(0, 1fr); gap: 2rem; }

@@ -86,10 +86,25 @@ This repository is actively maintained as both a personal portfolio and a practi
 ## Resume
 
 The Resume navigation item opens `/resume`, a responsive HTML CV in the site's gouache style.
-Edit `src/lib/resume/content.js` to update the resume. Both the page and downloadable
-`Rain_Ruan_Resume.html` use the same content, semantic markup and styles. The download embeds
-the local fonts and painted textures, so it can be opened offline without the website.
-The first HTML edition retains the content from the former 2024 PDF pending Rain's review.
+Edit `src/lib/resume/content.js` to update the resume. Both the gouache-style page and
+the downloadable `Rain_Ruan_Resume.pdf` use a shared content model. The page uses concise
+`webSummary` descriptions and curated `webItems` skill tags; the PDF retains full bullets,
+skills and coursework. The static download route
+generates a formal, text-selectable A4 PDF with clickable contact links, cream paper,
+brown serif headings and two columns, inspired by the 2024 CV. It embeds open-licence Liberation Serif and Sans
+fonts rather than the original CV’s custom fonts.
+The updated resume preserves the 2024 development history and adds generalised current-role
+experience focused on software development, digital design and technical problem-solving.
+The current BI Analyst role explicitly covers data engineering across SAP BW and AWS,
+including SQL, dbt and database design; the profile highlights ongoing analytics engineering learning.
+The current role also describes collaboration on the Next Gen Data programme and enterprise problem-solving.
+The newest projects are Danzi (in development) and HupCast. The skills include MCP configuration
+and integration, prompt engineering and AI-assisted development.
+The profile also describes AI-assisted development (vibe coding) as a human-led practice,
+with user-centred evaluation, code review, testing and iterative UX refinement.
+Recheck employment dates, prototype status and public wording with Rain when updating future editions.
+Workplace evidence, internal links, proprietary code and real business data must not be
+committed to the public repository. The profile highlights automation aptitude in both formats.
 
 ## Closing-screen layout
 
@@ -99,7 +114,9 @@ mobile and exceptionally short or zoomed windows retain natural scrolling. The f
 keeps its painted divider on Portfolio and other unchanged routes, but not on Home or Contact.
 
 The Contact page opens the letter diagonally from the upper-right corner, behind the stationary
-kiwi. The paper and thicker matte roll share an animated CSS progress value. The final form
+kiwi. Its reverse uses the site’s hand-painted cream swatch and the roll starts immediately on entry,
+without the general route wipe or a delayed fade. The paper and thicker matte roll share an animated
+CSS progress value. The final form
 is larger on desktop, with shorter-screen adjustments and a stacked layout on smaller devices.
 Reduced-motion preferences and browsers without the required CSS geometry receive the fully
 opened form without the roll animation.
@@ -108,9 +125,9 @@ Keep the letter animation local to Contact and avoid real form submissions durin
 
 ## Integration and release
 
-The `next` branch combines the desktop closing-screen, HTML resume, home footer and latest
-diagonal contact-letter updates. Overlapping layout rules use the newer tested implementations
-rather than stacking conflicting rules. Preview only until Rain approves production release.
+The `next` branch combines the desktop closing-screen, resume page, home footer and latest
+diagonal contact-letter updates, random portfolio pins and formal PDF resume. Overlapping layout rules use the newer tested implementations
+rather than stacking conflicting rules. Publish only with Rain’s approval.
 
 ## Portfolio pinboard
 
