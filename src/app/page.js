@@ -5,6 +5,7 @@ import { useRef } from 'react'
 import { brush, signature } from '@/app/fonts'
 import BackToTopButton from '@/components/backToTopButton'
 import KitchenStory from '@/components/kitchen/kitchenStory'
+import RoomExplorer from '@/components/room/roomExplorer'
 
 const Homepage = () => {
   const targetRef = useRef()
@@ -74,6 +75,7 @@ const Homepage = () => {
         </div>
       </KitchenStory>
       <BackToTopButton />
+      <RoomExplorer />
     </motion.div>
   )
 }

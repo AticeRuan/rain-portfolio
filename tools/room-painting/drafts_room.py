@@ -1,0 +1,166 @@
+"""Room furniture drafts, painted with the same brush engine as KitchenStory.
+Each object is a transparent independent layer. Sizes are logical pixels.
+"""
+# Same pigments and shape helpers as the kitchen drafts.
+INK, PLUM, PLUM_L = "#17352e", "#3a3140", "#5d5168"
+MINT, MINT_L, MINT_D, MINT_DD = "#b5dfce", "#e4f5ee", "#8cc3b1", "#5c9785"
+SHADE = "#6fa895"  # shadow that objects cast on the counter
+RED, RED_L, RED_D, RED_DD = "#dc382d", "#f0705a", "#b3231f", "#861a1d"
+CREAM, PAPER, CREAM_D, CREAM_DD = "#fbf0d9", "#fffdf2", "#e2d2b0", "#c4ae88"
+COB, COB_L, COB_D = "#3c62b5", "#7f9fe0", "#2a4690"
+YEL, YEL_L, YEL_D = "#f6c53a", "#fde691", "#d99a1c"
+CORAL, CORAL_L, CORAL_D = "#ea8a74", "#f9bd9b", "#c9604f"
+WOOD, WOOD_L, WOOD_D, WOOD_DD = "#c98a4b", "#e6b377", "#9d6330", "#74451f"
+SIL, SIL_L, SIL_D, SIL_DD = "#cfd6de", "#f1f5f7", "#9aa5b4", "#6c7888"
+LEAF, LEAF_L, LEAF_D, LEAF_DD = "#5da552", "#8cc55a", "#2f7450", "#1f5642"
+SKIN, SKIN_L, SKIN_D, SKIN_DD = "#e8b089", "#f7d2b1", "#cc8a64", "#a5613f"
+SPUD, SPUD_L, SPUD_D, SPUD_DD = "#c39157", "#dfb57b", "#97683a", "#6e4824"
+FLESH, FLESH_L, FLESH_D = "#f5dd92", "#fdf1c0", "#dcb65c"
+
+A = {}
+_ids = 0
+
+
+def p(d, f, extra=""):
+    return f'<path d="{d}" fill="{f}" {extra}/>'
+
+
+def s(d, c, w, cap="round"):
+    return f'<path d="{d}" fill="none" stroke="{c}" stroke-width="{w}" stroke-linecap="{cap}" stroke-linejoin="round"/>'
+
+
+def e(x, y, rx, ry, f, rot=0):
+    t = f' transform="rotate({rot} {x} {y})"' if rot else ""
+    return f'<ellipse cx="{x}" cy="{y}" rx="{rx}" ry="{ry}" fill="{f}"{t}/>'
+
+
+def r(x, y, w, h, f, rx=0):
+    return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{f}"/>'
+
+
+def g(body, t):
+    return f'<g transform="{t}">{body}</g>'
+
+
+def solid(d, base, inside):
+    """A shape with everything in `inside` kept within its outline."""
+    global _ids
+    _ids += 1
+    return f'<clipPath id="k{_ids}"><path d="{d}"/></clipPath>{p(d, base)}<g clip-path="url(#k{_ids})">{inside}</g>'
+
+
+A={}
+def art(name,w,h,body,angle=20,brush=.68):
+    A[name]=(w,h,angle,brush,body)
+
+def backdrop(w,h,floor):
+    o=r(0,0,w,h,YEL)
+    o+=p(f'M0 0H{w*.115}V{floor}L0 {floor+45}Z','#e6ad27')
+    o+=p(f'M{w*.115} 0H{w*.8}L{w*.64} {floor}H{w*.115}Z','#f8cf52')
+    o+=p(f'M{w*.24} 0H{w*.63}L{w*.79} {floor*.84}H{w*.45}Z','#fbd969')
+    o+=r(0,floor,w,h-floor,'#dfb780')+r(0,floor-9,w,12,'#ba8149')+r(0,floor-10,w,4,'#eac080')
+    for t in [.13,.31,.55,.84]:
+        y=floor+(h-floor)*t
+        o+=s(f'M0 {y}H{w}','#bd905b',2.2)
+    for k in range(-3,9):
+        x=w*.5+(k-2)*w*.105
+        o+=s(f'M{x} {floor}L{w*.5+(x-w*.5)*2.6} {h}','#c29359',2)
+    return o
+art('room-wide',1440,900,backdrop(1440,900,565),12,1.4)
+art('room-tall',800,1550,backdrop(800,1550,620),12,1.4)
+
+# window with leafy distant landscape and a broad cream frame
+o=r(12,15,396,277,'#b68f54',9)+r(5,5,396,277,CREAM,8)+r(22,22,362,242,'#b4ded8',3)
+o+=p('M22 170Q70 131 121 170Q180 110 243 165Q309 118 384 158V264H22Z','#9bc1a0')
+o+=p('M22 201Q95 153 150 206Q239 156 293 194Q342 179 384 197V264H22Z','#67977a')
+o+=p('M25 80Q50 63 69 75Q89 56 108 82Q132 72 147 89H25Z',PAPER)+p('M248 58Q264 42 285 57Q310 34 332 61L365 69H247Z',PAPER)
+o+=r(196,15,12,255,CREAM)+r(12,137,381,11,CREAM)+r(0,273,412,12,CREAM_D,3)+r(0,271,412,5,PAPER,2)
+o+=s('M29 29H180M216 29H373M29 36V124',PAPER,4)
+art('window',415,295,o,2,.58)
+
+# pantry, warm painted wood; side planes, uneven shelf edges, distinct tins/bags/cartons
+o=p('M16 28L52 9H281L312 30V488L280 510H16Z',WOOD_D)
+o+=p('M280 35L312 30V488L280 510Z',WOOD_DD)+r(16,27,264,465,WOOD,5)+r(30,49,236,426,'#a97648')
+o+=r(37,57,221,410,'#dcb17c')+p('M38 57H258V77L38 90Z','#c4935d')
+def can(x,y,w,h,c,hi):
+    return g(r(0,9,w,h-13,c,5)+e(w/2,7,w/2,7,SIL_D)+e(w/2,5,w*.46,4,SIL_L)+s(f'M{w*.4} 5q{w*.15} -3 {w*.3} 0',SIL_DD,2)+r(4,19,w-8,h-36,hi,2)+e(w/2,h-7,w*.49,6,c)+s(f'M5 14V{h-14}',PAPER,2),f'translate({x} {y})')
+def bag(x,y,w,h,c,hi):
+    return g(p(f'M4 0H{w-4}L{w-8} 9Q{w+5} {h*.52} {w-7} {h-9}L{w-1} {h}H0L6 {h-9}Q-4 {h*.5} 8 9Z',c)+s(f'M5 5H{w-5}M4 {h-5}H{w-4}',hi,3)+e(w/2,h*.48,w*.33,h*.28,hi)+p(f'M{w*.28} {h*.42}q{w*.24} -11 {w*.45} 3l-4 12q-{w*.25} -6 -{w*.45} 0Z',CREAM),f'translate({x} {y})')
+def carton(x,y,w,h,c,hi):
+    return g(p(f'M0 11L12 0H{w+12}L{w} 11Z',hi)+p(f'M{w} 11L{w+12} 0V{h-9}L{w} {h}Z',WOOD_D)+r(0,11,w,h-11,c)+r(5,25,w-10,h*.49,hi,3)+e(w/2,h*.58,w*.22,h*.12,CREAM),f'translate({x} {y})')
+o+=can(45,89,55,68,'#7fa58a',CREAM)+bag(113,69,65,88,CORAL,CREAM)+carton(188,74,53,83,'#e2aa4a',CREAM)
+o+=carton(47,190,54,99,'#77aaa1',CREAM)+can(119,224,54,65,CORAL,CREAM)+bag(185,198,61,91,'#d9af56',CREAM)
+o+=bag(48,329,61,91,'#89a679',CREAM)+carton(122,317,52,103,'#b98a68',CREAM)+can(191,358,52,62,'#6ca79f',CREAM)
+for y in [158,290,422,476]:
+    o+=r(29,y,239,12,WOOD_D,1)+p(f'M29 {y}H268L258 {y-5}H38Z',WOOD_L)+s(f'M36 {y+4}H259','#c18b53',2)
+o+=r(12,21,276,15,WOOD_L,3)+p('M12 21L48 4H307L288 21Z','#edc28a')+r(12,485,276,15,WOOD_D,2)+r(25,499,27,13,WOOD_DD)+r(239,499,27,13,WOOD_DD)
+o+=s('M23 47V480M275 41V480','#edbe83',3)
+art('pantry',320,520,o,84,.61)
+
+# mint counter with hob, actual painted pots and laptop are placed separately
+o=p('M10 83L59 19H601L650 76V305L600 330H10Z',MINT_DD)+p('M600 89L650 76V305L600 330Z','#689e8f')
+o+=r(10,83,590,235,MINT_D,5)
+for i in range(3):
+    x=25+i*190
+    o+=r(x,101,174,43,MINT,4)+r(x,150,174,151,'#a7d4c2',5)+r(x+7,158,160,135,'#b3dfcc',3)
+    o+=s(f'M{x+12} 166V284M{x+12} 166H{x+157}',MINT_L,3)+s(f'M{x+65} 119H{x+110}',MINT_DD,6)
+    o+=s(f'M{x+141} 175V205',MINT_DD,5)
+o+=p('M5 79L56 13H600L653 72L600 89H5Z',MINT)+p('M5 79L600 79L653 72V87L600 101H5Z',MINT_DD)+p('M56 13H600L646 72H13Z','#c6e8da')
+o+=p('M70 22H212L199 66H37Z','#92b2a6')+p('M77 29H201L192 61H47Z','#6c948b')+s('M124 34V10Q124 -1 141 3Q153 5 153 18',SIL_DD,8)+s('M123 33V10Q123 0 140 3',SIL_L,3)
+o+=p('M396 25H568L605 64H371Z','#42594f')+e(428,39,33,7,'#68766a')+e(523,50,37,8,'#68766a')
+o+=r(16,319,582,10,MINT_DD,2)
+art('bench',662,338,o,3,.75)
+
+# retro fridge with moulded Tiffany-blue closed door and silver handle
+T='#81d8d0'; TL='#b5e7dd'; TD='#53aba5'; TDD='#367c77'
+o=r(27,470,25,22,'#596b62',5)+r(186,470,25,22,'#596b62',5)
+o+=p('M23 66Q21 22 62 12L201 12Q244 18 254 60V447Q254 477 228 484L45 484Q23 478 23 448Z',TD)
+o+=p('M216 17Q254 27 254 62V447Q254 477 228 484L213 480Z',TDD)
+o+=solid('M12 54Q12 8 55 8H192Q227 9 232 48L232 446Q230 476 202 476H40Q12 474 12 444Z',T,p('M22 60Q20 27 66 19H184Q203 22 213 38Q147 28 63 45Q30 60 22 120Z',TL)+p('M214 56Q226 110 225 432Q220 458 194 467H50Q198 459 200 419Z',TD))
+o+=s('M15 155Q117 161 230 155',TDD,5)+s('M24 164Q115 170 222 163',TL,3)
+for yy in [123,199]:
+    o+=s(f'M36 {yy+3}H105','#598783',15)+s(f'M35 {yy}H105',SIL,11)+s(f'M37 {yy-3}H102',SIL_L,4)
+# plain little magnets, no UI content or branding
+for x,y,c,rot in [(159,220,CORAL,-9),(184,257,YEL,8),(139,286,CREAM,-6)]:
+    o+=g(r(0,0,28,34,PAPER,2)+r(4,4,20,20,c,1)+e(14,2,4,4,RED),f'translate({x} {y}) rotate({rot} 14 17)')
+art('fridge',264,500,o,86,.67)
+
+# small side cabinet beside fridge, blank top to reserve room for future food
+o=p('M9 46L37 15H138L160 45V155L139 170H9Z',WOOD_D)+p('M139 50L160 43V155L139 170Z',WOOD_DD)+r(9,48,130,122,WOOD_L,3)
+o+=p('M2 43L30 7H143L163 43L140 53H2Z',CREAM_D)+s('M4 43H140',PAPER,4)+r(19,62,110,37,WOOD,3)+r(19,106,110,48,WOOD,3)+s('M61 79H88M61 123H88',WOOD_DD,4)+r(14,167,15,16,WOOD_DD)+r(118,167,15,16,WOOD_DD)
+art('side-table',168,188,o,10,.6)
+
+# hanging recipe book, closed cover and string, not page content
+o=s('M88 11L26 53M88 11L149 53',WOOD_D,4)+e(88,11,6,6,WOOD_DD)+p('M21 55L146 45L157 195L31 204Z',WOOD_DD)
+o+=p('M24 49L146 39L156 188L33 198Z',CREAM_D)+p('M16 46L140 36L150 185L26 196Z','#b74d39')
+o+=p('M16 46L33 45L43 194L26 196Z','#8e3e30')+p('M41 63L124 57L130 145L48 151Z',CREAM)
+o+=e(86,91,25,20,YEL_L)+s('M67 109Q86 119 106 105M76 92Q82 75 98 80',LEAF_D,4)
+o+=s('M63 132L111 128',WOOD_D,3)+p('M127 182L140 181L141 210L134 205L130 211Z',YEL)
+art('recipe',174,218,o,80,.53)
+
+# separate lounge chair; teal accent, rounded upholstered cushions
+o=s('M44 250L31 296M205 250L218 296',WOOD_DD,15)+p('M40 64Q42 13 117 11Q196 7 223 63L239 178H22Z','#528c80')
+o+=p('M55 66Q55 22 117 24Q178 22 203 65L212 164H37Z','#8ebeb0')
+o+=p('M62 80Q64 37 119 36Q173 36 192 74L199 150H52Z','#a8cfc0')
+o+=p('M18 136Q18 104 48 105Q75 107 75 138L69 193H190L182 139Q181 105 211 105Q245 104 247 139V232Q246 263 218 269H43Q18 264 18 232Z','#70aa9a')
+o+=p('M74 169Q130 154 187 169L200 210Q133 230 62 210Z','#c0dfcf')+p('M62 210Q133 227 200 210L197 230Q134 246 65 230Z','#8eb6a5')
+o+=s('M30 139Q34 118 54 121M207 121Q229 119 234 139',MINT_L,4)
+# little striped throw cushion
+o+=g(p('M2 7Q35 -2 62 5L69 62Q39 71 0 61Z',CORAL)+s('M14 14L20 60M30 10L36 64M46 11L50 63',CREAM,4),'translate(133 104) rotate(13 35 35)')
+art('chair',268,306,o,65,.65)
+
+# rug and coffee table in foreground
+o=e(270,106,264,98,'#c68d59')+e(270,98,261,94,'#edd0a0')+e(270,98,239,80,'#d9916e')+e(270,98,223,69,'#f6dcb0')
+for i in range(13):
+    x=100+i*28
+    o+=p(f'M{x} 98l9 -8 9 8 -9 8Z','#c2916a')
+art('rug',540,206,o,6,.8)
+o=s('M80 125L66 240M395 125L411 240M183 142L180 212',WOOD_DD,14)
+o+=e(242,112,234,73,WOOD_D)+e(242,94,234,70,WOOD_L)+e(242,91,226,63,'#e5b77f')
+o+=s('M41 91Q138 40 254 57T441 83M52 113Q172 151 390 114','#c99158',3)+s('M64 83Q159 42 243 55', '#f1cc93',3)
+# a tea cup with saucer, no stationery or form
+o+=e(299,102,48,16,'#b28252')+e(292,96,48,16,CREAM_D)+e(292,93,46,15,PAPER)
+o+=s('M319 56Q350 49 345 71Q343 82 322 81',CREAM_D,10)+s('M319 54Q346 49 341 70Q339 78 322 77',PAPER,6)
+o+=p('M259 55Q259 93 291 96Q325 94 325 55Z',CREAM)+p('M268 66Q267 89 291 93Q311 93 321 77Q304 89 268 66Z',CREAM_D)+e(292,55,33,11,PAPER)+e(292,56,27,7,'#a96d35')+e(285,55,17,3,'#d59b55')+s('M270 68Q269 82 282 87',PAPER,3)
+o+=s('M291 39Q278 25 291 13M304 38Q316 25 305 12','#fff6de',3)
+art('coffee-table',486,252,o,4,.67)

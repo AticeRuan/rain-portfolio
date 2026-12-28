@@ -1,0 +1,44 @@
+.room-entry,.room-return {
+  appearance:none;border:1.5px solid #17352e;border-radius:13px 10px 12px 9px;
+  color:#17352e;background:#fffdf2;
+  box-shadow:2px 3px 0 #17352e35;
+  font:inherit;font-size:clamp(.76rem,1.3vw,.96rem);font-weight:600;
+  padding:.45rem .8rem;cursor:pointer;white-space:nowrap;
+}
+.room-entry {
+  position:fixed;z-index:55;top:5.25rem;right:clamp(1rem,3.5vw,3rem);
+}
+.room-entry:hover,.room-return:hover {background:#b5dfce;transform:rotate(-1deg)}
+.room-entry:focus-visible,.room-return:focus-visible,.room-object:focus-visible {outline:3px solid #17352e;outline-offset:4px}
+.room-entry:disabled,.room-return:disabled {cursor:wait;opacity:.8}
+.room-overlay {
+  position:fixed;inset:0;z-index:150;display:flex;flex-direction:column;
+  background:#f6c53a;color:#17352e;
+  overflow:hidden;overscroll-behavior:contain;touch-action:none;
+  height:100dvh;
+}
+.room-top {
+  position:absolute;z-index:2;top:max(12px,env(safe-area-inset-top));
+  left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));
+  display:flex;justify-content:flex-end;pointer-events:none;
+}
+.room-return {pointer-events:auto}
+.room-viewport {height:100%;width:100%;overflow:hidden;display:grid;place-items:center}
+.room-picture {width:100%;height:100%;display:block;overflow:hidden}
+.room-depth {transform-origin:0 0;transform-box:view-box;transition:transform 1100ms cubic-bezier(.45,.03,.21,1)}
+.room-object-clickable {cursor:pointer;outline:none}
+.room-object-clickable:hover,.room-object-clickable:focus-visible {filter:drop-shadow(0 0 5px #fffdf2) drop-shadow(0 0 3px #fffdf2)}
+.room-object image {pointer-events:visiblePainted}
+html[data-room-transition]::view-transition-group(root) {animation-duration:470ms}
+html[data-room-transition="enter"]::view-transition-old(root) {
+  animation:room-old-away 470ms cubic-bezier(.45,.03,.2,1) both;z-index:2;
+}
+html[data-room-transition="enter"]::view-transition-new(root) {animation:room-new-in 470ms ease both}
+html[data-room-transition="exit"]::view-transition-old(root) {animation:room-old-out 470ms ease both}
+html[data-room-transition="exit"]::view-transition-new(root) {animation:room-home-in 470ms cubic-bezier(.45,.03,.2,1) both;z-index:2}
+@keyframes room-old-away {from{transform:scale(1);opacity:1}to{transform:scale(.62);opacity:0}}
+@keyframes room-new-in {from{opacity:.35}to{opacity:1}}
+@keyframes room-old-out {from{opacity:1}to{opacity:0}}
+@keyframes room-home-in {from{transform:scale(.62);opacity:0}to{transform:scale(1);opacity:1}}
+@media(max-width:767px){.room-entry{top:4.15rem;right:1rem}}
+@media(prefers-reduced-motion:reduce){.room-depth{transition:none}.room-entry:hover,.room-return:hover{transform:none}}

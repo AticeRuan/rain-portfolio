@@ -156,3 +156,8 @@ approved direction, what was built and how it was checked.
 - `npm run test:kitchen` checks the strand, the light and the running order.
 
 No extra runtime dependencies. Other pages keep their design for a later round.
+
+
+### Room exploration (development preview)
+
+See [room painting and camera notes](tools/room-painting/README.md). The temporary homepage Explore the Room link opens the layered room at /#room and returns to the same scroll position. The other page designs and the final Explore menu have not been integrated.

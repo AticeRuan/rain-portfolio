@@ -16,12 +16,18 @@ const loudness = { pencil: 0.65, peel: 0.68, pop: 0.6, plop: 0.8, sprinkle: 0.7,
 let ctx = null
 let master = null
 let on = false
+let roomPaused = false
 const buffers = {}
 const listeners = new Set()
 const between = (a, b) => a + Math.random() * (b - a)
 const ready = (name) => typeof buffers[name] === 'object'
 
 export const isOn = () => on
+// Exploring the room pauses the story without changing the visitor’s sound preference.
+export function pauseForRoom(value) {
+  roomPaused = value
+  listeners.forEach(listener => listener())
+}
 export function subscribe(listener) {
   listeners.add(listener)
   return () => listeners.delete(listener)
@@ -106,7 +112,7 @@ export function createSound() {
   let resting = true
   let lastNativeMotion = -Infinity
   const now = () => performance.now() / 1000
-  const audible = () => on && !document.hidden && ctx
+  const audible = () => on && !roomPaused && !document.hidden && ctx
   const busy = () => effect && ctx.currentTime < effect.ends
 
   // Do not interrupt, queue or overlap a short sound. Fast scrolls simply
