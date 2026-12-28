@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { createPortal, flushSync } from 'react-dom'
-import { layouts, boxFor, camera } from './roomLayout'
+import { layouts, fitRoom, boxFor, camera, benchProps, propsFor } from './roomLayout'
 import { pauseForRoom } from '../kitchen/sound'
 import './room.css'
 
@@ -10,16 +10,25 @@ const names={bench:'Kitchen Bench',pantry:'Pantry',fridge:'Fridge',recipe:'Recip
 const ordered=['window','recipe','pantry','fridge','side-table','bench','rug','chair','coffee-table']
 const depth={window:.77,recipe:.8,pantry:.92,fridge:.92,'side-table':.94,bench:1,rug:1.1,chair:1.12,'coffee-table':1.18}
 const art=id=>`/paint/room/${id}.webp`
-const allArt=['room-wide','room-tall',...ordered].map(art).concat(['/paint/laptop.webp','/paint/kitchen/pots.webp'])
+const allArt=['room-wide','room-tall',...ordered].map(art).concat(benchProps.flatMap(p=>p.srcs))
 const motionOff=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))
 
 function RoomPicture({layout,mode,target,instant,choose,enabled}) {
   const style=d=>({transform:camera(layout,target,d),transitionDuration:instant?'0ms':undefined})
   return (
-    <svg className="room-picture" viewBox={`0 0 ${layout.width} ${layout.height}`} aria-label="A hand-painted kitchen and sitting room" preserveAspectRatio="xMidYMid meet">
+    <svg className="room-picture" viewBox={`0 0 ${layout.width} ${layout.height}`} aria-label="A hand-painted kitchen and sitting room" preserveAspectRatio="none">
       <g className="room-depth" style={style(.7)}>
-        <image href={art(`room-${mode}`)} width={layout.width} height={layout.height} />
+        {/* Extend just the painted wall and floor, keeping their seam aligned
+            with furniture. Neither the objects nor their shadows stretch. */}
+        <svg x="0" y="0" width={layout.width} height={layout.ground}
+          viewBox={`0 0 ${layout.source.width} ${layout.source.ground}`} preserveAspectRatio="none">
+          <image href={art(`room-${mode}`)} width={layout.source.width} height={layout.source.height}/>
+        </svg>
+        <svg x="0" y={layout.ground} width={layout.width} height={layout.height-layout.ground}
+          viewBox={`0 ${layout.source.ground} ${layout.source.width} ${layout.source.height-layout.source.ground}`} preserveAspectRatio="none">
+          <image href={art(`room-${mode}`)} width={layout.source.width} height={layout.source.height}/>
+        </svg>
       </g>
       {ordered.map(id=>{
         const {x,y,w,h}=boxFor(layout,id)
@@ -35,9 +44,12 @@ function RoomPicture({layout,mode,target,instant,choose,enabled}) {
               onClick={canChoose?()=>choose(id):undefined}
               onKeyDown={canChoose?e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(id)}}:undefined}>
               <image href={art(id)} x={x} y={y} width={w} height={h} />
-              {id==='bench'&&Object.entries(layout.props).map(([prop,[px,py,pw]])=>
-                <image key={prop} href={prop==='laptop'?'/paint/laptop.webp':'/paint/kitchen/pots.webp'}
-                  x={px} y={py} width={pw} height={pw*(prop==='laptop'?.67:.76)} preserveAspectRatio="xMidYMax meet" />)}
+              {id==='bench'&&propsFor(layout).map(p=>{
+                const pw=w*p.w,ph=pw*p.ratio,px=x+w*p.x,py=y+h*p.foot-ph
+                return <g key={p.id} data-bench-prop={p.id}>
+                  {p.srcs.map(src=><image key={src} href={src} x={px} y={py} width={pw} height={ph}/>)}
+                </g>
+              })}
             </g>
           </g>
         )
@@ -47,18 +59,17 @@ function RoomPicture({layout,mode,target,instant,choose,enabled}) {
 }
 
 // Keep the real story mounted at exactly its previous scroll position. The
-// View Transition API captures what is actually on screen (including canvas
-// drawings); then the independent room layers pull away from the bench.
+// Live home layers crossfade with the independently moving room layers.
 // The hash is a shareable preview location without changing the old routes.
 export default function RoomExplorer() {
   const [open,setOpen]=useState(false)
   const [target,setTarget]=useState(null)
-  const [mode,setMode]=useState('wide')
+  const [size,setSize]=useState({mode:'wide',ratio:1.6})
   const [busy,setBusy]=useState(false)
   const [instant,setInstant]=useState(false)
   const openRef=useRef(false), busyRef=useRef(false), assets=useRef(null)
-  const homeButton=useRef(null), roomButton=useRef(null)
-  const lock=useRef(null), mounted=useRef(true)
+  const homeButton=useRef(null), roomButton=useRef(null), overlay=useRef(null)
+  const lock=useRef(null), mounted=useRef(true), benchEntry=useRef(false)
   const loadArt=()=>{
     if (!assets.current) assets.current=Promise.allSettled(allArt.map(src=>{
       const img=new Image(); img.src=src; return img.decode()
@@ -89,14 +100,40 @@ export default function RoomExplorer() {
     setOpen(false)
     unlock()
   }
-  const snapshot=async (direction,change)=>{
-    if(motionOff()||!document.startViewTransition){flushSync(change);return}
-    const html=document.documentElement
-    html.dataset.roomTransition=direction
-    try{
-      const transition=document.startViewTransition(()=>flushSync(change))
-      await transition.finished.catch(()=>{})
-    } finally { delete html.dataset.roomTransition }
+  // Animate the live home instead of relying on browser screenshots.
+  // Fixed layers keep their original containing blocks (including iOS).
+  // A single opacity envelope on the home composites them over the room.
+  const handoff=async(direction,change)=>{
+    if(motionOff()||typeof Element.prototype.animate!=='function'){flushSync(change);return}
+    const area=homeButton.current?.closest('.area')
+    if(!area){flushSync(change);return}
+    const entering=direction==='enter'
+    if(entering)flushSync(change)
+    const oldZ=area.style.zIndex,oldOpacity=area.style.opacity
+    area.style.zIndex='151'
+    const duration=780,easing='cubic-bezier(.4,0,.22,1)'
+    const layers=[...area.querySelectorAll('.kitchen-wall,.kitchen-stage,.kitchen-name,.gouache-hero-spot,.kitchen-talk,.kitchen-smoke,.room-entry, header.fixed')]
+    const animations=[]
+    const origins=[]
+    for(const el of layers){
+      const rect=el.getBoundingClientRect()
+      if(!rect.width||!rect.height||rect.bottom<0||rect.top>window.innerHeight)continue
+      origins.push([el,el.style.transformOrigin])
+      // All layers share one viewport-space centre, rather than each
+      // scaling in its own centre and pulling the composition apart.
+      el.style.transformOrigin=`${window.innerWidth*.5-rect.left}px ${window.innerHeight*.72-rect.top}px`
+      animations.push(el.animate(entering?[{scale:1},{scale:.74}]:[{scale:.74},{scale:1}],{duration,easing,fill:'both'}))
+    }
+    animations.push(area.animate(entering?[{opacity:1},{opacity:.72,offset:.43},{opacity:0}]:[{opacity:0},{opacity:.72,offset:.57},{opacity:1}],{duration,easing:'linear',fill:'both'}))
+    try {await Promise.all(animations.map(a=>a.finished.catch(()=>{})))}
+    finally {
+      // Commit the visibility change before removing animation styles,
+      // preventing even a single flash of the unscaled home.
+      if(!entering)flushSync(change)
+      area.style.zIndex=oldZ;area.style.opacity=oldOpacity
+      animations.forEach(a=>a.cancel())
+      origins.forEach(([el,origin])=>{el.style.transformOrigin=origin})
+    }
   }
   const markBusy=value=>{busyRef.current=value;setBusy(value)}
   const enter=async (direct=false)=>{
@@ -108,7 +145,7 @@ export default function RoomExplorer() {
     if(direct||reduce){
       flushSync(()=>{setTarget(null);setInstant(true);show()})
     } else {
-      await snapshot('enter',()=>{setInstant(true);setTarget('bench');show()})
+      await handoff('enter',()=>{setInstant(true);setTarget('bench');show()})
       // A real scene is on screen now, not a screenshot of the room.
       await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
       if(!mounted.current)return
@@ -127,13 +164,14 @@ export default function RoomExplorer() {
       await sleep(1100)
     }
     if(!mounted.current)return
-    await snapshot('exit',hide)
+    if(benchEntry.current){window.scrollTo({top:0,behavior:'instant'});benchEntry.current=false;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))}
+    await handoff('exit',hide)
     setTarget(null);markBusy(false);homeButton.current?.focus({preventScroll:true})
     if(location.hash==='#room')enter()
   }
   useEffect(()=>{
     mounted.current=true
-    const measure=()=>setMode(window.innerWidth/window.innerHeight<.95?'tall':'wide')
+    const measure=()=>{const ratio=window.innerWidth/(overlay.current?.clientHeight||window.innerHeight);setSize({mode:ratio<.95?'tall':'wide',ratio})}
     const sync=()=>{
       if(location.hash==='#room')enter()
       else leave()
@@ -153,6 +191,15 @@ export default function RoomExplorer() {
     // Entry handlers read refs and the current media query rather than render state.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   },[])
+  useEffect(()=>{
+    if(!open||!overlay.current)return
+    const observe=new ResizeObserver(([entry])=>{
+      const {width,height}=entry.contentRect
+      if(width&&height){const ratio=width/height;setSize({mode:ratio<.95?'tall':'wide',ratio})}
+    })
+    observe.observe(overlay.current)
+    return ()=>observe.disconnect()
+  },[open])
   const openRoom=()=>{
     if(busyRef.current)return
     history.pushState({...history.state,rainRoom:true},'',`${location.pathname}${location.search}#room`)
@@ -165,7 +212,12 @@ export default function RoomExplorer() {
   }
   const choose=id=>{
     if(busyRef.current)return
-    if(id==='bench'){closeRoom();return}
+    if(id==='bench'){
+      // The bench chooses the opening view; the Back button still restores
+      // the visitor's current story position.
+      benchEntry.current=true
+      closeRoom();return
+    }
     setTarget(id)
   }
   const onKeyDown=e=>{
@@ -187,15 +239,15 @@ export default function RoomExplorer() {
       Explore the Room
     </button>
     {open&&createPortal(
-      <section className="room-overlay" role="dialog" aria-modal="true" aria-label="Explore the room" onKeyDown={onKeyDown}>
-        <div className="room-top">
+      <section ref={overlay} className="room-overlay" role="dialog" aria-modal="true" aria-label="Explore the room" onKeyDown={onKeyDown}>
+        <div className={busy?"room-top room-top-busy":"room-top"}>
           <button ref={roomButton} type="button" className="room-return"
             onClick={target&&!busy?()=>{setTarget(null);roomButton.current?.focus()}:closeRoom} disabled={busy}>
             {target&&!busy?'Explore the Room':'Back to Kitchen'}
           </button>
         </div>
         <div className="room-viewport">
-          <RoomPicture layout={layouts[mode]} mode={mode} target={target} instant={instant} choose={choose} enabled={!busy}/>
+          <RoomPicture layout={fitRoom(layouts[size.mode],size.ratio)} mode={size.mode} target={target} instant={instant} choose={choose} enabled={!busy}/>
         </div>
       </section>,document.body)}
   </>

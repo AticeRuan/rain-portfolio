@@ -97,19 +97,19 @@ o+=r(12,21,276,15,WOOD_L,3)+p('M12 21L48 4H307L288 21Z','#edc28a')+r(12,485,276,
 o+=s('M23 47V480M275 41V480','#edbe83',3)
 art('pantry',320,520,o,84,.61)
 
-# mint counter with hob, actual painted pots and laptop are placed separately
-o=p('M10 83L59 19H601L650 76V305L600 330H10Z',MINT_DD)+p('M600 89L650 76V305L600 330Z','#689e8f')
-o+=r(10,83,590,235,MINT_D,5)
-for i in range(3):
-    x=25+i*190
-    o+=r(x,101,174,43,MINT,4)+r(x,150,174,151,'#a7d4c2',5)+r(x+7,158,160,135,'#b3dfcc',3)
-    o+=s(f'M{x+12} 166V284M{x+12} 166H{x+157}',MINT_L,3)+s(f'M{x+65} 119H{x+110}',MINT_DD,6)
-    o+=s(f'M{x+141} 175V205',MINT_DD,5)
-o+=p('M5 79L56 13H600L653 72L600 89H5Z',MINT)+p('M5 79L600 79L653 72V87L600 101H5Z',MINT_DD)+p('M56 13H600L646 72H13Z','#c6e8da')
-o+=p('M70 22H212L199 66H37Z','#92b2a6')+p('M77 29H201L192 61H47Z','#6c948b')+s('M124 34V10Q124 -1 141 3Q153 5 153 18',SIL_DD,8)+s('M123 33V10Q123 0 140 3',SIL_L,3)
-o+=p('M396 25H568L605 64H371Z','#42594f')+e(428,39,33,7,'#68766a')+e(523,50,37,8,'#68766a')
-o+=r(16,319,582,10,MINT_DD,2)
-art('bench',662,338,o,3,.75)
+# A wider mint island, matching the opening's mint surface. The hob is
+# central; the cactus pair and laptop have separate, consistent places.
+o=p('M10 78L59 19H747L788 73V277L741 315H10Z',MINT_DD)+p('M741 85L788 73V277L741 315Z','#689e8f')
+o+=r(10,80,731,225,MINT_D,5)
+for i in range(4):
+    x=24+i*177
+    o+=r(x,96,161,41,MINT,4)+r(x,143,161,143,'#a7d4c2',5)+r(x+7,151,147,129,'#b3dfcc',3)
+    o+=s(f'M{x+12} 159V270M{x+12} 159H{x+145}',MINT_L,3)+s(f'M{x+58} 114H{x+102}',MINT_DD,6)
+    o+=s(f'M{x+132} 169V198',MINT_DD,5)
+o+=p('M5 75L56 13H747L793 68L741 84H5Z',MINT)+p('M5 75L741 75L793 68V80L741 96H5Z',MINT_DD)+p('M56 13H747L786 68H13Z','#c6e8da')
+o+=p('M315 21H442L466 63H289Z','#42594f')+e(347,35,24,7,'#68766a')+e(410,49,27,8,'#68766a')
+o+=r(16,301,719,9,MINT_DD,2)
+art('bench',800,320,o,3,.75)
 
 # retro fridge with moulded Tiffany-blue closed door and silver handle
 T='#81d8d0'; TL='#b5e7dd'; TD='#53aba5'; TDD='#367c77'

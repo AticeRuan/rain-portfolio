@@ -948,3 +948,34 @@ button.kitchen-card:hover .card-cover img {
     left: calc(var(--start) * 100% - var(--w) * var(--k) / 2);
   }
 }
+
+/* Opening bench: the distant room shares this left-to-right arrangement.
+   Retain the original painted surface and its continuous scrolling strip. */
+.kitchen-desk .desk-top {
+  clip-path: inset(0 var(--opening-cut,0px) 0 var(--opening-edge,0px));
+}
+.kitchen-desk .desk-pots {
+  display:block;
+  width:clamp(110px,15vw,215px);
+  left:36%;
+  bottom:110px;
+}
+@media (min-width:1280px) {
+  .kitchen-desk .desk-juggler {left:3%}
+  .kitchen-desk .desk-guitarist {left:calc(3% + 165px * var(--k))}
+  .kitchen-desk .desk-tubes {left:26%;width:calc(120px * var(--k))}
+  .kitchen-desk .desk-camera {right:calc(2.5% + 445px * var(--k));width:calc(97px * var(--k))}
+  .kitchen-desk .desk-jar {right:calc(2.5% + 327px * var(--k));width:calc(76px * var(--k))}
+  .kitchen-desk .desk-laptop {right:3%}
+}
+@media (min-width:768px) and (max-width:1279px) {
+  .kitchen-desk .desk-pots {left:41%;width:clamp(90px,12vw,145px)}
+}
+@media (max-width:767px) {
+  .kitchen-desk .desk-pots {width:clamp(70px,19vw,100px);left:44%;bottom:106px}
+  .kitchen-desk .desk-laptop {--w:285px}
+}
+
+@media (max-height:500px) and (min-width:768px) {
+  .kitchen-desk .desk-pots {width:clamp(78px,11vw,110px)}
+}

@@ -22,3 +22,20 @@ Explore the Room button is intentionally separate from the existing menus.
 The /#room hash is linkable; the homepage stays mounted, retains scroll and
 restores sound settings when exiting. Other furniture can be inspected by
 zooming; page content and cross-route transitions are not implemented yet.
+
+## Review pass: screen fill and shared bench
+
+The viewport expands the wall and floor painting separately around the
+original compositions, leaving furniture and prop proportions intact.
+The bench was repainted wider with a central hob. Its left-to-right prop
+order is now the same as the opening: Rain's two cacti, paints, pots,
+camera, brush jar, laptop. They are one location shown at two scales,
+not extra collectible drawings. Small hero screens continue to omit
+secondary props for legibility. The hero retains the original scroll
+story and artwork, with a subtle opening-only counter trim and a visible
+central cookware group.
+
+Both directions use the independent room camera and a live-home
+scale/opacity handoff, not the browser View Transition API. Reduced
+motion skips animation. Back to Kitchen retains the scroll position;
+choosing the bench returns to the opening scene.

@@ -19,3 +19,21 @@ test('the overview is neutral and all targets have different depth transforms',(
     }
   }
 })
+
+test('responsive room fills the viewport without resizing individual furniture', async()=>{
+  const {fitRoom,benchProps}=await import('../src/components/room/roomLayout.js')
+  for(const ratio of [.39,.46,.7,.94,1,1.33,1.6,1.78,2.17,3]){
+    const base=ratio<.95?layouts.tall:layouts.wide
+    const scene=fitRoom(base,ratio)
+    assert.ok(Math.abs(scene.width/scene.height-ratio)<1e-9)
+    for(const id of Object.keys(sizes)){
+      const b=boxFor(scene,id),original=boxFor(base,id)
+      assert.equal(b.w,original.w)
+      assert.equal(b.h,original.h)
+      assert.ok(b.x>=0&&b.y>=0&&b.x+b.w<=scene.width&&b.y+b.h<=scene.height,id)
+    }
+  }
+  const props=Object.fromEntries(benchProps.map(p=>[p.id,p]))
+  assert.ok(props.juggler.x<props.guitarist.x&&props.guitarist.x<props.pots.x&&props.pots.x<props.laptop.x)
+  for(const p of benchProps)assert.ok(p.x>=0&&p.x+p.w<=1)
+})
