@@ -1,0 +1,729 @@
+/* The Recipe Book page: the room's wall, and the book hanging on it. All of it
+   is one screen, under the fixed menu; the shared footer stays off it. */
+body:has(.recipe) .gouache-floor {
+  display: none;
+}
+body:has(.recipe) {
+  overflow: hidden;
+}
+.recipe {
+  --brush: var(--recipe-brush);
+  position: fixed;
+  inset: 0 0 auto;
+  height: 100vh;
+  height: 100svh;
+  touch-action: pan-y;
+  overscroll-behavior: none;
+  color: #17352e;
+}
+.recipe .recipe-pdf {
+  right: auto;
+  left: clamp(1rem, 3.5vw, 3rem);
+  text-decoration: none;
+}
+
+/* the wall behind the book */
+.recipe-wall {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100vh;
+  height: 100lvh;
+  background: url(/paint/kitchen/wall.webp) center/cover;
+}
+.recipe-sun {
+  position: absolute;
+  left: 42%;
+  top: -6%;
+  width: 62%;
+  height: 88%;
+  overflow: visible;
+}
+.recipe .stand {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 50%;
+}
+.recipe .stage {
+  position: absolute;
+  inset: 0;
+  perspective: 2600px;
+  perspective-origin: 50% 45%;
+}
+.recipe .string {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 528px;
+  height: 224px;
+  max-width: none;
+  transform-origin: 0 0;
+  transition: transform var(--turn) cubic-bezier(.45,.05,.3,1);
+}
+.recipe .nail {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 96px;
+  height: 96px;
+  transform-origin: 0 0;
+  transition: transform var(--turn) cubic-bezier(.45,.05,.3,1);
+}
+.recipe .book,
+.recipe .shade {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--PW);
+  height: var(--PH);
+  transform-origin: 0 0;
+  transition: transform var(--turn) cubic-bezier(.45,.05,.3,1);
+}
+.recipe .book {
+  transform-style: preserve-3d;
+}
+.recipe .shade {
+  background: #6b4410;
+  opacity: .34;
+  filter: blur(14px);
+  translate: 9px 14px;
+}
+.recipe .shade::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+.recipe.open:not(.single) .shade::before {
+  transform: scaleX(-1);
+  transition: transform calc(var(--turn)*.45) ease-out calc(var(--turn)*.5);
+}
+.recipe .sheet,
+.recipe .base,
+.recipe .face,
+.recipe .board {
+  position: absolute;
+  inset: 0;
+}
+.recipe .sheet {
+  transform-style: preserve-3d;
+  transform-origin: 0 50%;
+  transition: transform var(--turn) cubic-bezier(.45,.05,.35,1);
+}
+.recipe .face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* only the pages now open take clicks, not the sheets they are on */
+.recipe .sheet,
+.recipe .base,
+.recipe .face {
+  pointer-events: none;
+}
+.recipe .face[data-page]:not([inert]) {
+  pointer-events: auto;
+}
+.recipe .base .face {
+  backface-visibility: visible;
+}
+.recipe .face.back {
+  transform: rotateY(180deg);
+}
+.recipe .board {
+  background: url(/paint/recipe/board.webp) center/100% 100%;
+}
+.recipe .cover img {
+  position: absolute;
+  left: -3.22%;
+  top: -2.66%;
+  width: 106.43%;
+  height: 105.32%;
+  max-width: none;
+}
+.recipe .block {
+  position: absolute;
+  left: -3.22%;
+  top: -2.66%;
+  width: 117.36%;
+  height: 117.02%;
+  max-width: none;
+  transform: translateZ(.3px);
+  transition: opacity .25s .1s;
+}
+.recipe.open .block {
+  opacity: 0;
+}
+.recipe .paper {
+  position: absolute;
+  inset: 1.7% 2% 1.7% 0;
+  background: url(/paint/recipe/sheet-wide.webp) center/100% 100%;
+}
+.recipe.single .paper {
+  background-image: url(/paint/recipe/sheet-tall.webp);
+}
+.recipe .back .paper {
+  transform: scaleX(-1);
+  inset: 1.7% 0 1.7% 2%;
+}
+
+/* a page in the air is in shadow */
+.recipe .dim {
+  position: absolute;
+  inset: 1.7% 0;
+  background: linear-gradient(90deg,#5b3a1200,#5b3a12);
+  opacity: 0;
+  pointer-events: none;
+}
+.recipe .back .dim {
+  transform: scaleX(-1);
+}
+.recipe.now *,
+.recipe.now .shade::before {
+  transition: none!important;
+}
+.recipe .spine {
+  position: absolute;
+  left: -14px;
+  width: 28px;
+  top: .6%;
+  bottom: .8%;
+  background: #7a3226;
+  opacity: 0;
+  transform: translateZ(-.5px);
+  transition: opacity .01s .5s;
+}
+.recipe.open .spine {
+  opacity: 1;
+}
+.recipe :where(.stand button) {
+  appearance: none;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-align: inherit;
+}
+.recipe .btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  border: 1.5px solid #861a1d;
+  border-radius: 13px 10px 12px 9px;
+  background: #b3231f;
+  color: #fffdf2;
+  box-shadow: 2px 3px 0 #17352e35;
+  font-size: 1.05em;
+  font-weight: 600;
+  padding: .55em 1.3em;
+  text-decoration: none;
+}
+.recipe .btn:hover {
+  background: #861a1d;
+  rotate: -1deg;
+}
+
+/* what is on the pages: all sizes follow the page */
+.recipe .copy {
+  position: absolute;
+  inset: 4.6% 6.5% 8.6% 10%;
+  font-size: var(--f);
+  line-height: 1.5;
+  overflow: auto;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+}
+.recipe .back .copy {
+  inset: 4.6% 10% 8.6% 6.5%;
+}
+.recipe.single .copy {
+  inset: 3.8% 6% 9.6% 8%;
+}
+.recipe .copy p,
+.recipe .copy h1,
+.recipe .copy h2,
+.recipe .copy h3,
+.recipe .copy h4,
+.recipe .copy ul,
+.recipe .copy ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.recipe .copy h1,
+.recipe .copy h2 {
+  font-family: var(--brush);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -.02em;
+}
+.recipe .copy h2 {
+  font-size: 2.5em;
+}
+.recipe .copy h3 {
+  font-size: 1.2em;
+  line-height: 1.3;
+  font-weight: 750;
+}
+.recipe .copy h4 {
+  font-family: var(--brush);
+  font-weight: 400;
+  font-size: 1.3em;
+  color: #a92c24;
+  margin: .75em 0 .3em;
+  line-height: 1.1;
+}
+.recipe .copy img {
+  display: block;
+  max-width: 100%;
+  user-select: none;
+}
+.recipe .small {
+  color: #a92c24;
+  font-weight: 650;
+}
+.recipe header {
+  padding-bottom: .55em;
+  margin-bottom: .9em;
+  border-bottom: 3px solid #b5dfce;
+  border-radius: 0 0 7% 1%;
+}
+.recipe .no {
+  position: absolute;
+  bottom: 3.4%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: max(12px,calc(var(--f)*.85));
+  color: #50675c;
+  pointer-events: none;
+}
+.recipe .turn {
+  position: absolute;
+  bottom: 1.7%;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+}
+.recipe .turn::before {
+  content: "";
+  width: 22px;
+  height: 22px;
+  background: #17352e;
+  clip-path: path("M1 9Q8 10 13 9L11 3L21 11L12 20L13 14Q7 13 1 14Z");
+}
+.recipe .turn.prev::before {
+  scale: -1 1;
+}
+.recipe .turn:hover::before {
+  background: #b3231f;
+}
+.recipe .next {
+  right: 4%;
+}
+.recipe .prev {
+  left: 3%;
+}
+.recipe .face:not(.single *).back .next,
+.recipe .face:not(.single *).front .prev {
+  display: none;
+}
+.recipe .hello {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100%;
+  gap: .85em;
+}
+.recipe .hello-art {
+  width: 9.6em;
+  margin-bottom: .2em;
+}
+.recipe .hello h1 {
+  font-size: 4.7em;
+}
+.recipe .hello .small {
+  margin-bottom: -.6em!important;
+}
+.recipe .role {
+  font-size: 1.3em;
+  font-weight: 700;
+  margin-top: -.4em!important;
+}
+.recipe .hello p:not(.small,.role) {
+  font-size: 1.06em;
+}
+.recipe .mark {
+  font-weight: 650;
+}
+.recipe .mark span {
+  background: linear-gradient(#fbdc6e,#fbdc6e) 0 78%/100% .55em no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.recipe .contents li+li {
+  border-top: 1.5px solid #e4d5b2;
+}
+.recipe .contents button {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  column-gap: .6em;
+  align-items: baseline;
+  width: 100%;
+  padding: 1.05em .2em;
+  font-size: 1.08em;
+}
+.recipe .contents b {
+  font-family: var(--brush);
+  font-weight: 400;
+  font-size: 1.5em;
+  line-height: 1.1;
+}
+.recipe .contents i {
+  border-bottom: 3px dotted #c4ae88;
+}
+.recipe .contents small {
+  grid-column: 1/-1;
+  color: #50675c;
+  font-size: .92em;
+}
+.recipe .contents button:hover b {
+  color: #b3231f;
+}
+.recipe .facts {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: .8em;
+  color: #50675c;
+  font-size: .95em;
+}
+.recipe .facts b {
+  color: #17352e;
+  font-weight: 650;
+}
+.recipe .first .dish-art {
+  width: 11.4em;
+  margin: 0 auto .3em;
+}
+.recipe .first h4 {
+  margin-top: .55em;
+}
+.recipe .method {
+  counter-reset: m;
+}
+.recipe .method li {
+  counter-increment: m;
+  padding-left: 1.9em;
+  position: relative;
+}
+.recipe .method li+li {
+  margin-top: .45em;
+}
+.recipe .method li::before {
+  content: counter(m);
+  position: absolute;
+  left: .1em;
+  font-family: var(--brush);
+  font-size: 1.25em;
+  line-height: 1.2;
+  color: #b3231f;
+}
+.recipe .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3em;
+}
+.recipe .chips li {
+  padding: .12em .7em .2em;
+  font-size: .9em;
+  border: 0 solid transparent;
+  border-image: url(/paint/chip_mint.webp) 45 fill/12px stretch;
+}
+.recipe .dish:nth-child(2) .chips li,
+.recipe .shelf:nth-of-type(2) .chips li {
+  border-image-source: url(/paint/chip_yel.webp);
+}
+.recipe .two {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  min-height: 100%;
+  gap: 1.1em;
+}
+.recipe .two .dish {
+  display: grid;
+  gap: .4em;
+  justify-items: start;
+}
+.recipe .two .dish-art {
+  height: 8.7em;
+  width: auto;
+  justify-self: center;
+}
+.recipe .shelf {
+  display: grid;
+  grid-template-columns: 6.4em 1fr;
+  gap: 1.1em;
+  align-items: center;
+}
+.recipe .shelf+.shelf {
+  margin-top: 1.5em;
+  padding-top: 1.5em;
+  border-top: 7px solid #c98a4b;
+  border-radius: 3px;
+}
+.recipe .shelf h3 {
+  margin-bottom: .4em;
+}
+.recipe .shelves {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100%;
+}
+.recipe .shelves .shelf:nth-of-type(1) li {
+  border-image-source: url(/paint/chip_blue.webp);
+}
+.recipe .shelves .shelf:nth-of-type(3) li {
+  border-image-source: url(/paint/chip_peach.webp);
+}
+.recipe .school .cake {
+  width: 17em;
+  margin: 0 auto .8em;
+}
+.recipe .away {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 100%;
+  gap: .8em;
+}
+.recipe .bag {
+  width: 11.5em;
+}
+.recipe .more {
+  display: grid;
+  gap: .4em;
+  margin-top: .8em!important;
+}
+.recipe .more a {
+  text-decoration: underline;
+  text-decoration-color: #94b4a3;
+  text-underline-offset: 4px;
+  text-align: center;
+  min-height: 2.4em;
+  display: grid;
+  place-items: center;
+}
+.recipe .more a:hover {
+  color: #b3231f;
+}
+.recipe .copy.longer {
+  -webkit-mask: linear-gradient(#000 calc(100% - 2.6em),#0000);
+  mask: linear-gradient(#000 calc(100% - 2.6em),#0000);
+}
+.recipe .mid {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100%;
+}
+.recipe .mid .method li+li {
+  margin-top: .8em;
+}
+.recipe .mid h4 {
+  font-size: 2em;
+}
+.recipe.single .hello {
+  gap: .55em;
+}
+.recipe.single .hello-art {
+  width: 5em;
+  margin: 0;
+}
+.recipe.single .hello h1 {
+  font-size: 4.2em;
+}
+.recipe.single .role {
+  font-size: 1.12em;
+}
+.recipe.single .hello p:not(.small,.role) {
+  font-size: 1em;
+}
+.recipe.single .first .dish-art {
+  width: 13.5em;
+}
+.recipe.single .two .dish-art {
+  height: 14em;
+  margin-bottom: .6em;
+}
+.recipe.single .two .dish {
+  gap: .6em;
+}
+.recipe.single .shelf {
+  grid-template-columns: 4.5em 1fr;
+  gap: .8em;
+}
+.recipe.single .shelf+.shelf {
+  margin-top: .8em;
+  padding-top: .8em;
+  border-top-width: 5px;
+}
+.recipe.single .chips li {
+  font-size: .86em;
+}
+.recipe.single .shelf .chips {
+  gap: .18em;
+}
+.recipe.single .shelf h3 {
+  font-size: 1.08em;
+}
+.recipe.single header {
+  margin-bottom: .6em;
+}
+.recipe.single .school .cake {
+  width: 10.6em;
+  margin-bottom: .4em;
+}
+
+/* index tabs: chapters ahead stick out on the right, those reached on the left */
+.recipe .tabs {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .3s;
+}
+.recipe.open .tabs {
+  opacity: 1;
+  pointer-events: auto;
+  transition-delay: .9s;
+}
+.recipe .tab {
+  position: absolute;
+  writing-mode: vertical-rl;
+  width: 38px;
+  height: calc(var(--PH)*.17);
+  display: grid;
+  place-items: center;
+  font-weight: 650;
+  font-size: clamp(13px,calc(var(--f)*.92),16px);
+  left: calc(var(--ox) + var(--PW) - 5px);
+  top: calc(var(--by) + var(--PH)*(.07 + var(--i)*.19));
+  background: center/100% 100% no-repeat;
+}
+.recipe .tab.left {
+  left: calc(var(--ox) - var(--PW) - 33px);
+  rotate: 180deg;
+}
+.recipe .tab.cream {
+  background-image: url(/paint/chip_cream.webp);
+}
+.recipe .tab.peach {
+  background-image: url(/paint/chip_peach.webp);
+}
+.recipe .tab.yel {
+  background-image: url(/paint/chip_yel.webp);
+}
+.recipe .tab.mint {
+  background-image: url(/paint/chip_mint.webp);
+}
+.recipe .tab[aria-current],
+.recipe .tab:hover {
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.recipe.single .tabs {
+  position: absolute;
+  display: flex;
+  gap: 6px;
+  left: var(--bx);
+  width: var(--PW);
+  top: calc(var(--by) + var(--PH) + 7px);
+}
+.recipe.single .tab {
+  position: static;
+  writing-mode: horizontal-tb;
+  flex: 1 1 auto;
+  width: auto;
+  height: 44px;
+  font-size: 14px;
+  padding: 0 6px;
+}
+@media (prefers-reduced-motion: reduce) { .recipe *, .recipe .shade::before { transition: none !important; } }
+.recipe .room-entry {
+  top: 5.15rem;
+}
+/* short, wide screens: the picture beside the words */
+.recipe.short .first .dish-art {
+  float: right;
+  width: 10em;
+  margin: -1.2em 0 0 1em;
+}
+.recipe.short .two .dish {
+  grid-template-columns: 1fr auto;
+  column-gap: 1em;
+}
+.recipe.short .two .dish > * {
+  grid-column: 1;
+}
+.recipe.short .two .dish-art {
+  grid-area: 1 / 2 / span 4;
+}
+.recipe.short .copy {
+  line-height: 1.42;
+}
+@media (max-width: 767px) {
+  .recipe .room-entry {
+    top: 4.15rem;
+  }
+  .recipe .recipe-pdf {
+    left: 1rem;
+  }
+}
+/* a phone's page is just tall enough for its words */
+.recipe.single .hello {
+  position: relative;
+}
+.recipe.single .hello-art {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 5.4em;
+}
+.recipe.single .school .cake {
+  width: 15em;
+  margin: 1.4em auto 1.6em;
+}
+.recipe.single .away {
+  gap: 0.6em;
+}
+.recipe.single .bag {
+  width: 10em;
+}
+.recipe.short .shelf {
+  grid-template-columns: 5em 1fr;
+}
+.recipe.short .shelf + .shelf {
+  margin-top: 1em;
+  padding-top: 1em;
+}
+/* a phone on its side has no room for them; the contents page leads there too */
+@media (max-height: 480px) {
+  .recipe:not(.single) .tabs {
+    display: none;
+  }
+}
+/* an open book on a tall enough screen: the cake fills the page */
+.recipe:not(.single, .short) .school .cake {
+  width: 24em;
+  margin: 2.2em auto 1.8em;
+}

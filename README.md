@@ -87,19 +87,17 @@ This repository is actively maintained as both a personal portfolio and a practi
 
 The Resume navigation item opens `/resume`, a responsive HTML CV in the site's gouache style.
 Edit `src/lib/resume/content.js` to update the resume. Both the gouache-style page and
-the downloadable `Rain_Ruan_Resume.pdf` use a shared content model. The page uses concise
-`webSummary` descriptions and curated `webItems` skill tags; the PDF retains full bullets,
-skills and coursework. The static download route
-generates a formal, text-selectable A4 PDF with clickable contact links, cream paper,
-brown serif headings and two columns, inspired by the 2024 CV. It embeds open-licence Liberation Serif and Sans
-fonts rather than the original CV’s custom fonts.
+the downloadable `Rain_Ruan_Resume.pdf` use the same words: short, friendly and factual. The page
+shows curated `webItems` skill tags; the PDF lists every skill and adds the projects. The PDF is
+text-selectable A4 with clickable contact links, in the site's lettering (Darumadrop One and
+Playpen Sans, embedded) and colours.
 The updated resume preserves the 2024 development history and adds generalised current-role
 experience focused on software development, digital design and technical problem-solving.
 The current BI Analyst role explicitly covers data engineering across SAP BW and AWS,
 including SQL, dbt and database design; the profile highlights ongoing analytics engineering learning.
 The current role also describes collaboration on the Next Gen Data programme and enterprise problem-solving.
 The newest projects are Danzi (in development) and HupCast. The skills include MCP configuration
-and integration, prompt engineering and AI-assisted development.
+and integration, context engineering and AI-assisted development.
 The profile also describes AI-assisted development (vibe coding) as a human-led practice,
 with user-centred evaluation, code review, testing and iterative UX refinement.
 Recheck employment dates, prototype status and public wording with Rain when updating future editions.
@@ -160,4 +158,4 @@ No extra runtime dependencies. Other pages keep their design for a later round.
 
 ### Room exploration (development preview)
 
-See [room painting and camera notes](tools/room-painting/README.md). The temporary homepage Explore the Room link opens the layered room at /#room and returns to the same scroll position. The other page designs and the final Explore menu have not been integrated.
+See [room painting and camera notes](tools/room-painting/README.md). The temporary homepage Explore the Kitchen link opens the layered room at /#room and returns to the same scroll position. The other page designs and the final Explore menu have not been integrated.

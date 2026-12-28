@@ -1,3 +1,5 @@
+import { closedBook } from '../recipe/place.js'
+
 // Where each piece of the room leads, and where that page shows the piece.
 //
 // The room's camera ends with the piece exactly there, and starts from there
@@ -19,16 +21,26 @@
 //
 // Until a page is ready its `href` stays null: choosing the piece only brings
 // it closer. How a page joins in is in tools/room-painting/README.md.
+
 // The coffee table of the contact page, in the units of its coffee.css: how
 // large one is, how high the painting, and where the table's top lies in it.
 const coffeeTable = (W, H, u, high, middle, wide) => ({
   x: 0.5, y: (Math.max(H, high * u) - (high - middle) * u) / H, fy: 0.37, w: (wide * u * 1.02) / W,
 })
 
+// the recipe book of the resume page, hanging closed
+const hungBook = (W, H) => {
+  const { y, h } = closedBook(W, H)
+  return { x: 0.5, y: y / H, h: h / H }
+}
+
 export const scenes = {
   pantry: { href: null, wide: { x: 0.5, y: 0.5 }, tall: { x: 0.5, y: 0.5 } },
   fridge: { href: null, wide: { x: 0.5, y: 0.5 }, tall: { x: 0.5, y: 0.5 } },
-  recipe: { href: null, wide: { x: 0.5, y: 0.5 }, tall: { x: 0.5, y: 0.5 } },
+  recipe: {
+    href: '/resume', wide: hungBook, tall: hungBook,
+    art: ['/paint/recipe/nail.webp', '/paint/recipe/string.webp', '/paint/recipe/board.webp', '/paint/recipe/cover.webp', '/paint/recipe/block.webp', '/paint/recipe/sheet-wide.webp', '/paint/recipe/sheet-tall.webp', '/paint/recipe/tools.webp'],
+  },
   'coffee-table': {
     href: '/contact',
     steam: [0.6, 0.15],

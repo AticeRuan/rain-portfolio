@@ -275,14 +275,14 @@ export default function RoomExplorer() {
   return <>
     <button ref={homeButton} className="room-entry" type="button" onClick={openRoom}
       onPointerEnter={loadArt} onFocus={loadArt} disabled={busy||open} hidden={open&&!staged} aria-haspopup="dialog">
-      Explore the Room
+      Explore the Kitchen
     </button>
     {open&&createPortal(
-      <section ref={overlay} className={staged?"room-overlay room-staged":"room-overlay"} role="dialog" aria-modal="true" aria-label="Explore the room" onKeyDown={onKeyDown}>
+      <section ref={overlay} className={staged?"room-overlay room-staged":"room-overlay"} role="dialog" aria-modal="true" aria-label="Explore the kitchen" onKeyDown={onKeyDown}>
         <div className="room-top">
           <button ref={roomButton} type="button" className="room-return"
             onClick={target&&!busy?()=>{setTarget(null);roomButton.current?.focus()}:closeRoom} disabled={busy}>
-            {target&&!busy?'Explore the Room':'Back to Kitchen'}
+            {target&&!busy?'Explore the Kitchen':'Back to Home'}
           </button>
         </div>
         <div ref={visible} className="room-visible" aria-hidden="true"/>

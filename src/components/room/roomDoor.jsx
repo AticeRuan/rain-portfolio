@@ -7,7 +7,7 @@ import './room.css'
 
 // The way back into the room from a page: put one on it, with the piece that
 // led there. The room then opens on that piece and draws back from it.
-export default function RoomDoor({ from, className = 'room-entry', children = 'Explore the Room' }) {
+export default function RoomDoor({ from, className = 'room-entry', children = 'Explore the Kitchen' }) {
   const router = useRouter()
   useEffect(() => router.prefetch('/'), [router])
   return (

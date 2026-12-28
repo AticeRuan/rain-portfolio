@@ -1,4 +1,7 @@
-# Explore the Room
+# Explore the Kitchen (the room)
+
+Visitors see it as "Explore the Kitchen"; in the code it is the room, and its
+address is /#room.
 
 The room is a preview phase layered 2.5D scene, not a composite illustration.
 The furniture drafts are drawn in code and painted by the **same** original
@@ -18,7 +21,7 @@ overview. The room has no text labels or functional page content.
 
 The scene uses two compositions in `src/components/room/roomLayout.js` and
 shared furniture assets. Camera transforms differ by layer depth. The top
-Explore the Room button is intentionally separate from the existing menus.
+Explore the Kitchen button is intentionally separate from the existing menus.
 The /#room hash is linkable; the homepage stays mounted, retains scroll and
 restores sound settings when exiting. Other furniture can be inspected by
 zooming; page content and cross-route transitions are not implemented yet.
@@ -34,7 +37,7 @@ No personal illustrations, camera, paint tubes or brush jar appear in the
 room. The original homepage art and scroll story remain unchanged, and
 the opening counter again reaches both screen edges.
 
-Back to Kitchen retains the scroll position; choosing the bench returns to
+Back to Home retains the scroll position; choosing the bench returns to
 the opening scene. Reduced motion skips every animation.
 
 ## Fourth pass: one rule for every change of scene
@@ -88,6 +91,11 @@ back is the same in reverse. Only the rug stays with the coffee table.
 cover. The overlay is taller than `100lvh` and its floor runs on below, so bars
 that slide away uncover painted floor and nothing jumps. The wall and floor are
 enlarged evenly from the line where they meet, never stretched.
+
+**On the floor:** what stands against the wall has its feet a little below the
+line where wall and floor meet (`ground`), or it looks hung on the wall. The
+framed painting echoes the one on the contact page, out of focus: colours only,
+never Rain's picture. There is no window; its light stays.
 
 **Window light** (`roomLight.js`): the kitchen's own light (`melt` in
 `kitchen/light.js`), with only window pictures, driven by the clock: 50s from

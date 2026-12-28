@@ -44,6 +44,7 @@
 /* on phones in the menu bar, beside the speaker: below it are the titles */
 @media(max-width:767px){
   .room-entry{top:.9rem;right:7.4rem;z-index:61}
+  @media(max-width:350px){.room-entry{padding-inline:.45rem}}
   body:has(header [aria-expanded='true']) .room-entry{visibility:hidden}
 }
 @media(prefers-reduced-motion:reduce){.room-layer{transition:none!important}.room-entry:hover,.room-return:hover{transform:none}}
