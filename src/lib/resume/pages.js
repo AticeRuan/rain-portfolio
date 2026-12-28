@@ -12,7 +12,7 @@ const head = (small, big) => `<header><p class="small">${small}</p><h2>${big}</h
 // "Ingredients" are the tools named in each job's own bullets.
 const [bi, intern, web] = resume.work
 const used = [
-  ['SAP BW', 'SQL', 'dbt', 'AWS', 'Amazon Redshift', 'Amazon QuickSight', 'Git'],
+  ['SAP BW', 'SQL', 'dbt Cloud', 'AWS', 'Amazon Redshift', 'Amazon QuickSight', 'Git'],
   ['Mobile development', 'Database design', 'API development'],
   ['Next.js', 'React', 'Framer Motion', 'Tailwind CSS', 'Figma'],
 ]
@@ -42,7 +42,7 @@ export function makePages(phone) {
       : [['work', `${head('Main dishes', 'Work experience')}${biDish}${method}</section>`], [null, `<div class="two">${dish(intern, 'dish-app', used[1])}${dish(web, 'dish-web', used[2])}</div>`]]),
     ['skills', `${head('Ingredients', 'Technical skills')}${shelf(0, 2)}`],
     [null, `<div class="shelves">${shelf(2, 5)}</div>`],
-    ['education', `${head('Cooking school', 'Education')}<div class="school">${img('cake', 'cake')}<h3>${esc(e.degree)}</h3><p class="facts"><b>${esc(e.institution)}</b><span>${esc(e.location)}</span><span>${esc(e.date)}</span></p><h4>What was on the course</h4><p>${esc(e.coursework)}</p></div>`],
+    ['education', `${head('Cooking school', 'Education')}<div class="school">${img('cake', 'cake')}<h3>${esc(e.degree)}</h3><p class="facts"><b>${esc(e.institution)}</b><span>${esc(e.location)}</span><span>${esc(e.date)}</span></p></div>`],
     ['away', `<div class="away">${img('bag', 'bag')}<h2>Take it home</h2><p>The full resume, with every project and skill.</p><a class="btn red" href="/resume/download" download="Rain_Ruan_Resume.pdf">Download PDF</a>
       <p class="more"><a href="/portfolio">See my work in the Pantry</a><a href="/contact">Talk over a cup of tea</a></p></div>`],
   ]

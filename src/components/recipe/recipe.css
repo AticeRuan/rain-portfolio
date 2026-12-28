@@ -700,7 +700,8 @@ body:has(.recipe) {
   width: 5.4em;
 }
 .recipe.single .school .cake {
-  width: 9em;
+  width: 15em;
+  margin: 1.4em auto 1.6em;
 }
 .recipe.single .away {
   gap: 0.6em;
@@ -720,4 +721,9 @@ body:has(.recipe) {
   .recipe:not(.single) .tabs {
     display: none;
   }
+}
+/* an open book on a tall enough screen: the cake fills the page */
+.recipe:not(.single, .short) .school .cake {
+  width: 24em;
+  margin: 2.2em auto 1.8em;
 }

@@ -89,7 +89,7 @@ The Resume navigation item opens `/resume`, a responsive HTML CV in the site's g
 Edit `src/lib/resume/content.js` to update the resume. Both the gouache-style page and
 the downloadable `Rain_Ruan_Resume.pdf` use a shared content model. The page uses concise
 `webSummary` descriptions and curated `webItems` skill tags; the PDF retains full bullets,
-skills and coursework. The static download route
+skills. The static download route
 generates a formal, text-selectable A4 PDF with clickable contact links, cream paper,
 brown serif headings and two columns, inspired by the 2024 CV. It embeds open-licence Liberation Serif and Sans
 fonts rather than the original CV’s custom fonts.

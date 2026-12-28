@@ -124,10 +124,9 @@ export const resume = {
     location: 'Tauranga, New Zealand',
     degree: 'Bachelor of Applied Information Technology',
     date: '2022 to 2024',
-    coursework: 'Data structures, algorithms, web development, database management, artificial intelligence, prompt engineering, human-computer interaction and project management.',
   },
   skills: [
-    { group: 'Data Engineering & Analytics', items: ['SAP BW', 'SQL', 'dbt', 'ETL', 'Database Design', 'Data Modelling', 'Data Transformation', 'AWS', 'Amazon Redshift', 'Amazon Athena', 'Power BI', 'Amazon QuickSight', 'SAP Analytics Cloud'], webItems: ['SAP BW', 'SQL', 'dbt', 'ETL', 'Database Design', 'Data Modelling', 'AWS', 'Amazon Redshift', 'Amazon Athena', 'Power BI', 'Amazon QuickSight', 'SAP Analytics Cloud'] },
+    { group: 'Data Engineering & Analytics', items: ['SAP BW', 'SQL', 'dbt Cloud', 'ETL', 'Database Design', 'Data Modelling', 'Data Transformation', 'AWS', 'Amazon Redshift', 'Amazon Athena', 'Power BI', 'Amazon QuickSight', 'SAP Analytics Cloud'], webItems: ['SAP BW', 'SQL', 'dbt Cloud', 'ETL', 'Database Design', 'Data Modelling', 'AWS', 'Amazon Redshift', 'Amazon Athena', 'Power BI', 'Amazon QuickSight', 'SAP Analytics Cloud'] },
     { group: 'Development & Automation', items: ['Enterprise Solutions', 'Vibe Coding', 'MCP Configuration & Integration', 'Context Engineering', 'Git', 'Docker', 'Agile/Scrum', 'Power Apps', 'Power Automate', 'SharePoint'], webItems: ['Enterprise Solutions', 'Vibe Coding', 'MCP Configuration & Integration', 'Context Engineering', 'Git', 'Power Apps', 'Power Automate'] },
     { group: 'Frontend & Mobile Development', items: ['React.js', 'Next.js', 'React Native', 'JavaScript', 'TypeScript', 'HTML5', 'CSS3', 'Tailwind CSS', 'Framer Motion', 'Redux'], webItems: ['React.js', 'Next.js', 'React Native', 'JavaScript', 'TypeScript', 'Tailwind CSS'] },
     { group: 'Backend & Databases', items: ['Node.js', 'Express.js', 'C#', 'Python', 'RESTful APIs', 'MongoDB', 'Firebase', 'MySQL', 'SQL Server', 'JWT'], webItems: ['Node.js', 'RESTful APIs', 'MongoDB', 'Firebase', 'SQL Server', 'MySQL'] },
