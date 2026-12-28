@@ -25,7 +25,7 @@ test('latest projects and AI integration skills remain in the shared data', () =
     assert.ok(items.includes(skill))
   }
   assert.ok(resume.work[0].title.includes('Data Engineering'))
-  assert.ok(resume.work[0].bullets.some((bullet) => bullet.includes('Next Gen Data programme') && bullet.includes('business teams')))
+  assert.ok(resume.work[0].bullets.some((bullet) => bullet.includes('Next Gen Data programme') && bullet.includes('business stakeholders')))
   assert.ok(resume.profile.join(' ').includes('analytics engineering'))
   assert.equal('awards' in resume, false)
 })
@@ -42,7 +42,7 @@ test('the recipe book holds the same facts on both kinds of page', async () => {
       assert.ok(group.webItems.every((item) => group.items.includes(item)))
       for (const item of group.webItems) assert.ok(html.includes(`<li>${item.replaceAll('&', '&amp;')}</li>`), item)
     }
-    for (const text of [resume.name, resume.title, resume.profileHighlight, resume.education.degree, resume.education.institution]) assert.ok(html.includes(text.replaceAll('&', '&amp;')), text)
+    for (const text of [resume.name, resume.title, resume.page.profileHighlight, resume.education.degree, resume.education.institution]) assert.ok(html.includes(text.replaceAll('&', '&amp;')), text)
     assert.ok(html.includes('href="/resume/download"'))
     // the contents page leads to the chapters
     for (const id of ['work', 'skills', 'education', 'away']) assert.match(copy[1], new RegExp(`data-go="${id}".*?<span>${where[id] + 1}</span>`))

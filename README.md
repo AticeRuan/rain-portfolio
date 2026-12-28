@@ -87,11 +87,12 @@ This repository is actively maintained as both a personal portfolio and a practi
 ## Resume
 
 The Resume navigation item opens `/resume`, a responsive HTML CV in the site's gouache style.
-Edit `src/lib/resume/content.js` to update the resume. Both the gouache-style page and
-the downloadable `Rain_Ruan_Resume.pdf` use the same words: short, friendly and factual. The page
-shows curated `webItems` skill tags; the PDF lists every skill and adds the projects. The PDF is
-text-selectable A4 with clickable contact links, in the site's lettering (Darumadrop One and
-Playpen Sans, embedded) and colours.
+Edit `src/lib/resume/content.js` to update the resume. The page and the downloadable
+`Rain_Ruan_Resume.pdf` hold the same facts in two voices: `bullets` and `profile` are the PDF's
+formal words, each `page` is the recipe book's short, friendly version. Change a fact in both.
+The page shows curated `webItems` skill tags; the PDF lists every skill and adds the projects.
+The PDF is a formal, text-selectable A4 document on white, work first and projects on page two, with clickable contact
+links and the embedded open-licence fonts Liberation Serif and Sans, so it can be sent anywhere.
 The updated resume preserves the 2024 development history and adds generalised current-role
 experience focused on software development, digital design and technical problem-solving.
 The current BI Analyst role explicitly covers data engineering across SAP BW and AWS,
