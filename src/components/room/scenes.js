@@ -32,6 +32,10 @@ export const scenes = {
   'coffee-table': {
     href: '/contact',
     steam: [0.6, 0.15],
+    art: [
+      ...['biscuits', 'chair-back', 'chair-front', 'cup', 'cup-guest', 'envelope-back', 'envelope-flap', 'envelope-front', 'frame', 'frame-back', 'rug', 'seal', 'steam-a', 'steam-b', 'table', 'teapot'].map((n) => `/paint/coffee/${n}.webp`),
+      ...['sheep-base', 'sheep-bubble', 'letter-kiwi-body', 'letter-kiwi-legs'].map((n) => `/paint/rain/${n}.webp`),
+    ],
     wide: (W, H) => coffeeTable(W, H, Math.min(W / 1440, Math.max(H / 860, 0.75)), 860, 630, 1235),
     tall: (W, H) => coffeeTable(W, H, Math.min(W / 390, Math.max(H / 794, 1)), 794, 675, 580),
   },
