@@ -120,3 +120,19 @@ test('the window light creeps: no jump, no flicker, always on the wall',()=>{
     assert.ok(x>0&&y>0&&x+w<=layouts[mode].width&&y+h<layouts[mode].ground)
   }
 })
+test('leaving the room, everything keeps moving towards the visitor until it is covered',()=>{
+  for(const id of Object.keys(depth)){
+    const {duration,delay}=timing(id,'bench',true,roomMotion.cover,true)
+    assert.ok(delay===0&&duration<=roomMotion.cover&&duration>roomMotion.cover*.8,id)
+  }
+})
+test('on the way out the counter grows downwards and ends low, from edge to edge',()=>{
+  for(const ratio of ratios){
+    const l=fitRoom(ratio<.95?layouts.tall:layouts.wide,ratio)
+    const b=boxFor(l,'bench'),p=pose(l,'bench','bench',0,true),wall=backdropPose(l,'bench',true)
+    const top=b.y+b.h*.22
+    assert.ok(p.s>=1.9&&top*p.s+p.y>top&&top*p.s+p.y>=l.height*.85,`${ratio}`)
+    assert.ok(b.x*p.s+p.x<=0&&(b.x+b.w)*p.s+p.x>=l.width,`${ratio}`)
+    assert.ok(wall.x<=1e-9&&wall.y<=1e-9&&wall.x+l.width*wall.s>=l.width-1e-9&&wall.y+l.height*wall.s>=l.height-1e-9)
+  }
+})

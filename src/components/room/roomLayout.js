@@ -49,8 +49,9 @@ export function propsFor(layout){
   }
   return benchProps.map(p=>({...p,x:portrait[p.id][0],w:portrait[p.id][1]}))
 }
-// Every change of scene: the scene being left stands still while steam covers
-// it, the swap happens unseen, then only the new scene's camera moves.
+// Every change of scene: steam covers the scene being left, the swap happens
+// unseen, then the new scene's camera moves. The kitchen stands still while it
+// is covered; the room closes in on where the visitor is going.
 export const roomMotion={cover:600,arrive:900,focus:1000}
 export function boxFor(layout,id){
   const [x,y,w]=layout.objects[id]
@@ -65,22 +66,27 @@ const together={'coffee-table':['rug']}
 const rest={x:0,y:0,s:1}
 
 // The camera in on `target`, as seen by something at `near`: in room units,
-// a point p of the room is drawn at p*s+(x,y).
-export function camera(layout,target,near=1){
+// a point p of the room is drawn at p*s+(x,y). On the way out to the kitchen
+// (`away`) the counter grows downwards from its low place in the room, wider
+// than the view, to where the home page has its own counter.
+export function camera(layout,target,near=1,away=false){
   if(!target)return rest
   const {x,y,w,h}=boxFor(layout,target)
   // Bench focus retains the whole arrangement, plus enough wall for it to
   // match the counter of the home page.
-  const zoom=target==='bench'
+  const low=away&&target==='bench'
+  const zoom=low
+    ? Math.max(1.9,layout.width/w*1.3)
+    : target==='bench'
     ? Math.max(1.08,Math.min(layout.width/w*.94,layout.height/h*2.2))
     : Math.min(3.8,Math.max(1.4,Math.min(layout.width/w,layout.height/h)*.84))
   const fx=x+w/2,fy=y+h*(target==='bench'?.22:.49)
-  const anchorY=target==='bench'?layout.height*.81:layout.height*.5
+  const anchorY=target==='bench'?layout.height*(low?.88:.81):layout.height*.5
   return {x:(layout.width/2-fx*zoom)*near,y:(anchorY-fy*zoom)*near,s:1+(zoom-1)*near}
 }
 // The wall and floor move least, and never show an edge.
-export function backdropPose(layout,target){
-  const {x,y,s}=camera(layout,target,WALL)
+export function backdropPose(layout,target,away=false){
+  const {x,y,s}=camera(layout,target,WALL,away)
   const within=(at,size)=>Math.min(0,Math.max(size*(1-s),at))
   return {x:within(x,layout.width),y:within(y,layout.height),s}
 }
@@ -88,10 +94,10 @@ export function backdropPose(layout,target){
 // in the middle; everything else is carried on past the edge of the view, in
 // the direction it stands from the target. `tail` is the floor painted below
 // the composition, which a piece leaving downwards has to clear as well.
-export function pose(layout,id,target,tail=0){
+export function pose(layout,id,target,tail=0,away=false){
   if(!target)return rest
-  if(id===target||together[target]?.includes(id))return camera(layout,target)
-  const c=camera(layout,target,depth[id])
+  if(id===target||together[target]?.includes(id))return camera(layout,target,1,away)
+  const c=camera(layout,target,depth[id],away)
   const b=boxFor(layout,id),t=boxFor(layout,target)
   const dx=b.x+b.w/2-t.x-t.w/2,dy=b.y+b.h/2-t.y-t.h/2
   const far=Math.hypot(dx,dy)||1
@@ -104,7 +110,13 @@ export function pose(layout,id,target,tail=0){
 }
 // Leaving, a piece gathers speed and is gone before the target has settled;
 // coming back is the same film in reverse. Nearer pieces are quicker.
-export function timing(id,target,leaving,total){
+// `away`: closing in under the steam, on the way out of the room. It has to be
+// seen before the steam hides it, so it sets off at once and does not settle.
+export function timing(id,target,leaving,total,away=false){
+  if(away){
+    const near=id===target?0:(depth[id]-.77)*.3
+    return {duration:Math.round(total*(1-near)),delay:0,ease:'cubic-bezier(.25,.2,.7,.85)'}
+  }
   if(id===target||together[target]?.includes(id))return {duration:total,delay:0,ease:'cubic-bezier(.45,.05,.3,1)'}
   const duration=Math.round(total*(.9-(depth[id]-.77)*.75))
   return leaving

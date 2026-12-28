@@ -41,7 +41,10 @@ the opening scene. Reduced motion skips every animation.
 
 `steam.js` and `enter`/`leave` in `roomExplorer.jsx`:
 
-1. **0 to 0.6s** The scene being left stands still. Painted steam pours out of
+1. **0 to 0.6s** The kitchen stands still when it is left. The room, when it is
+   left, zooms in on the bench, whose counter grows downwards to the low place
+   it has on the home page (or further towards the piece in front)
+   while the steam spreads. Painted steam pours out of
    the pot (or, with no pot on the screen, from low in the middle) and covers
    the whole screen; a white wash behind it closes the last chinks. The room is
    already in the page, unseen, so its pictures are ready.

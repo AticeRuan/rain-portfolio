@@ -55,7 +55,7 @@ function Sunlight({ x, y, w, h }) {
 // The room in layers, each moved by the camera on its own. `width` x `height`
 // is what is certainly visible, and holds the composition; `full` is the
 // height painted, floor running on below, for whatever a phone's bars uncover.
-export default function RoomPicture({ width, height, full, target, instant, choose, enabled }) {
+export default function RoomPicture({ width, height, full, target, instant, away, choose, enabled }) {
   const mode = width / height < 0.95 ? 'tall' : 'wide'
   const layout = fitRoom(layouts[mode], width / height)
   const unit = width / layout.width
@@ -71,7 +71,7 @@ export default function RoomPicture({ width, height, full, target, instant, choo
     transform: `translate(${((x + (s - 1) * box.x) * unit).toFixed(2)}px,${((y + (s - 1) * box.y) * unit).toFixed(2)}px) scale(${s.toFixed(4)})`,
     transition: instant ? 'none' : `transform ${duration}ms ${ease} ${delay}ms`,
   })
-  const time = (id) => timing(id, target ?? lastTarget.current, !!target, enabled ? roomMotion.focus : roomMotion.arrive)
+  const time = (id) => timing(id, target ?? lastTarget.current, !!target, away ? roomMotion.cover : enabled ? roomMotion.focus : roomMotion.arrive, away)
   const px = ({ x, y, w, h }) => ({ left: x * unit, top: y * unit, width: w * unit, height: h * unit })
   const sun = sunlightFor(layout, mode)
   const ground = layout.ground * unit
@@ -88,7 +88,7 @@ export default function RoomPicture({ width, height, full, target, instant, choo
 
   return (
     <div className="room-picture" role="group" aria-label="A hand-painted kitchen and sitting room">
-      <div className="room-layer room-backdrop" style={move(backdropPose(layout, target), { x: 0, y: 0 }, time(target ?? lastTarget.current))}>
+      <div className="room-layer room-backdrop" style={move(backdropPose(layout, target, away), { x: 0, y: 0 }, time(target ?? lastTarget.current))}>
         <div className="room-wall" style={{ height: ground, ...paper(wall, (width - sw * wall) / 2, ground - sg * wall) }}>
           <Sunlight x={sun.x * unit} y={sun.y * unit} w={sun.w * unit} h={sun.h * unit} />
         </div>
@@ -98,7 +98,7 @@ export default function RoomPicture({ width, height, full, target, instant, choo
         const box = boxFor(layout, id)
         const canChoose = enabled && !!names[id] && !target
         return (
-          <div key={id} data-room={id} className="room-layer" style={{ ...px(box), ...move(pose(layout, id, target, tail), box, time(id)) }}>
+          <div key={id} data-room={id} className="room-layer" style={{ ...px(box), ...move(pose(layout, id, target, tail, away), box, time(id)) }}>
             {!hanging.includes(id) && (
               <span
                 className="room-shadow"

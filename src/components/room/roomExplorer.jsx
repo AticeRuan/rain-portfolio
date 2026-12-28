@@ -65,8 +65,9 @@ function homeArrives(area){
 }
 
 // Keep the real story mounted at exactly its previous scroll position. Either
-// way, the scene being left stands still until steam hides it completely; the
-// scenes are swapped behind it, and only the new one's camera moves.
+// way, steam hides the scene being left completely, the scenes are swapped
+// behind it, and the new one's camera moves. The kitchen stands still while it
+// is covered; the room zooms in meanwhile, and the kitchen carries that on.
 // The hash is a shareable preview location without changing the old routes.
 export default function RoomExplorer() {
   const [open,setOpen]=useState(false)
@@ -74,8 +75,11 @@ export default function RoomExplorer() {
   const [staged,setStaged]=useState(false)
   const [target,setTarget]=useState(null)
   const [size,setSize]=useState(null)
+  const focused=useRef(null) // the same as target, for handlers made earlier
+  useEffect(()=>{focused.current=target},[target])
   const [busy,setBusy]=useState(false)
   const [instant,setInstant]=useState(false)
+  const [away,setAway]=useState(false)
   const openRef=useRef(false), busyRef=useRef(false), assets=useRef(null)
   const homeButton=useRef(null), roomButton=useRef(null), overlay=useRef(null), visible=useRef(null)
   const lock=useRef(null), mounted=useRef(true), benchEntry=useRef(false)
@@ -144,6 +148,11 @@ export default function RoomExplorer() {
     markBusy(true)
     const steam=canSteam()?raiseSteam(potIn('[data-bench-prop="pots"]')):null
     let home=null
+    if(steam){
+      // towards the bench, or further towards the piece already in front
+      if(focused.current)overlay.current?.querySelector('.room-picture')?.animate([{scale:1},{scale:1.35}],{duration:roomMotion.cover,easing:'cubic-bezier(.25,.2,.7,.85)',fill:'forwards'})
+      else flushSync(()=>{setAway(true);setTarget('bench')})
+    }
     try {
       await steam?.covered
       if(!mounted.current)return
@@ -157,7 +166,7 @@ export default function RoomExplorer() {
       }
     } finally {home?.end();steam?.remove()}
     if(!mounted.current)return
-    setTarget(null);markBusy(false);homeButton.current?.focus({preventScroll:true})
+    setAway(false);setTarget(null);markBusy(false);homeButton.current?.focus({preventScroll:true})
     if(location.hash==='#room')enter()
   }
   useEffect(()=>{
@@ -245,7 +254,7 @@ export default function RoomExplorer() {
           </button>
         </div>
         <div ref={visible} className="room-visible" aria-hidden="true"/>
-        {size&&<RoomPicture {...size} target={target} instant={instant} choose={choose} enabled={!busy}/>}
+        {size&&<RoomPicture {...size} target={target} instant={instant} away={away} choose={choose} enabled={!busy}/>}
       </section>,document.body)}
   </>
 }
