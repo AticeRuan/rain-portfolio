@@ -13,6 +13,9 @@ import './room.css'
 
 const allArt=[...roomArt,...benchProps.flatMap(p=>p.srcs),...steamArt]
 
+// The other pages' pictures, held here so they are still at hand on the page.
+let pageArt=null
+
 // The front edge of the home page's counter, as a share of the screen's height
 // (nothing, where the story has no counter in view).
 function homeCounter(){
@@ -30,23 +33,14 @@ function homeArrives(area){
   const home=area?.querySelector('.kitchen-home')
   if(!home)return null
   home.toggleAttribute('data-arriving',true)
-  // The closing screen clips its plates, so its parts grow one by one instead.
-  const layers=[...home.querySelectorAll('.kitchen-stage,.kitchen-name,.gouache-hero-spot,.talk-heading,.portfolio-talk-circle,.drifter')]
+  const layers=[...home.querySelectorAll('.kitchen-stage,.kitchen-name,.gouache-hero-spot,.talk-heading')]
   const animations=[],origins=[]
   for(const el of layers){
-    let {left,top,width,height}=el.getBoundingClientRect()
+    const {left,top,width,height}=el.getBoundingClientRect()
     if(!width||!height)continue
-    // a plate on its way across: where it is without its drift
-    if(el.matches('.drifter')){
-      const sky=el.offsetParent.getBoundingClientRect()
-      left=sky.left+el.offsetLeft;top=sky.top+el.offsetTop
-    }
-    // One centre for all, or they would drift apart. Only the round button,
-    // whose size the story sets about its own middle, keeps that.
-    if(!el.matches('.portfolio-talk-circle')){
-      origins.push([el,el.style.transformOrigin])
-      el.style.transformOrigin=`${window.innerWidth/2-left}px ${window.innerHeight-top}px`
-    }
+    // one centre for all, or they would drift apart
+    origins.push([el,el.style.transformOrigin])
+    el.style.transformOrigin=`${window.innerWidth/2-left}px ${window.innerHeight-top}px`
     const a=el.animate([{scale:GROW},{scale:1}],{duration:roomMotion.arrive,easing:'cubic-bezier(.45,.05,.3,1)',fill:'both'})
     a.pause()
     animations.push(a)
@@ -205,6 +199,13 @@ export default function RoomExplorer() {
   useEffect(()=>{
     if(open)Object.values(scenes).forEach(({href})=>href&&router.prefetch(href))
   },[open,router])
+  // and their pictures, once the room itself has arrived
+  useEffect(()=>{
+    if(!open||busy||pageArt||navigator.connection?.saveData)return
+    pageArt=Object.values(scenes).flatMap(({href,art})=>href&&art||[]).map(src=>{
+      const img=new Image(); img.fetchPriority='low'; img.src=src; return img
+    })
+  },[open,busy])
   // The composition fits the part of the screen that no browser bar can cover;
   // the overlay is taller than any, and its floor simply runs on. So bars that
   // slide away uncover floor, and nothing jumps.

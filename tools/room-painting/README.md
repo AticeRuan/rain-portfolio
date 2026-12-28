@@ -60,7 +60,8 @@ in `scenes.js`.
 
 1. In `scenes.js` give the piece its `href`, and say where the page shows it
    (`wide` and `tall`). While `href` is null, choosing the piece only brings it
-   closer. `steam` sets where the steam comes out; what stays in view beside
+   closer. `art` lists the page's first pictures, for the room to load ahead,
+   by the same addresses the page uses. `steam` sets where the steam comes out; what stays in view beside
    the piece is `together` in `roomLayout.js`.
 2. On the page put `data-scene-grow` on whatever should come closer as the
    steam lifts, the piece above all. It starts at `GROW` (0.8) about the place

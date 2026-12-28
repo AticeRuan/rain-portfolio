@@ -206,9 +206,10 @@
   border-radius: 10px;
 }
 .sound-hint {
+  /* under the button: beside it are the other links, or the way to the room */
   position: absolute;
-  right: 100%;
-  margin-right: 2px;
+  right: -4px;
+  top: 100%;
   font-size: 1.05rem;
   white-space: nowrap;
   transform: rotate(-3deg);
@@ -217,14 +218,6 @@
 }
 .sound-hint[data-shown='true'] {
   opacity: 1;
-}
-@media (min-width: 768px) {
-  /* beside the other links there is no room: under the button instead */
-  .sound-hint {
-    right: -4px;
-    top: 100%;
-    margin: 0;
-  }
 }
 
 /* a speech bubble that pops in from the left */
@@ -678,9 +671,6 @@ button.kitchen-card:hover .card-cover img {
 /* nothing passes under the menu until the closing screen, so the wall and
    the smoke can run behind it unbroken; there the strip is cut from this
    page's wall */
-.kitchen-home:not([data-closing]) .drifter {
-  animation-play-state: paused;
-}
 .area:has(.kitchen-home:not([data-clear])) .menu-strip {
   opacity: 0;
 }
@@ -710,40 +700,24 @@ button.kitchen-card:hover .card-cover img {
     --ending-footer-height: clamp(116px, 18svh, 190px);
   }
 }
-@media (max-width: 1023px) {
-  .area:has(.kitchen-home) .gouache-floor {
-    min-height: var(--ending-footer-height);
-    margin-top: 0;
-    padding-bottom: 46px;
-    font-size: 0.75rem;
-    background-size: auto 40px;
-  }
-  .area:has(.kitchen-home) .gouache-floor .drawing {
-    bottom: 26px;
-  }
-  .area:has(.kitchen-home) .floor-penguin {
-    width: 84px;
-  }
-  .area:has(.kitchen-home) .floor-sombrero {
-    width: 36px;
-  }
+.area:has(.kitchen-home) .gouache-floor {
+  min-height: var(--ending-footer-height);
+  margin-top: 0;
+  padding-bottom: clamp(3px, 0.9svh, 10px);
+  font-size: clamp(0.62rem, 1.5svh, 0.85rem);
+  line-height: 1.2;
+  background: none; /* the bench goes on down to the bottom of the screen */
+  align-items: flex-end;
+  pointer-events: none; /* the button hangs behind it */
 }
-/* on this page: the cactus on the left, the penguin on the right, clear of the
-   button that goes back to the top */
-.area:has(.kitchen-home) :is(.floor-campervan, .floor-kiwi) {
+.area:has(.kitchen-home) .gouache-floor .drawing {
   display: none;
 }
-.area:has(.kitchen-home) .floor-sombrero.floor-sombrero {
-  display: block;
-  left: 4%;
-}
-.area:has(.kitchen-home) .floor-penguin.floor-penguin {
-  left: auto;
-  right: max(8.25rem, 10%);
-}
-@media (max-width: 639px) {
-  .area:has(.kitchen-home) .floor-penguin.floor-penguin {
-    right: 5.5rem;
+/* a wide screen is low: the line stands beside the button, not under it */
+@media (min-aspect-ratio: 82 / 100) {
+  .area:has(.kitchen-home) .gouache-floor {
+    justify-content: flex-start;
+    padding-inline: 1.5rem;
   }
 }
 /* the copyright line stays on one line */
@@ -753,16 +727,16 @@ button.kitchen-card:hover .card-cover img {
   }
 }
 .kitchen-talk.kitchen-talk {
-  --k: min(1.15px, 0.133svh, 0.066vw);
-  --button: min(300px, 30svh);
   height: max(200px, var(--ending-main-height));
   min-height: 0;
   padding: 0;
   gap: 0;
+  pointer-events: none; /* the tea stands behind it */
   justify-content: flex-start;
 }
 .talk-heading {
   position: relative;
+  pointer-events: auto;
   z-index: 4;
   width: fit-content;
   max-width: 92%;
@@ -773,38 +747,67 @@ button.kitchen-card:hover .card-cover img {
   font-size: clamp(1.7rem, min(8.6vw, 7svh), 5rem);
   line-height: 1.1;
 }
-/* the button stands in the middle; director.js lets it grow into place */
-.kitchen-talk .portfolio-talk-circle {
+/* tea for two on the bench. The button is the tag of the visitor's tea bag:
+   it swings a little from its string, and beats towards the reader and back */
+.kitchen-cup {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+}
+.kitchen-cup img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+.kitchen-cup span {
   position: absolute;
   left: 0;
   right: 0;
   top: 47%;
-  height: 0;
-  margin: 0;
-  display: grid;
-  place-items: center;
-  z-index: 2;
+  text-align: center;
+  line-height: 1;
+  font-size: calc(var(--u) * 42);
 }
-/* it beats, towards the reader and back, and its highlight slides along */
+.kitchen-cup[data-s='cup-you'] span {
+  right: 3%;
+}
+.kitchen-cup[data-s='cup-rain'] span {
+  right: 10%;
+}
+.tea-tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
 .talk-button {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: var(--button);
-  aspect-ratio: 1;
-  color: #fff;
-  font-size: calc(var(--button) * 0.125);
-  font-weight: 700;
-  background: url('/paint/kitchen/button.webp') center / contain no-repeat;
-  animation: button-beat 1.7s ease-in-out infinite;
-}
-.talk-button::before {
-  content: '';
   position: absolute;
   inset: 0;
-  background: url('/paint/kitchen/button-shine.webp') center / contain no-repeat;
-  transform-origin: 48.5% 48.5%;
-  animation: button-shine 3.4s ease-in-out infinite;
+  display: grid;
+  place-items: center;
+  padding-top: 11%;
+  color: #fff;
+  font-size: calc(var(--u) * 47);
+  line-height: 1;
+  font-weight: 700;
+  white-space: nowrap;
+  background: url('/paint/kitchen/tea-tag.webp') center / 100% 100% no-repeat;
+  transform-origin: 50% 17%;
+  animation: button-beat 1.9s ease-in-out infinite, tag-swing 4.4s ease-in-out infinite;
+}
+.talk-button:focus-visible {
+  outline: 3px solid #17352e;
+  outline-offset: 3px;
+  border-radius: 14px;
+}
+@keyframes tag-swing {
+  0%,
+  100% {
+    rotate: -1.6deg;
+  }
+  50% {
+    rotate: 1.6deg;
+  }
 }
 @keyframes button-beat {
   0%,
@@ -812,139 +815,39 @@ button.kitchen-card:hover .card-cover img {
     transform: scale(1);
   }
   38% {
-    transform: scale(1.13);
+    transform: scale(1.07);
   }
   62% {
-    transform: scale(0.97);
+    transform: scale(0.985);
   }
   80% {
-    transform: scale(1.03);
+    transform: scale(1.02);
   }
 }
-@keyframes button-shine {
-  0%,
-  100% {
-    transform: rotate(-9deg);
-    opacity: 0.8;
-  }
-  50% {
-    transform: rotate(17deg);
-    opacity: 1;
-  }
-}
-/* level with the title, clear of the menu above it */
+/* under the title's end, clear of the menu and of the way to the room */
 .talk-heading .fun-fact {
-  top: calc(1.2svh + 0.3rem);
-  left: calc(100% + 0.4rem);
-  right: auto;
+  top: calc(100% + 0.2rem);
+  left: auto;
+  right: -3rem;
 }
 .talk-heading .fun-note {
   text-align: left;
-}
-.drifter {
-  position: absolute;
-  left: 0;
-  z-index: 1;
-  width: calc(var(--w) * var(--k));
-  animation: plate-drift var(--time) linear var(--delay) infinite var(--way);
-}
-/* narrow screens keep a wider track, so neighbours stay apart */
-@keyframes plate-drift {
-  from {
-    transform: translateX(calc(var(--k) * -480));
-  }
-  to {
-    transform: translateX(max(101vw, 700px));
-  }
-}
-.drifter > img {
-  display: block;
-  width: 100%;
-  max-width: none;
-  height: auto;
-}
-.plate-food {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 3%;
-  margin-bottom: calc(var(--w) * var(--k) * -0.125);
-}
-.plate-food > div {
-  width: calc(var(--w) * var(--k));
-}
-/* three lanes, each a little uneven */
-.drifter-perfume {
-  top: 14%;
-}
-.drifter-cloud {
-  top: 23%;
-}
-.drifter-dessert {
-  top: 17%;
-}
-.drifter-drinks {
-  top: 43%;
-}
-.drifter-cloud-sunset {
-  top: 47%;
-}
-.drifter-van {
-  top: 69%;
-}
-.drifter-feast {
-  top: 73%;
+  left: auto;
+  right: 0;
+  transform-origin: 80% 0;
 }
 @media (max-aspect-ratio: 82 / 100) {
-  .kitchen-talk.kitchen-talk {
-    --k: min(0.068svh, 0.113vw);
-    --button: min(200px, 15.8svh, 33vw);
-  }
-  .kitchen-talk .portfolio-talk-circle {
-    top: 46%;
-  }
   /* the title takes two lines: the bubble hangs below its end */
   .talk-heading .fun-fact {
     top: calc(100% - 1.5rem);
     left: auto;
     right: 0;
   }
-  .drifter-perfume {
-    top: 19%;
-  }
-  .drifter-cloud {
-    top: 24%;
-  }
-  .drifter-dessert {
-    top: 21%;
-  }
-  .drifter-drinks {
-    top: 42%;
-  }
-  .drifter-cloud-sunset {
-    top: 46%;
-  }
-  .drifter-van {
-    top: 67%;
-  }
-  .drifter-feast {
-    top: 76%;
-  }
-}
-@media (max-width: 767px) and (max-height: 700px) {
-  .area:has(.kitchen-home) .floor-penguin {
-    width: 62px;
-  }
 }
 /* phones on their side */
 @media (max-height: 520px) and (orientation: landscape) {
   .area:has(.kitchen-home) {
     --ending-footer-height: 66px;
-  }
-  .kitchen-talk .portfolio-talk-circle {
-    top: 50%;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -954,13 +857,8 @@ button.kitchen-card:hover .card-cover img {
   .kitchen-all {
     animation: none;
   }
-  .talk-button,
-  .talk-button::before {
+  .talk-button {
     animation: none;
-  }
-  .drifter {
-    animation: none;
-    left: calc(var(--start) * 100% - var(--w) * var(--k) / 2);
   }
 }
 
