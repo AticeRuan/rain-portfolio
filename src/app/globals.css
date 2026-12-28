@@ -624,13 +624,6 @@ body:has(.door-top) .floor-campervan {
   display: none;
 }
 
-/* the sky behind "Let's talk about your project!" */
-.talk-sky {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
 /* the "Fun fact" bubble beside the page title */
 .fun-fact {
   position: absolute;

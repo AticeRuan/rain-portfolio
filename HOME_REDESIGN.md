@@ -24,13 +24,14 @@ imagination) are gone.
   in the later scenes. A push the other way turns it round, more pushes carry
   it further, and a click, a key or a touch lets go of it. Touch, keys, the
   scrollbar and reduced motion scroll as the browser does.
-- Rain's campervan is their own artwork: on this page it is only on a plate in
-  Let's Talk. The site footer shows just the cactus and the penguin here; other
-  pages keep the campervan and the kiwi in it.
-- Only Rain's original drawings go on the blue plates, and the "Fun fact" claims
-  only those. It is a bubble that opens and closes. The clouds are studies after others' work: never on a plate.
-- Only "Rain Ruan" has a cream outline. "Email me" beats and its highlight
-  slides (`tools/kitchen-painting/split_button.py` made the two layers). The lines
+- The closing screen has the same bench as the scenes before it, and none of
+  Rain's drawings, no floor and no footer drawings (other pages keep theirs; the
+  files stay for other scenes). A teapot and two cups, "You" and "Rain", are
+  already there when the smoke clears. The red line has no part in it.
+- "Email me" is the paper tag of the visitor's tea bag. Its place is one line in
+  `teaWide` and one in `teaTall` (`director.js`), so it can move.
+- Only "Rain Ruan" has a cream outline. "Email me" beats and swings a
+  little. The lines
   in "A little bit about me" look like those of the later scenes and sit right
   under the title, clear of the pictures. "'s kitchen" stays small, on the same
   line as Designer.
@@ -45,14 +46,14 @@ imagination) are gone.
 | Beats | Scene |
 | --- | --- |
 | 0 to 1.2 | Opening. "Rain" comes undone into the red line, which runs to the laptop as the camera moves in on it. |
-| 1.2 to 7 | A little bit about me: seven pictures, one unbroken line. It draws the chart, a house, a turner in the pan, half a watering can, a stave, half a flash over the camera, a road. |
+| 1.2 to 7 | A little bit about me: seven pictures, one unbroken line. It draws the chart, a house, a turner in the pan, half a watering can, a stave, three flashes over the camera's own flash, a road. |
 | 7 to 8.5 | The camera turns down after the line. |
 | 8.5 to 13.9 | Make things simpler: the red line tangles and comes undone in front of the wall (a stop); then it comes down, turns into spaghetti on the way and curls up on a plate. |
 | 13.9 to 18 | Problem first. Tool second: the plate shrinks, bottles rise, the right one comes forward, then seasons it. |
 | 18 to 24.6 | Automate the boring stuff: three potatoes by hand, five by machine. |
 | 24.7 to 29.8 | Fresh out of the kitchen: the three newest projects by `createdAt`; then the title pops in from the left as a speech bubble. A glide does not wait here. |
 | 29.9 to 32 | Create out of curiosity: the same pot, its lid, a rattle. |
-| 32.1 to 35.7 | Smoke fills the screen; only then does Let's Talk show, behind it; the smoke clears. |
+| 32.1 to 35.7 | Smoke fills the screen; only then does Let's Talk show, behind it; the smoke clears, and tea for two is on the bench. |
 
 The light on the wall changes slowly over the whole page: window, `</>`,
 database, cloud, cat, arrow, atom.
@@ -66,7 +67,8 @@ database, cloud, cat, arrow, atom.
 - Pictures are fetched about nine beats ahead of the camera.
 - `prefers-reduced-motion`: the page steps between finished still pictures and
   Let's Talk follows without smoke.
-- The project cards can be reached with Tab; focusing one brings its scene up.
+- The project cards can be reached with Tab; focusing one brings its scene up. So does the
+  "Email me" tag.
 
 ## Not in this round
 
