@@ -27,3 +27,49 @@ export const stills = [
   [cue.projects - 0.4, 27.5],
   [cue.curious - 0.3, 31.6],
 ]
+
+// Where the story lingers: [from, to, extra beats of scroll, name]. With
+// `from` equal to `to` the story stands still while the page scrolls on.
+export const holds = [
+  [-0.25, 1.05, 0.7, 'name'],
+  [1.05, 7.05, 2.2, 'about'],
+  [13.4, 13.72, 1.1, 'pasta'],
+  [15.66, 15.66, 1.7, 'tool'],
+  [17.6, 17.82, 1.1, 'seasoned'],
+  [19.4, 21.0, 0.5, 'by-hand'],
+  [22.72, 23.9, 1.4, 'by-machine'],
+  [26.2, 28.6, 1, 'projects'],
+  [31.6, 31.6, 2.4, 'pot'],
+]
+export const length = cue.join - 1 + holds.reduce((sum, h) => sum + h[2], 0)
+
+// From beats of scroll to the place in the story, and back.
+export function storyAt(scroll) {
+  let before = 0
+  for (const [from, to, extra] of holds) {
+    const start = from + before
+    if (scroll <= start) break
+    const span = to - from + extra
+    if (scroll < start + span) return from + ((scroll - start) * (to - from)) / span
+    before += extra
+  }
+  return scroll - before
+}
+export function scrollAt(story) {
+  let before = 0
+  for (const [from, to, extra] of holds) {
+    if (story <= from) break
+    if (story < to) return from + before + ((story - from) * (to - from + extra)) / (to - from)
+    before += extra
+  }
+  return story + before
+}
+// how much of a hold has been scrolled through, 0 to 1
+export function held(scroll, name) {
+  let before = 0
+  for (const [from, to, extra, id] of holds) {
+    if (id === name) return Math.min(1, Math.max(0, (scroll - from - before) / (to - from + extra)))
+    before += extra
+  }
+  return 0
+}

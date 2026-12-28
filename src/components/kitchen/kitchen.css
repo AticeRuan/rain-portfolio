@@ -8,7 +8,7 @@
   color: #17352e;
 }
 .kitchen-run {
-  height: calc(var(--beat) * 32.9); /* cue.join - 1 */
+  height: calc(var(--beat) * 45); /* length in timeline.js */
 }
 .kitchen-talk-pause {
   height: calc(var(--beat) * 2.4); /* cue.end - cue.join */
@@ -74,6 +74,12 @@
   top: 0;
   width: 100%;
   height: 100svh;
+}
+/* above the opening's title: "Rain" comes undone here */
+.kitchen-name {
+  position: fixed;
+  z-index: 5;
+  pointer-events: none;
 }
 
 /* the opening desk; the camera lowers it and moves along it */
@@ -148,7 +154,6 @@
   margin-top: clamp(0.3rem, 1.4svh, 0.9rem);
   font-size: clamp(0.95rem, min(4.4vw, 3svh), 1.55rem);
   line-height: 1.35;
-  font-weight: 500;
   opacity: 0;
 }
 .about-copy {
@@ -159,10 +164,80 @@
   text-align: center;
   font-size: clamp(0.95rem, min(4.6vw, 3svh), 1.5rem);
   line-height: 1.4;
-  font-weight: 500;
 }
-.about-van {
+.story-laptop {
   position: absolute;
+  left: 0;
+  top: 0;
+  aspect-ratio: 400 / 280;
+  transform-origin: 0 0;
+  visibility: hidden;
+}
+.story-laptop img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+.story-laptop .laptop-chart {
+  position: absolute;
+  left: 18.9%;
+  top: 6.7%;
+  width: 63.7%;
+  height: 66.6%;
+}
+/* the stage's laptop stands in for the desk's own as soon as it is in place */
+.kitchen-home[data-ready] .desk-laptop {
+  visibility: hidden;
+}
+
+/* a cream line round the words, as thick on every side */
+.kitchen-words h2,
+.kitchen-words p,
+.about-copy,
+.kitchen-talk .portfolio-talk-title,
+.kitchen-home .gouache-signature {
+  --edge: 0.07em;
+  text-shadow: calc(var(--edge) * 1.0) calc(var(--edge) * 0.0) #fffdf2,
+    calc(var(--edge) * 0.92) calc(var(--edge) * 0.38) #fffdf2,
+    calc(var(--edge) * 0.71) calc(var(--edge) * 0.71) #fffdf2,
+    calc(var(--edge) * 0.38) calc(var(--edge) * 0.92) #fffdf2,
+    calc(var(--edge) * 0.0) calc(var(--edge) * 1.0) #fffdf2,
+    calc(var(--edge) * -0.38) calc(var(--edge) * 0.92) #fffdf2,
+    calc(var(--edge) * -0.71) calc(var(--edge) * 0.71) #fffdf2,
+    calc(var(--edge) * -0.92) calc(var(--edge) * 0.38) #fffdf2,
+    calc(var(--edge) * -1.0) calc(var(--edge) * 0.0) #fffdf2,
+    calc(var(--edge) * -0.92) calc(var(--edge) * -0.38) #fffdf2,
+    calc(var(--edge) * -0.71) calc(var(--edge) * -0.71) #fffdf2,
+    calc(var(--edge) * -0.38) calc(var(--edge) * -0.92) #fffdf2,
+    calc(var(--edge) * -0.0) calc(var(--edge) * -1.0) #fffdf2,
+    calc(var(--edge) * 0.38) calc(var(--edge) * -0.92) #fffdf2,
+    calc(var(--edge) * 0.71) calc(var(--edge) * -0.71) #fffdf2,
+    calc(var(--edge) * 0.92) calc(var(--edge) * -0.38) #fffdf2;
+}
+.kitchen-words p,
+.about-copy {
+  --edge: 0.15em;
+  font-weight: 700;
+}
+.kitchen-home .gouache-signature {
+  --edge: 0.036em;
+}
+.kitchen-talk .portfolio-talk-circle textPath {
+  font-size: 19px;
+}
+.kitchen-talk .portfolio-talk-circle text {
+  font-weight: 700;
+  stroke: #fffdf2;
+  stroke-width: 5px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+/* the title's letters are painted through their own shape, so their edge is a
+   second copy behind them */
+.hero-edge {
+  color: #fffdf2;
+  -webkit-text-stroke: 0.085em #fffdf2;
+  stroke-linejoin: round;
 }
 @media (min-width: 768px) {
   .kitchen-words {

@@ -37,6 +37,13 @@ const Homepage = () => {
                   className="absolute inset-0 flex items-center justify-center flex-col font-black"
                   style={{ scale }}
                 >
+                  <div
+                    className={`${brush.className} absolute inset-0 flex items-center justify-center flex-col font-semibold`}
+                    aria-hidden="true"
+                  >
+                    <span className="hero-edge gouache-hero-title">Developer</span>
+                    <span className="hero-edge gouache-hero-title">Designer</span>
+                  </div>
                   <h1
                     className={`${brush.className} gouache-letters gouache-hero-title font-semibold`}
                   >
@@ -55,7 +62,7 @@ const Homepage = () => {
                   {' '}
                   <div className={signature.className}>
                     <p className="gouache-signature text-7xl md:text-[7rem] sm:text-8xl lg:text-[8rem] xl:text-[10rem]  2xl:text-[13rem] whitespace-nowrap ">
-                      Rain Ruan{' '}
+                      <span className="hero-rain">Rain</span> Ruan{' '}
                     </p>
                   </div>
                 </motion.div>{' '}

@@ -5,7 +5,6 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { brush } from '@/app/fonts'
 import Circle from '@/components/svg/circle'
-import Drawing from '@/components/gouache/drawing'
 import DeskScene from '@/components/gouache/deskScene'
 import SkyScene from '@/components/gouache/skyScene'
 import PortfolioItem from '@/components/PortfolioItem'
@@ -178,14 +177,20 @@ const KitchenStory = ({ children }) => {
           </DeskScene>
         </div>
 
+        {/* the opening's own laptop: the camera moves in on it for the first
+            picture, where its screen turns to a chart */}
+        <div data-s="laptop" className="story-laptop" aria-hidden="true">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/paint/laptop.webp" alt="" draggable={false} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="laptop-chart" data-from={0} data-src="/paint/kitchen/chart.webp" alt="" draggable={false} />
+        </div>
+
         {/* a little bit about me */}
         <div className="about-strip">
           <div aria-hidden="true">
-            {paints(0, ['about-laptop', 'boots', 'cooking', 'leaf-b', 'leaf-a', 'leaf-a#2', 'leaf-b#2', 'leaf-a#3', 'flower-pot'])}
-            {paints(3, ['guitar', 'ukulele', 'keys', ...copies('note#', 5), 'polaroid', 'polaroid#2', 'camera', 'hills'])}
-            <div className="about-van">
-              <Drawing name="campervan" />
-            </div>
+            {paints(0, ['boots', 'cooking', 'leaf-b', 'leaf-a', 'leaf-a#2', 'leaf-b#2', 'leaf-a#3', 'flower-pot'])}
+            {paints(3, ['guitar', 'ukulele', 'keys', ...copies('note#', 5), 'polaroid', 'polaroid#2', 'camera', 'hills', 'tent'])}
           </div>
           {about.map((text) => (
             <p key={text} className="about-copy">
@@ -254,6 +259,7 @@ const KitchenStory = ({ children }) => {
       </div>
 
       {children}
+      <canvas data-s="name" className="kitchen-ink kitchen-name" aria-hidden="true"></canvas>
       <div className="kitchen-run"></div>
       <Talk />
 

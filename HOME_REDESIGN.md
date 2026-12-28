@@ -11,21 +11,25 @@ imagination) are gone.
   fonts, the yellow wall, the mint and blue counter, and a lot of empty space.
   No slogan, no real window, no shelves.
 - One vertical scrollbar. Everything new follows the scroll position, so it can
-  be stopped and run backwards. Nothing plays by itself; existing character
-  animations and Let's Talk keep their own.
+  be stopped and run backwards. One exception, asked for by Rain: while "Create
+  out of curiosity" is held, the pot boils and lifts its lid by itself. Existing
+  character animations and Let's Talk keep their own.
+- Rain's campervan is their own artwork and belongs to Portfolio, not in a scene
+  here. (The site footer, on every page, still has it.)
+- Words over the wall have a thick cream outline.
 - All new art is painted by the List-to-Share program (`tools/kitchen-painting`).
   Words are always real text. Never commit unmarked source artwork or its key.
 - No new dependencies, WebGL or video.
 
-## Scenes (positions in beats, see `timeline.js`)
+## Scenes (positions in the story; `holds` in `timeline.js` adds scroll at the pauses)
 
 | Beats | Scene |
 | --- | --- |
-| 0 to 1.2 | Opening. The desk lowers; the red line starts at the laptop. |
+| 0 to 1.2 | Opening. "Rain" comes undone into the red line, which runs to the laptop as the camera moves in on it. |
 | 1.2 to 7 | A little bit about me: seven pictures, one unbroken line. |
 | 7 to 8.5 | The camera turns down after the line. |
 | 8.5 to 13.9 | Make things simpler: line, tangle, pasta, one strand, a nest on a plate. |
-| 13.9 to 18 | Problem first. Tool second: the plate shrinks, bottles rise, one seasons it. |
+| 13.9 to 18 | Problem first. Tool second: the plate shrinks, bottles rise, the right one comes forward, then seasons it. |
 | 18 to 24.6 | Automate the boring stuff: three potatoes by hand, five by machine. |
 | 24.7 to 29.8 | Fresh out of the kitchen: the three newest projects by `createdAt`. |
 | 29.9 to 32 | Create out of curiosity: the same pot, its lid, a rattle. |

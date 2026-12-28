@@ -486,15 +486,20 @@ art("wheel", 120, 120, wheel(), 30, 0.36)
 
 
 # ----------------------------------------------------- a little bit about me
-def about_laptop():
-    o = p("M40 318H470L494 336H70Z", SHADE)
-    o += p("M66 26Q66 12 80 12H430Q446 12 446 26V262H66Z", SIL) + p("M428 12Q446 12 446 26V262H424Z", SIL_D) + r(84, 30, 340, 218, "#fdf6e2", 6) + p("M84 30H260L150 248H84Z", PAPER)
-    for i, (h, c, d) in enumerate([(46, MINT_D, MINT_DD), (78, YEL, YEL_D), (58, CORAL, CORAL_D), (112, MINT_D, MINT_DD), (142, COB_L, COB)]):
-        x = 112 + i * 60
-        o += r(x, 232 - h, 34, h, c) + r(x + 24, 232 - h, 10, h, d)
-    o += r(100, 230, 308, 5, PLUM_L) + r(104, 46, 86, 9, SIL, 4) + r(104, 62, 54, 9, SIL, 4)
-    o += p("M30 262H476L504 306H8Z", SIL) + p("M8 306H504L498 322H14Z", SIL_D) + p("M76 269H430L442 290H64Z", PLUM_L) + p("M212 294H300L304 304H208Z", SIL_L)
-    return o
+def chart():
+    # laid over the screen of the opening's own laptop (public/paint/laptop.webp)
+    o = r(0, 0, 246, 180, "#fdf6e2") + p("M0 0H140L60 180H0Z", PAPER)
+    for i, (h, c, d) in enumerate([(32, MINT_D, MINT_DD), (54, YEL, YEL_D), (42, CORAL, CORAL_D), (80, MINT_D, MINT_DD), (104, COB_L, COB)]):
+        x = 22 + i * 42
+        o += r(x, 158 - h, 24, h, c) + r(x + 17, 158 - h, 7, h, d)
+    return o + r(13, 157, 220, 4, PLUM_L) + r(16, 15, 62, 7, SIL, 3) + r(16, 28, 40, 7, SIL, 3)
+
+
+def tent():
+    o = p("M8 112L150 108L168 118L30 124Z", LEAF_DD)
+    o += p("M70 20L128 26L162 108L118 114Z", YEL_D) + p("M70 20L128 26L138 50L82 48Z", "#e7ab2c")
+    o += solid("M70 20L120 114H12Z", YEL, p("M70 20L54 114H12Z", YEL_L)) + p("M70 48L88 114H50Z", PLUM) + p("M70 48L88 114H78Z", "#7c5a3a") + p("M70 48L50 114L42 112Z", CREAM)
+    return o + s("M70 22V6", WOOD_D, 4) + p("M71 4L96 10L71 18Z", RED)
 
 
 def boot(x, y, k, c, d, l, flip=1):
@@ -580,7 +585,8 @@ def hills():
     return o
 
 
-art("about-laptop", 510, 340, about_laptop(), 12, 0.5)
+art("chart", 246, 180, chart(), 12, 0.42)
+art("tent", 170, 126, tent(), 60, 0.4)
 art("boots", 450, 232, boots(), 80, 0.42)
 art("cooking", 516, 292, cooking(), 16, 0.42)
 art("flower-pot", 220, 192, flower_pot(), 78, 0.45)

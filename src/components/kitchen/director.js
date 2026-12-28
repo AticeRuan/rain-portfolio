@@ -1,8 +1,9 @@
 import { arc, clamp, ease, mix, pulse, range, smooth } from './math.js'
 import { COUNT, nestTone, strand } from './noodle.js'
 import { lightAt } from './light.js'
+import { NAME, dot, traceName } from './name.js'
 import { sizes } from './sizes.js'
-import { PANEL, cue, stills } from './timeline.js'
+import { PANEL, cue, held, length, scrollAt, stills, storyAt } from './timeline.js'
 
 const PI = Math.PI
 const NEST = 1.25 // the painted nest and the live strand share this scale
@@ -39,7 +40,6 @@ const pivots = {
   roller: [95, 95],
   wheel: [60, 60],
   pots: [160, 250],
-  'about-laptop': [255, 318],
   boots: [225, 214],
   cooking: [235, 262],
   'flower-pot': [110, 174],
@@ -50,6 +50,7 @@ const pivots = {
   keys: [216, 118],
   camera: [172, 254],
   hills: [360, 318],
+  tent: [85, 112],
 }
 
 // ---- the red line through "A little bit about me" -------------------------
@@ -64,8 +65,14 @@ function pen() {
       return api
     },
     // a hand-drawn curve through every point given
-    through(list) {
+    through(list, smooth = false) {
       const all = points.length ? [points.at(-1), ...list] : list
+      if (smooth) {
+        // carry on in the direction the line already has
+        const [a, b] = [points.at(-4), points.at(-1)]
+        const k = Math.min(90, Math.hypot(all[1][0] - b[0], all[1][1] - b[1])) / Math.hypot(b[0] - a[0], b[1] - a[1])
+        all[-1] = [b[0] - (b[0] - a[0]) * k, b[1] - (b[1] - a[1]) * k]
+      }
       for (let i = 0; i < all.length - 1; i++) {
         const p0 = all[i - 1] ?? all[i]
         const [p1, p2] = [all[i], all[i + 1]]
@@ -85,7 +92,7 @@ function pen() {
 }
 
 const LINE = -150 // its resting height above the counter
-function drawAbout(pitch, start, k, turnX, turnR) {
+function drawAbout(pitch, k, turnX, turnR) {
   const p = pen()
   const ends = []
   // on a narrow screen the pictures stand closer: leave out what would cross
@@ -93,20 +100,19 @@ function drawAbout(pitch, start, k, turnX, turnR) {
   const near = (list) => list.filter(([x]) => Math.abs(x * k) <= pitch / 2 + 2)
   const at = (i, list) => near(list).map(([x, y]) => [i * pitch + x * k, y * k])
   const rest = (LINE * 1) / k
-  p.points.push(start)
-  // data: a curve over the bars on the laptop screen
-  p.through(at(0, [[-330, rest - 6], [-215, rest - 14], [-126, -146], [-66, -180], [-6, -160], [54, -214], [114, -248], [176, -262], [250, -214], [330, rest]]))
+  // data: it starts on the laptop's screen, as the curve over the bars
+  p.through(at(0, [[-146, -146], [-110, -180], [-56, -208], [-2, -192], [51, -241], [104, -274], [170, -282], [250, -238], [330, -178], [395, rest - 3], [450, rest]]))
   ends.push(p.points.length)
   // home: up the walls, over the roof, down again
-  p.through(at(1, [[-420, rest + 4], [-330, rest + 34], [-262, -34]]))
+  p.through(at(1, [[-420, rest + 4], [-330, rest + 34], [-262, -34]]), true)
   for (const q of at(1, [[-250, -212], [-292, -186], [-12, -398], [4, -400], [118, -314], [118, -372], [158, -374], [160, -284], [292, -184], [252, -212], [256, -40]])) p.to(...q)
   p.through(at(1, [[300, rest + 20], [400, rest]]))
   ends.push(p.points.length)
   // cooking: steam curling off the pan
-  p.through(at(2, [[-400, rest - 10], [-250, -210], [-110, -250], [-36, -212], [-58, -262], [-98, -300], [-52, -336], [-14, -296], [-52, -268], [-6, -262], [52, -300], [30, -356], [-14, -372], [6, -412], [62, -398], [58, -340], [96, -296], [190, -262], [290, -214], [400, rest]]))
+  p.through(at(2, [[-400, rest - 10], [-250, -210], [-110, -250], [-36, -212], [-58, -262], [-98, -300], [-52, -336], [-14, -296], [-52, -268], [-6, -262], [52, -300], [30, -356], [-14, -372], [6, -412], [62, -398], [58, -340], [96, -296], [190, -262], [290, -214], [400, rest]]), true)
   ends.push(p.points.length)
   // plants: down into the pot and up as the stem
-  p.through(at(3, [[-400, rest + 6], [-250, rest + 26], [-120, -178], [-40, -196], [-8, -150], [4, -190], [-10, -250], [8, -320], [2, -392], [38, -440], [92, -432], [116, -384], [150, -322], [220, -240], [310, -178], [420, rest]]))
+  p.through(at(3, [[-400, rest + 6], [-250, rest + 26], [-120, -178], [-40, -196], [-8, -150], [4, -190], [-10, -250], [8, -320], [2, -392], [38, -440], [92, -432], [116, -384], [150, -322], [220, -240], [310, -178], [420, rest]]), true)
   ends.push(p.points.length)
   // music: five lines of a stave, drawn without lifting the pen
   const stave = [[-430, rest - 10], [-350, -250], [-318, -424]]
@@ -119,15 +125,15 @@ function drawAbout(pitch, start, k, turnX, turnR) {
     }
     if (n < 4) stave.push([b + Math.sign(b) * 13, y + 10.5 + 9 * Math.sin(b / 95)])
   }
-  p.through(at(4, [...stave, [350, -300], [420, rest]]))
+  p.through(at(4, [...stave, [350, -300], [420, rest]]), true)
   ends.push(p.points.length)
   // photographs: round the outside of the camera
-  p.through(at(5, [[-420, rest], [-300, rest + 30], [-190, -20], [-174, -60]]))
+  p.through(at(5, [[-420, rest], [-300, rest + 30], [-190, -20], [-174, -60]]), true)
   for (const q of at(5, [[-172, -212], [-70, -222], [-52, -262], [56, -264], [74, -222], [172, -214], [176, -40]])) p.to(...q)
   p.through(at(5, [[214, rest + 40], [310, rest + 6], [420, rest]]))
   ends.push(p.points.length)
   // travel: a road over the hills
-  p.through(at(6, [[-430, rest - 4], [-330, -96], [-210, -70], [-90, -86], [-40, -122], [-110, -154], [-60, -186], [70, -178], [180, -168], [290, -150], [390, rest]]))
+  p.through(at(6, [[-430, rest - 4], [-330, -96], [-210, -70], [-90, -86], [-40, -122], [-110, -154], [-60, -186], [70, -178], [180, -168], [290, -150], [390, rest]]), true)
   ends.push(p.points.length)
   // and on, level, until the camera turns down after it
   p.to(turnX - turnR, LINE)
@@ -136,7 +142,22 @@ function drawAbout(pitch, start, k, turnX, turnR) {
     p.points.push([turnX - turnR + turnR * Math.sin(a), LINE + turnR - turnR * Math.cos(a)])
   }
   ends.push(p.points.length)
-  return { points: p.points, ends }
+  // round off the way from one picture to the next, most of all at the join
+  const sharp = p.points.map((q) => [...q])
+  for (const end of ends.slice(0, 6)) {
+    for (let d = -30; d <= 30; d++) {
+      const r = Math.round(16 * (1 - Math.abs(d) / 31))
+      const list = sharp.slice(end + d - r, end + d + r + 1)
+      p.points[end + d] = [0, 1].map((j) => list.reduce((sum, q) => sum + q[j], 0) / list.length)
+    }
+  }
+  // where each picture is finished and the line only travels on to the next
+  const done = ends.slice(0, 7).map((end, i) => {
+    let j = end - 1
+    while (j > (i ? ends[i - 1] : 0) && p.points[j][0] > i * pitch + 300 * k) j--
+    return j
+  })
+  return { points: p.points, ends, done }
 }
 
 export function createDirector(root) {
@@ -152,6 +173,9 @@ export function createDirector(root) {
   const run = root.querySelector('.kitchen-run')
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
   const tiles = {}
+  const letters = traceName()
+  const nameInk = els.name.getContext('2d')
+  const nameText = root.querySelector('.hero-rain')
   let L = {}
   let line = null
   let frame = 0
@@ -200,11 +224,11 @@ export function createDirector(root) {
     const H = els.probe.offsetHeight
     const tall = W / H < 0.82
     const u = tall ? Math.min(H / 1150, W / 640) : Math.min(H / 900, W / 1180)
-    const beat = run.offsetHeight / (cue.join - 1)
+    const beat = run.offsetHeight / length
     const ratio = Math.min(2, window.devicePixelRatio || 1)
     L = { W, H, tall, u, beat, cx: W / 2, by: tall ? H * 0.75 : H * 0.765, ratio }
-    canvas.width = Math.round(W * ratio)
-    canvas.height = Math.round(H * ratio)
+    canvas.width = els.name.width = Math.round(W * ratio)
+    canvas.height = els.name.height = Math.round(H * ratio)
     // counters: the far edge, the near edge, and the cupboards under it
     L.back = 138
     L.front = tall ? 150 : 112
@@ -231,7 +255,7 @@ export function createDirector(root) {
     const title = els['about-title']
     L.head = title.parentElement.offsetTop + title.offsetHeight
     const copy = Math.max(...all('.about-copy').map((el) => el.offsetHeight))
-    const lift = tall ? 470 : 446
+    const lift = tall ? 492 : 470
     const k = Math.min(tall ? 1.22 : 1.12, (H - 48 - L.head - copy - 14) / (lift * u))
     const pitch = tall ? W / u + 110 : Math.max(W / u * 0.86, 1000)
     L.pitch = pitch
@@ -240,13 +264,22 @@ export function createDirector(root) {
     L.drop = root.querySelector('.gouache-desk').offsetHeight - 100
     L.turnX = 6 * pitch + (tall ? 520 : 760)
     L.turnR = 130
-    // it starts at the side of the opening's laptop, which slides away left
-    const laptop = root.querySelector('.desk-laptop')
-    const start = [
-      (laptop.offsetLeft + laptop.offsetWidth * 0.86 - L.cx) / u - pitch,
-      -((laptop.offsetHeight * 0.62) / u),
-    ]
-    line = drawAbout(pitch, start, k, L.turnX, L.turnR)
+    line = drawAbout(pitch, k, L.turnX, L.turnR)
+    // reach[i]: how far right the line has been by point i
+    line.reach = []
+    line.points.forEach(([x], i) => line.reach.push(Math.max(x, line.reach[i - 1] ?? x)))
+    // the name in the title, and where the page opens
+    const box = nameText.getBoundingClientRect()
+    L.name = { x: box.left, y: box.top + box.height / 2, em: parseFloat(getComputedStyle(nameText).fontSize) }
+    L.open = storyAt(length + 1 - (talk.parentElement.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(talk).top) || 0)) / beat)
+    // the laptop: where it stands on the opening's desk, and moved in on
+    const old = root.querySelector('.desk-laptop')
+    const big = 510 * k * u
+    L.laptop = {
+      from: [old.offsetLeft, H - root.querySelector('.gouache-desk').offsetHeight + old.offsetTop, old.offsetWidth / big],
+      to: [L.cx - big / 2, L.ground - big * 0.685],
+    }
+    css(els.laptop, 'width', `${big}px`)
     line.length = [0]
     for (let i = 1; i < line.points.length; i++) {
       const [a, b] = [line.points[i - 1], line.points[i]]
@@ -255,7 +288,6 @@ export function createDirector(root) {
     const by = L.by
     L.by = L.ground
     const set = (name, i, x, y, o = {}) => put(name, i * pitch + x * k, y * k, { ...o, s: (o.s ?? 1) * k })
-    set('about-laptop', 0, 0, 0)
     set('boots', 1, 4, 0, { s: 0.98 })
     set('cooking', 2, 0, 0)
     set('leaf-b', 3, -4, -268, { sx: -1, r: 14, s: 0.86 })
@@ -274,15 +306,12 @@ export function createDirector(root) {
     set('polaroid#2', 5, 268, -92, { r: 9, s: 0.92 })
     set('camera', 5, 0, 0)
     set('hills', 6, 0, 0, { s: 1.06 })
+    set('tent', 6, 104, -190, { s: 0.92 })
     L.by = by
     all('.about-copy').forEach((el, i) => {
       css(el, 'left', `${L.cx + i * pitch * u}px`)
       css(el, 'bottom', `${H - L.ground + lift * k * u}px`)
     })
-    const van = root.querySelector('.about-van')
-    css(van, 'width', `${190 * k * u}px`)
-    css(van, 'left', `${L.cx + (6 * pitch - 6 * k) * u}px`)
-    css(van, 'top', `${L.ground - 296 * k * u}px`)
 
     // the light: the opening's window is where the wall painting had it
     const base = W < 768 ? [450, 900, 130, -40, 0.75] : [1600, 1000, 330, -60, 1.25]
@@ -363,19 +392,90 @@ export function createDirector(root) {
   }
   const RED_D = [150, 27, 27]
 
+  // The first name comes undone: from its last letter it runs to the laptop's
+  // screen, and its tail is left behind with the rest of the desk.
+  function inkName(t, laptop) {
+    const k = range(t, L.open + 0.015, 1.04)
+    const text = t > L.open + 0.015 && !reduced.matches
+    css(nameText, 'opacity', text ? '0' : '1')
+    const above = text && t < 0.62
+    show(els.name, above)
+    if (above) {
+      nameInk.setTransform(1, 0, 0, 1, 0, 0)
+      nameInk.clearRect(0, 0, canvas.width, canvas.height)
+      nameInk.setTransform(L.ratio, 0, 0, L.ratio, 0, 0)
+    }
+    if (!text && !(reduced.matches && t > 1)) return
+    const g = above ? nameInk : ink
+    const { u, W } = L
+    const { x, y, em } = L.name
+    const [lx, ly, ls] = laptop
+    const big = 510 * L.k * u * ls
+    const head = [lx + big * 0.2137, ly + big * 0.3989]
+    const tail = [mix(x, -W * 0.25, ease(k, 0.1, 0.85)), mix(y + em * 0.2, L.ground - 150 * u, ease(k, 0.2, 0.9))]
+    const px = letters.map(([ex, ey, w], i) => {
+      const s = i / NAME
+      const free = smooth(clamp(k * 1.75 - (1 - s) * 0.75))
+      // it hangs in loose waves until it is pulled straight
+      const slack = Math.sin(PI * s) * (1 - ease(k, 0.45, 1))
+      const tx = mix(tail[0], head[0], s) + Math.sin(s * 21 + 1) * 34 * slack * u
+      const ty = mix(tail[1], head[1], smooth(s)) + Math.sin(s * 15) * 74 * slack * u + Math.sin(s * 9) * 9 * u * Math.sin(PI * s)
+      return [mix(x + ex * em, tx, free), mix(y + ey * em, ty, free), mix(w * em, 6.4 * u, ease(free, 0, 0.7)), free]
+    })
+    g.lineCap = g.lineJoin = 'round'
+    const stroke = (colour, extra, alpha) => {
+      g.strokeStyle = colour
+      for (let i = 0; i < NAME; i += 3) {
+        const [, , w, free] = px[i + 1]
+        g.globalAlpha = alpha(free)
+        if (g.globalAlpha < 0.01) continue
+        g.beginPath()
+        g.moveTo(px[i][0], px[i][1])
+        for (let j = 1; j <= 3; j++) if (px[i + j]) g.lineTo(px[i + j][0], px[i + j][1])
+        g.lineWidth = w + extra(free)
+        g.stroke()
+      }
+      g.globalAlpha = 1
+    }
+    const [dx, dy, size] = dot
+    const at = px[Math.round(NAME * 0.78)]
+    const join = ease(k, 0.12, 0.34)
+    const point = (colour, r) => {
+      if (join >= 1) return
+      g.beginPath()
+      g.arc(mix(x + dx * em, at[0], join), mix(y + dy * em, at[1], join), r, 0, PI * 2)
+      g.fillStyle = colour
+      g.fill()
+    }
+    // the cream edge goes as the letters do; the line keeps a thin dark one
+    const edge = 0.072 * em
+    stroke('#fffdf2', (f) => edge * (1 - f), (f) => 1 - ease(f, 0.25, 0.7))
+    if (join < 0.5) point('#fffdf2', (size * em) / 2 + (edge / 2) * (1 - join * 2))
+    stroke(`rgb(${RED_D})`, () => 1.4 * u, (f) => ease(f, 0.5, 0.9))
+    stroke(paints(0)?.[0] ?? '#dc2f24', () => 0.022 * em * (1 - ease(k, 0.2, 0.6)), () => 1)
+    point('#dc2f24', (size * em * (1 - join * 0.7)) / 2)
+  }
+
   function inkLine(t, camX, camY) {
-    // which picture the pen has reached
+    // The pen draws each picture as it arrives and while it is looked at, then
+    // travels on with the camera; it never runs ahead off the screen.
     const pos = (t - cue.about) / PANEL
     let tip = 0
+    const drawTo = (from, to, k) => {
+      if (k <= 0) return
+      const want = mix(line.length[from], line.length[to], k)
+      while (tip < to && line.length[tip] < want) tip++
+    }
     line.ends.forEach((end, i) => {
       const before = i ? line.ends[i - 1] : 0
-      const k = i < 7 ? range(pos, i - 0.78, i + 0.04) : range(t, cue.turn - 0.25, cue.turn + 0.45)
-      if (k > 0) {
-        const from = line.length[before]
-        const want = mix(from, line.length[end - 1], k)
-        while (tip < end - 1 && line.length[tip] < want) tip++
-      }
+      if (i === 7) return drawTo(before, end - 1, range(t, cue.turn - 0.2, cue.turn + 0.45))
+      drawTo(before, line.done[i], range(pos, i ? i - 0.42 : -0.12, i + 0.34))
+      drawTo(line.done[i], end - 1, range(pos, i + 0.34, i + 0.58))
     })
+    if (t < cue.turn - 0.2) {
+      const edge = camX + (L.tall ? 0.47 : 0.36) * (L.W / L.u)
+      while (tip > 0 && line.reach[tip] > edge) tip--
+    }
     if (tip < 1) return
     const { u, W } = L
     const pattern = paints(0)
@@ -477,19 +577,30 @@ export function createDirector(root) {
     const whole = Math.floor(pos)
     const f = pos - whole
     const first = smooth(range(t, 0.12, cue.about)) - 1
-    const pan = pos < 0 ? first : whole + mix(f, smooth(f), 0.75)
+    const pan = pos < 0 ? first : whole + mix(f, smooth(range(f, 0.26, 1)), 0.9)
     const camX = pan * L.pitch + (L.turnX - 6 * L.pitch) * ease(t, cue.turn - 0.25, cue.pasta - 0.3)
     const camY = L.H * ease(t, cue.turn + 0.2, cue.pasta)
     const on = t < cue.pasta + 0.05
     const strip = root.querySelector('.about-strip')
     show(els.desk, on)
     show(strip, on && t > 0.1)
+    show(els.laptop, on)
+    let screen = [0, 0, 1]
     aboutTitle(t)
     if (on) {
       const dx = -camX * L.u
       slide(strip, dx, -camY)
+      // the camera moves in on the laptop while the rest of the desk slides by
+      const drop = L.drop * ease(t, 0, 0.95)
+      const near = ease(t, -0.05, 1.04)
+      const { from, to } = L.laptop
+      const lx = mix(from[0], to[0], near) + Math.min(0, dx) * (pos >= 0 ? 1 : 0)
+      const ly = mix(from[1] + drop, to[1], near) - camY
+      screen = [lx, ly, mix(from[2], 1, near)]
+      css(els.laptop, 'transform', `translate3d(${lx.toFixed(1)}px,${ly.toFixed(1)}px,0) scale(${mix(from[2], 1, near).toFixed(4)})`)
+      css(els.laptop.lastElementChild, 'opacity', ease(t, 0.62, 1.04).toFixed(3))
       const rolled = (pan + 1) * L.pitch * L.u + (camX - pan * L.pitch) * L.u
-      css(els.desk, 'transform', `translate3d(0,${(L.drop * ease(t, 0, 0.95) - camY).toFixed(1)}px,0)`)
+      css(els.desk, 'transform', `translate3d(0,${(drop - camY).toFixed(1)}px,0)`)
       css(els.desk, '--roll', `${(-(rolled % 1200)).toFixed(1)}px`)
       css(els.desk, '--pan', `${(-rolled).toFixed(1)}px`)
       all('.about-copy').forEach((el, i) => {
@@ -503,8 +614,13 @@ export function createDirector(root) {
       ink.clearRect(0, 0, canvas.width, canvas.height)
       ink.setTransform(L.ratio, 0, 0, L.ratio, 0, 0)
       if (on) inkLine(t, camX, camY)
+      if (camX < L.pitch * 1.2) inkName(t, screen)
+      else show(els.name, false)
       if (t > cue.turn && t < 12.98) inkStrand(t, camX, camY)
-    } else show(canvas, false)
+    } else {
+      show(canvas, false)
+      inkName(t, screen)
+    }
     return camY
   }
 
@@ -529,7 +645,7 @@ export function createDirector(root) {
     ['jar-chilli', 196, -34, 0.78],
     ['mill', 262, -92, 0.88],
   ]
-  function cooking(t, camY) {
+  function cooking(t, camY, raw) {
     const on = t > cue.turn + 0.1 && t < 18.95
     const layers = [els['set-pasta'], els['set-pasta-front']]
     layers.forEach((el) => show(el, on))
@@ -558,10 +674,12 @@ export function createDirector(root) {
 
     // bottles come up from below the counter, one behind another
     const shelf = L.tall ? shelfTall : shelfWide
+    // the right tool comes forward and is looked at before it is used
+    const chosen = ease(held(raw, 'tool'), 0.02, 0.36)
     const picked = ease(t, 15.65, 16.0) * (1 - ease(t, 17.25, 17.6))
     shelf.forEach(([name, x, y0, k], i) => {
       const a = ease(t, 14.25 + i * 0.09, 14.8 + i * 0.09)
-      put(name, x, y0 + (1 - a) * 760, { s: k, r: Math.sin(a * PI) * (i % 2 ? 5 : -5), o: a > 0 ? mix(1, 0.86, picked) : 0 })
+      put(name, x, y0 + (1 - a) * 760, { s: k, r: Math.sin(a * PI) * (i % 2 ? 5 : -5), o: a > 0 ? mix(1, 0.72, Math.max(picked, chosen * (t < 16 ? 1 : 0))) : 0 })
     })
     const j = ease(t, 14.5, 15.1)
     const lift = pulse(t, 15.7, 16.15, 17.05, 17.5)
@@ -569,8 +687,10 @@ export function createDirector(root) {
     const js = L.tall ? 0.86 : 0.98
     const home = L.tall ? [10, -128] : [8, -128]
     const over = [L.tall ? 150 : 160, Math.max(-322, (L.head - L.by) / L.u + 180)]
-    put('jug', mix(home[0], over[0], lift), mix(home[1], over[1], lift) + (1 - j) * 760, {
-      s: js * mix(0.94, 1.06, lift),
+    const forward = t < 16.6 ? chosen : 0
+    const near = Math.max(-190, (L.head - L.by) / L.u + 236)
+    put('jug', mix(mix(home[0], 0, forward), over[0], lift), mix(mix(home[1], near, forward), over[1], lift) + (1 - j) * 760, {
+      s: js * mix(mix(0.94, 1.5, forward), 1.06, lift),
       r: -40 * tip,
       o: j > 0 ? 1 : 0,
     })
@@ -591,6 +711,8 @@ export function createDirector(root) {
   const BY_HAND = 3
   const HAND = 0.7 // beats to peel one
   const BY_MACHINE = 5
+  let boil = 0 // seconds the pot has been boiling by itself
+  const livelyAt = (t) => (reduced.matches ? 0 : pulse(t, 30.6, 30.95, 31.66, 31.76))
   function peeling(t) {
     const { tall } = L
     const at = cue.automate + 0.95
@@ -633,7 +755,7 @@ export function createDirector(root) {
       const bx = -52 + 104 * reach
       const by = row && !back ? 12 - 5 * Math.sin(PI * reach) : -24 - 14 * Math.sin(PI * reach)
       const off = 1 - pulse(f, 0.08, 0.19, 0.78, 0.9)
-      put('hand-right', hx + (bx + off * 74) * hs + gone * 1280 + wait * 1100, hy + (by - off * 34 - back * 26) * hs, { s: hs, r: mix(-6, 7, reach) })
+      put('hand-right', hx + (bx + off * 74) * hs + gone * 1280 + wait * 1100, hy + (by - off * 12 - back * 20) * hs, { s: hs, r: mix(-1, 6, reach) })
       // the curl hanging off the blade
       put('peel#live', hx + (bx + 4) * hs, hy + (by + 6) * hs, { s: 0.2 + 0.62 * pull, r: -8 + 20 * pull, o: pulling ? 1 : 0 })
     } else hide('hand-left', 'hand-left-thumb', 'spud#hand', 'spud-peeled#hand', 'hand-right', 'peel#live')
@@ -678,23 +800,29 @@ export function createDirector(root) {
     const px = mix(pot[0] + (1 - enter) * 900, 0, centre)
     const py = mix(mix(pot[1], tall ? 104 : 88, centre), SMALL_POT[+tall][0], shrink)
     const inPot = (lx, ly) => [px + (lx - 230) * ps, py + (ly - 336) * ps]
-    const rattle = t > 30.95 && t < 31.75 ? Math.sin(t * 58) * pulse(t, 30.95, 31.1, 31.6, 31.75) : 0
+    // While this scene is held the pot goes on by itself: the lid rattles, is
+    // pushed up by the steam, drops back, and starts again.
+    const alive = livelyAt(t)
+    const turn = boil / 1.9
+    const cycle = turn % 1
+    const side = Math.floor(turn) % 2 ? 1 : -1
+    const pop = alive * (ease(cycle, 0.3, 0.44) * (1 - ease(cycle, 0.74, 0.86)))
+    const rattle = alive * Math.sin(boil * 34) * (1 - 0.75 * ease(cycle, 0.3, 0.42) * (1 - ease(cycle, 0.8, 0.9)))
+    const sway = alive * (Math.sin(boil * 17) * 0.7 + Math.sin(boil * 5) * 0.5)
     const o = enter > 0 ? 1 : 0
-    put('pot-back', px, py, { s: ps, o })
-    put('soup', px, py, { s: ps, o })
-    put('pot-front', px, py, { s: ps, o })
+    for (const name of ['pot-back', 'soup', 'pot-front']) put(name, px, py, { s: ps, r: sway, o })
     const heat = pulse(t, 24.0, 24.7, 31.8, 32.2)
     for (let i = 0; i < 7; i++) {
-      // the bubbles come and go with the scroll, not with a clock
-      const turn = (t * 2.6 + i * 0.37) % 1
+      // the bubbles come and go with the scroll, unless the pot is lively
+      const turn = (t * 2.6 + i * 0.37 + boil * 0.8) % 1
       const [bx, by] = inPot(118 + ((i * 97) % 224), 100 + ((i * 41) % 26))
       put(`bubble#${i}`, bx, by - 5 * turn, { s: ps * (0.45 + 0.5 * ((i * 5) % 3) / 2) * Math.sin(PI * turn) * heat, o: heat > 0.05 ? 1 : 0 })
     }
     for (let i = 0; i < 3; i++) {
-      const turn = (t * 1.1 + i / 3) % 1
+      const turn = (t * 1.1 + i / 3 + boil * 0.55) % 1
       const [sx, sy] = inPot(150 + i * 80, 84)
       const lidOff = 1 - pulse(t, 30.2, 30.4, 31.75, 32.0)
-      put(`steam#${i}`, sx + Math.sin(t * 3 + i * 2) * 8, sy - turn * 70 * ps, { s: ps * (0.6 + 0.5 * turn), o: 0.75 * Math.sin(PI * turn) * heat * lidOff * (1 - 0.7 * shrink) })
+      put(`steam#${i}`, sx + Math.sin(t * 3 + i * 2) * 8, sy - turn * 70 * ps, { s: ps * (0.6 + 0.5 * turn), o: 0.75 * Math.sin(PI * turn) * heat * Math.max(lidOff, pop) * (1 - 0.7 * shrink) })
     }
 
     // ---- by hand, then by machine
@@ -795,9 +923,9 @@ export function createDirector(root) {
     const lid = ease(t, 29.9, 30.35)
     const open = ease(t, 31.75, 32.2)
     const rim = inPot(230, 92)
-    put('lid', rim[0] + (1 - lid) * 560 - open * 330, rim[1] + 24 * ps - Math.sin(lid * PI) * 130 - (1 - lid) * 260 - open * 210 - Math.abs(rattle) * 9, {
+    put('lid', rim[0] + (1 - lid) * 560 - open * 330, rim[1] + 24 * ps - Math.sin(lid * PI) * 130 - (1 - lid) * 260 - open * 210 - Math.abs(rattle) * 5 - pop * 62 * ps, {
       s: ps * 0.93,
-      r: (1 - lid) * 24 - open * 38 + rattle * 2.6,
+      r: (1 - lid) * 24 - open * 38 + rattle * 1.5 + pop * 11 * side + sway,
       o: lid > 0 ? 1 : 0,
     })
     L.mouth = [L.cx + rim[0] * L.u, L.by + rim[1] * L.u]
@@ -851,7 +979,8 @@ export function createDirector(root) {
     })
   }
 
-  function render(raw) {
+  function render(scrolled) {
+    const raw = storyAt(scrolled)
     let t = raw
     if (reduced.matches) {
       if (raw < cue.covered - 0.6) for (const [from, pose] of stills) if (raw >= from) t = pose
@@ -869,7 +998,7 @@ export function createDirector(root) {
     root.toggleAttribute('data-clear', t > cue.clear + 1.5)
     if (on) {
       const camY = about(t)
-      cooking(t, camY)
+      cooking(t, camY, scrolled)
       kitchen(t)
     }
     smoke(t)
@@ -879,18 +1008,19 @@ export function createDirector(root) {
   // ---- scroll -------------------------------------------------------------
   let target = 0
   let now = null
-  const position = () => cue.join - (talk.parentElement.getBoundingClientRect().top - L.menu) / L.beat
+  const position = () => length + 1 - (talk.parentElement.getBoundingClientRect().top - L.menu) / L.beat
   let last = 0
   function tick(time) {
     frame = 0
     // follow the wheel closely, but take the corners off its steps: the same
     // pace whatever the screen's frame rate
     const follow = 1 - Math.exp(-Math.min(100, last ? time - last : 16) / 46)
+    if (last && !document.hidden) boil += (Math.min(60, time - last) / 1000) * livelyAt(shown ?? 0)
     last = time
     const gap = target - now
     now = Math.abs(gap) < 0.002 || Math.abs(gap) > 2.5 || reduced.matches ? target : now + gap * follow
     render(now)
-    if (now !== target) frame = requestAnimationFrame(tick)
+    if (now !== target || livelyAt(shown)) frame = requestAnimationFrame(tick)
     else last = 0
   }
   function onScroll() {
@@ -917,12 +1047,15 @@ export function createDirector(root) {
     L.menu = parseFloat(getComputedStyle(talk).top) || 0
     target = now = position()
     render(now)
+    onScroll()
   }
   layout()
+  root.toggleAttribute('data-ready', true)
   loadTiles()
   window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('resize', onResize)
   reduced.addEventListener('change', layout)
+  document.fonts?.ready.then(() => line && layout())
   let ran = run.offsetHeight
   const watch = new ResizeObserver(() => {
     if (run.offsetHeight !== ran) layout()
@@ -934,11 +1067,12 @@ export function createDirector(root) {
     layout,
     // for keyboard users: bring the projects on stage when one takes focus
     showProjects() {
-      if (!line || (now > 26.05 && now < 28.7)) return
-      window.scrollBy({ top: (27 - position()) * L.beat, behavior: 'instant' })
+      if (!line || (shown > 26.05 && shown < 28.7)) return
+      window.scrollBy({ top: (scrollAt(27) - position()) * L.beat, behavior: 'instant' })
     },
     destroy() {
       cancelAnimationFrame(frame)
+      line = null
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onResize)
       reduced.removeEventListener('change', layout)
