@@ -17,7 +17,7 @@
   position:fixed;top:0;left:0;right:0;z-index:150;
   height:calc(100vh + 8rem);height:calc(100lvh + 8rem);
   background:#d9b27c;color:#17352e;
-  overflow:hidden;overscroll-behavior:contain;touch-action:none;
+  overflow:hidden;overscroll-behavior:contain;touch-action:none;outline:none;
 }
 .room-visible {
   position:absolute;top:0;left:0;right:0;height:100vh;height:100svh;

@@ -94,8 +94,7 @@ enlarged evenly from the line where they meet, never stretched.
 
 **On the floor:** what stands against the wall has its feet a little below the
 line where wall and floor meet (`ground`), or it looks hung on the wall. The
-framed painting echoes the one on the contact page, out of focus: colours only,
-never Rain's picture. There is no window; its light stays.
+framed painting is the room's own small landscape, not one of Rain's pictures. There is no window; its light stays.
 
 **Window light** (`roomLight.js`): the kitchen's own light (`melt` in
 `kitchen/light.js`), with only window pictures, driven by the clock: 50s from

@@ -139,8 +139,8 @@ export default function RoomExplorer() {
       } finally {steam.remove()}
     }
     if(!mounted.current)return
-    // drawn first: a button still disabled cannot take the focus
-    flushSync(()=>{setInstant(false);markBusy(false)});roomButton.current?.focus({preventScroll:true})
+    // the room itself takes the focus: no ring on a button nobody asked for
+    flushSync(()=>{setInstant(false);markBusy(false)});overlay.current?.focus({preventScroll:true})
     if(location.hash!=='#room')leave()
   }
   const leave=async ()=>{
@@ -172,6 +172,7 @@ export default function RoomExplorer() {
       }
     } finally {home?.end();steam?.remove()}
     if(!mounted.current)return
+    // drawn first: a button still disabled cannot take the focus
     flushSync(()=>{setAway(false);setTarget(null);markBusy(false)});homeButton.current?.focus({preventScroll:true})
     if(location.hash==='#room')enter()
   }
@@ -269,7 +270,7 @@ export default function RoomExplorer() {
     if(e.key==='Tab'){
       const items=[...e.currentTarget.querySelectorAll('button:not([disabled]),[role="button"][tabindex="0"]')]
       if(!items.length){e.preventDefault();return}
-      if(e.shiftKey&&document.activeElement===items[0]){e.preventDefault();items.at(-1).focus()}
+      if(e.shiftKey&&[items[0],e.currentTarget].includes(document.activeElement)){e.preventDefault();items.at(-1).focus()}
       if(!e.shiftKey&&document.activeElement===items.at(-1)){e.preventDefault();items[0].focus()}
     }
   }
@@ -279,7 +280,7 @@ export default function RoomExplorer() {
       Explore the Kitchen
     </button>
     {open&&createPortal(
-      <section ref={overlay} className={staged?"room-overlay room-staged":"room-overlay"} role="dialog" aria-modal="true" aria-label="Explore the kitchen" onKeyDown={onKeyDown}>
+      <section ref={overlay} className={staged?"room-overlay room-staged":"room-overlay"} role="dialog" tabIndex={-1} aria-modal="true" aria-label="Explore the kitchen" onKeyDown={onKeyDown}>
         <div className="room-top">
           <button ref={roomButton} type="button" className="room-return"
             onClick={target&&!busy?()=>{setTarget(null);roomButton.current?.focus()}:closeRoom} disabled={busy}>

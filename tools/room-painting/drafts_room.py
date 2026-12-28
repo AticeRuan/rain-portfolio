@@ -75,19 +75,25 @@ def backdrop(w,h,floor):
 art('room-wide',1440,900,backdrop(1440,900,565),12,1.4)
 art('room-tall',800,1550,backdrop(800,1550,620),12,1.4)
 
-# A framed painting, out of focus: an echo of the one on the contact page. It
-# is not Rain's picture and must not show what is in that one, only colours.
-o='<defs><filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter></defs>'
-o+=p('M14 18H400V350H20Z','#c9912f')
-o+=solid('M30 32H364V316H30Z','#a9d6c6',f'<g filter="url(#soft)">'
-    +e(110,90,120,80,'#c3e5d8')+e(330,250,90,110,'#8fc4b4')
-    +e(196,108,104,36,'#8d5a35',-6)+e(210,84,58,34,'#a26c42')
-    +e(196,196,74,76,'#5268a8')+e(172,182,34,40,'#7f92c9')+e(214,226,36,34,'#e6dcc6')
-    +e(196,318,130,42,'#d9785f')+e(292,206,34,20,'#d5d877',-14)+'</g>')
+# A small framed landscape of the room's own: hills, a bit of sea, a sail. Not
+# one of Rain's pictures, nor taken from one.
+o=p('M14 18H400V350H20Z','#c9912f')
+view=p('M30 30H366V160H30Z','#f6dfa6')+p('M30 30H366V84Q250 70 150 92Q80 104 30 92Z','#b5dfce')
+view+=e(262,118,25,24,'#ea8a74')+p('M52 70Q84 52 116 68Q146 60 168 78Q110 88 52 70Z',PAPER)
+view+=p('M30 172Q72 112 128 132Q178 104 226 168L250 190H30Z','#8fb9a6')
+view+=p('M210 178Q262 138 306 152Q340 146 366 164V194H210Z','#a9cdbb')
+view+=p('M30 178H366V262H30Z','#6fb4b8')+p('M30 178H366V190H30Z','#9bd0cd')
+view+=s('M176 206H232M262 222H330M196 238H262M286 200H318','#d9efe6',5)
+view+=p('M282 176V210H258Z',PAPER)+p('M286 184V210H304Z',CORAL)+p('M254 212H310Q302 224 284 224Q264 224 254 212Z',WOOD_DD)
+view+=p('M30 214Q92 190 158 224Q222 258 366 254V316H30Z','#6fa25c')+p('M30 246Q110 228 190 268Q270 290 366 280V316H30Z','#4d8156')
+view+=p('M30 226Q80 204 132 222Q92 224 30 246Z','#9cc472')
+view+=s('M70 252V228M104 262V232','#6b4a2c',5)+e(70,218,15,21,'#356b4a')+e(104,220,17,24,'#2f7450')
+view+=s('M150 292l4 -9M206 298l4 -9M262 302l4 -9M318 300l4 -9',YEL_L,5)
+o+=solid('M30 32H364V316H30Z','#b5dfce',view)
 o+=f'<path fill-rule="evenodd" fill="{WOOD_D}" d="M6 8H394V344H6ZM40 42V310H360V42Z"/>'
 o+=f'<path fill-rule="evenodd" fill="{WOOD}" d="M6 8H390V338H6ZM34 36V312H362V36Z"/>'
 o+=s('M14 16H380M14 16V326',WOOD_L,8)+s('M36 312H362V38',WOOD_DD,6)+s('M34 36L10 12M362 36L388 12M34 312L10 336M362 312L388 338',WOOD_DD,4)
-art('picture',400,350,o,20,1.1)
+art('picture',400,350,o,8,.62)
 
 # pantry, warm painted wood; side planes, uneven shelf edges, distinct tins/bags/cartons
 o=p('M16 28L52 9H281L312 30V488L280 510H16Z',WOOD_D)
