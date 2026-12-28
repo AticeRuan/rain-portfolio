@@ -33,7 +33,7 @@ export const scenes = {
     href: '/contact',
     steam: [0.6, 0.15],
     art: [
-      ...['biscuits', 'chair-back', 'chair-front', 'cup', 'cup-guest', 'envelope-back', 'envelope-flap', 'envelope-front', 'frame', 'frame-back', 'rug', 'seal', 'steam-a', 'steam-b', 'table', 'teapot'].map((n) => `/paint/coffee/${n}.webp`),
+      ...['chair-back', 'chair-front', 'cup-rain', 'cup-you', 'envelope-back', 'envelope-flap', 'envelope-front', 'frame', 'frame-back', 'milk-jug', 'rug', 'seal', 'steam-a', 'steam-b', 'table', 'tea', 'tea-milk', 'teapot'].map((n) => `/paint/coffee/${n}.webp`),
       ...['sheep-base', 'sheep-bubble', 'letter-kiwi-body', 'letter-kiwi-legs'].map((n) => `/paint/rain/${n}.webp`),
     ],
     wide: (W, H) => coffeeTable(W, H, Math.min(W / 1440, Math.max(H / 860, 0.75)), 860, 630, 1235),

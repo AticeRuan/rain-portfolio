@@ -7,6 +7,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "room-painting"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "kitchen-painting"))
+import drafts_kitchen as kitchen  # noqa: E402
 from drafts_room import (  # noqa: E402
     A as ROOM, CORAL, CORAL_D, CORAL_L, CREAM, CREAM_D, CREAM_DD, COB, COB_D, COB_L, MINT_L, PAPER, RED, RED_D,
     RED_DD, RED_L, WOOD, WOOD_D, WOOD_DD, WOOD_L, e, g, p, r, s, solid,
@@ -77,44 +79,33 @@ o += e(79, 75, 49, 47, RED_D) + e(80, 78, 46, 44, "#cf3329") + s("M34 52Q44 32 6
 art("seal", 158, 156, o, 40, 0.45)
 
 
-def shade(cx, cy, rx, ry):
-    return e(cx, cy, rx, ry, "#b9824c")
+# Tea for two, from the last scene of the kitchen story: the very same drafts,
+# on wood. The cups are painted empty; what is in them is a layer that rises
+# and turns paler (coffeeTable.jsx).
+kitchen.SHADE = "none"  # the pot leaves its shadow behind: coffee.css
+POT = kitchen.teapot()
+kitchen.SHADE = "#b9824c"
+HOLLOW = e(130, 53, 87, 21, CREAM_DD) + e(133, 58, 80, 17, CREAM_D) + e(136, 63, 66, 11, CREAM)
+art("cup-you", 288, 204, g(kitchen.teacup(RED, RED_D, True) + HOLLOW, "translate(18 0)"), 14, 0.36)
+art("cup-rain", 280, 204, kitchen.teacup(COB, COB_D, False) + HOLLOW, 14, 0.36)
+art("teapot", 420, 306, POT, 24, 0.5)
+for n, (dark, mid, light, glint) in {"tea": ("#8f4a1c", "#c8752b", "#e3a04c", "#fbe0a4"), "tea-milk": ("#b98352", "#dcae7c", "#ecc99c", "#fff3da")}.items():
+    art(n, 180, 48, e(90, 24, 88, 22, dark) + e(88, 28, 81, 17, mid) + e(68, 25, 40, 7, light) + e(56, 23, 16, 2.6, glint), 14, 0.36)
 
+# The milk jug that goes with them: the cups' white and band, the pot's dots.
+d = "M44 40Q30 92 22 128Q18 172 52 184Q92 192 130 184Q164 172 158 128Q150 88 142 40Z"
+o = s("M42 62C-6 50 -4 140 34 142", CREAM_DD, 19) + s("M42 59C2 50 2 134 32 136", PAPER, 12)
+o += p("M126 26Q160 16 178 22Q168 44 146 66L120 60Z", CREAM_D)
+o += solid(d, PAPER, p("M112 30H170V196H92Q136 150 112 30Z", CREAM_D) + p("M140 60H176V196H124Q156 140 140 60Z", CREAM_DD)
+    + p("M10 104Q92 126 172 104V134Q92 156 10 134Z", COB) + p("M122 114Q150 111 172 104V134Q148 141 116 145Z", COB_D)
+    + "".join(e(x, y, 7.5, 7.5, RED) + e(x - 2, y - 3, 2.8, 2.4, RED_L) for x, y in [(44, 162), (74, 167), (104, 167), (132, 161)]))
+o += p("M40 38Q44 20 94 19Q138 19 152 22Q168 17 180 21Q166 36 142 46Q94 62 40 38Z", PAPER)
+o += p("M50 37Q58 27 94 27Q134 27 162 25Q146 40 124 45Q86 52 50 37Z", CREAM_DD) + p("M60 39Q72 32 98 32Q126 32 148 31Q134 41 116 44Q86 48 60 39Z", "#fffefb")
+art("milk-jug", 190, 206, o, 60, 0.36)
 
-# The Room's own cup and saucer, larger; steam is separate because it moves.
-o = shade(152, 176, 124, 34) + e(136, 164, 122, 38, CREAM_D) + e(136, 157, 120, 37, PAPER) + e(136, 160, 76, 21, CREAM_D)
-o += s("M196 58Q276 40 262 96Q256 124 200 118", CREAM_D, 25) + s("M196 54Q264 40 254 92Q248 112 200 108", PAPER, 15)
-o += p("M48 54Q48 158 132 164Q218 160 218 54Z", CREAM) + p("M196 54H218Q218 160 132 164Q92 160 72 134Q190 150 196 54Z", CREAM_D)
-o += e(133, 54, 85, 28, PAPER) + e(133, 57, 71, 20, "#8a4f22") + e(130, 59, 66, 16, "#b9732e") + e(112, 54, 38, 7, "#e0a052")
-o += s("M68 82Q70 118 92 138", "#ffffff", 9)
-art("cup", 290, 216, o, 14, 0.5)
-
-o = shade(126, 128, 100, 24) + e(116, 122, 98, 27, COB_D) + e(116, 116, 97, 26, COB_L) + e(116, 118, 62, 15, COB)
-o += s("M168 38Q226 32 214 72Q208 92 166 88", COB_D, 18) + s("M168 36Q216 32 208 68Q204 82 168 80", COB_L, 9)
-o += p("M48 36Q50 116 114 120Q180 116 182 36Z", COB_L) + p("M162 36H182Q180 116 114 120Q84 118 68 98Q154 108 162 36Z", COB)
-o += e(115, 36, 67, 21, PAPER) + e(115, 40, 55, 14, "#8a4f22") + e(112, 41, 50, 11, "#b9732e") + e(98, 38, 26, 4, "#e0a052") + s("M64 56Q66 84 82 100", "#c5d6f7", 7)
-art("cup-guest", 236, 160, o, 14, 0.45)
-
-# A round teapot under a knob lid, in the pot's yellow.
-Y, YL, YD, YDD = "#f2bd3a", "#fbdc7c", "#d3942a", "#a86e1d"
-o = shade(206, 262, 158, 30) + s("M296 116Q392 92 374 178Q358 230 280 214", YDD, 30) + s("M296 112Q382 94 366 172Q352 216 284 206", YD, 17)
-o += p("M106 190Q54 176 44 122Q38 96 12 92L22 70Q66 70 78 108Q86 140 120 140Z", YD) + p("M100 172Q64 158 56 120Q48 92 22 86L24 74Q60 78 70 112Q80 142 112 146Z", YL)
-body = "M86 152Q88 72 196 70Q306 72 308 156Q308 250 236 268H156Q86 248 86 152Z"
-o += solid(body, Y, p("M250 60H330V280H200Q300 220 250 60Z", YD) + p("M96 150Q100 92 168 82Q124 116 118 180Q100 180 96 150Z", YL) + e(196, 184, 46, 40, PAPER) + e(196, 184, 38, 32, CREAM))
-o += s("M196 208V176M196 192Q178 190 174 172Q194 172 196 190M196 186Q212 184 218 166Q200 166 196 182", "#2f7450", 6)
-o += p("M118 84Q124 44 196 42Q270 44 276 84Q196 104 118 84Z", Y) + p("M240 50Q272 60 276 84Q240 94 212 94Q248 80 240 50Z", YD) + s("M134 76Q144 56 178 52", YL, 8)
-o += s("M116 86Q196 108 278 86", YDD, 6) + e(196, 32, 20, 18, YD) + e(192, 27, 13, 11, YL) + r(152, 262, 88, 10, YDD, 4)
-art("teapot", 400, 296, o, 30, 0.6)
-
-# Biscuits for the visitor.
-o = shade(140, 92, 122, 34) + e(130, 82, 124, 38, "#5c9785") + e(130, 74, 122, 36, "#b5dfce") + e(130, 76, 88, 23, "#8cc3b1")
-def biscuit(x, y, rx, ry, rot):
-    b = e(x, y + 8, rx, ry, WOOD_D, rot) + e(x, y, rx, ry, "#dca45e", rot) + e(x - 4, y - 3, rx * .8, ry * .72, "#ebbd7c", rot)
-    for dx, dy in [(-.45, -.1), (.1, -.4), (.42, .15), (-.1, .35)]:
-        b += e(x + dx * rx, y + dy * ry, 5.5, 4, "#74451f")
-    return b
-o += biscuit(92, 66, 46, 21, -5) + biscuit(168, 70, 46, 21, 7) + biscuit(130, 44, 46, 21, -3)
-art("biscuits", 270, 134, o, 12, 0.42)
+# What runs from the spout.
+for n, (dark, light) in {"pour-tea": ("#a9591f", "#dc9440"), "pour-milk": ("#e9dcc4", "#fffefb")}.items():
+    art(n, 26, 220, s("M13 8V212", dark, 14) + s("M10 10V210", light, 6), 88, 0.4)
 
 for n, d in {"steam-a": "M40 176C8 140 74 116 44 78C22 48 58 34 46 10", "steam-b": "M44 176C76 142 12 112 42 78C66 50 30 36 40 12"}.items():
     art(n, 88, 188, s(d, "#fffdf2", 17), 88, 0.4)

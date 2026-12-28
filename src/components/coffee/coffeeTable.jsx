@@ -5,11 +5,13 @@ import { motion } from 'framer-motion'
 import { brush } from '@/app/fonts'
 import Drawing from '@/components/gouache/drawing'
 import { roomLightAt } from '@/components/room/roomLight'
+import TeaThings from './teaThings'
 import './coffee.css'
 
 const art = (name) => `/paint/coffee/${name}.webp`
 
 const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+const ADDRESS = 'https://formsubmit.co/rainryy@gmail.com'
 const POSTING = 2300 // the letter folded away, sealed and off: see coffee.css
 
 /* eslint-disable @next/next/no-img-element */
@@ -44,15 +46,32 @@ function Sunlight() {
   )
 }
 
+// The same letter to the same address, without leaving the table. Anything but
+// a clear yes (it answers 200 to refusals too) counts as not delivered.
+async function deliver(form) {
+  try {
+    const answer = await fetch(ADDRESS.replace('.co/', '.co/ajax/'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(Object.fromEntries(new FormData(form))),
+      signal: AbortSignal.timeout(15000),
+    })
+    return String((await answer.json()).success) === 'true'
+  } catch {
+    return false
+  }
+}
+
 // Contact, at the coffee table. The letter waits in an envelope, comes up once
-// the visitor has arrived, and goes back in to be posted.
+// the visitor has arrived, and goes back in to be posted. Then there is tea.
 export default function CoffeeTable() {
-  // sealed, open, posting
+  // sealed, open, posting, sent; and returning: sealed, for another letter
   const [phase, setPhase] = useState('sealed')
   const [message, setMessage] = useState('')
   const [email, setEmail] = useState('')
   const [chirp, setChirp] = useState(false)
   const form = useRef(null)
+  const note = useRef(null)
   const timer = useRef(0)
 
   useEffect(() => {
@@ -75,13 +94,28 @@ export default function CoffeeTable() {
     }
   }, [])
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     if (phase !== 'open') return
     document.activeElement?.blur()
+    const delivered = deliver(form.current)
     setPhase('posting')
-    timer.current = setTimeout(() => form.current.submit(), still() ? 0 : POSTING)
+    await new Promise((done) => (timer.current = setTimeout(done, still() ? 0 : POSTING)))
+    if (await delivered) {
+      setMessage('')
+      setPhase('sent')
+    } else {
+      // formsubmit wants something from the visitor (its captcha, for one), or
+      // could not be reached: go to its own page, as the form always did
+      form.current?.submit()
+    }
   }
+  useEffect(() => {
+    if (phase === 'sent') note.current?.focus({ preventScroll: true })
+    if (phase !== 'returning') return
+    const opening = setTimeout(() => setPhase('open'), still() ? 0 : 450)
+    return () => clearTimeout(opening)
+  }, [phase])
   const locked = phase !== 'open'
 
   return (
@@ -120,16 +154,13 @@ export default function CoffeeTable() {
               ))}
             </h1>
           </div>
-          <p className="ct-invite">Pull up a chair, the tea is still hot.</p>
           <Layer name="table" />
-          <Layer name="teapot" />
-          <Layer name="biscuits" />
           <div className="ct-post">
             <span className="ct-envelope-shadow" />
             <Layer name="envelope-back" />
             <div className="ct-slot">
               <div className="ct-letter gouache-paper" inert={locked}>
-                <form ref={form} id="letter" className="ct-form" action="https://formsubmit.co/rainryy@gmail.com" method="POST" onSubmit={handleSubmit}>
+                <form ref={form} id="letter" className="ct-form" action={ADDRESS} method="POST" onSubmit={handleSubmit}>
                   <label htmlFor="letter-message">Dear Rain,</label>
                   <textarea id="letter-message" name="message" value={message} onChange={(e) => setMessage(e.target.value)} />
                   <label htmlFor="letter-email">My email address is:</label>
@@ -156,12 +187,16 @@ export default function CoffeeTable() {
               {chirp && 'Doodled by Rain. Proudly flightless.'}
             </p>
           </div>
-          <div className="ct-tea" data-steam-from>
-            <Layer name="steam-a" />
-            <Layer name="steam-b" />
-            <Layer name="cup" />
-          </div>
-          <Layer name="cup-guest" />
+          <TeaThings post={phase !== 'sent'} />
+          {phase === 'sent' && (
+            <div ref={note} className="ct-sent" role="status" tabIndex={-1}>
+              <strong className={brush.className}>On its way!</strong>
+              <p>Tap the teapot or the milk jug, and move the cups around.</p>
+              <button type="button" onClick={() => setPhase('returning')} className="gouache-button gouache-white">
+                Write another
+              </button>
+            </div>
+          )}
         </div>
         <p className="ct-foot">© {new Date().getFullYear()} Rain Ruan @ Chill Otters. All rights reserved.</p>
       </div>
