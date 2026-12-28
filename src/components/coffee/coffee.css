@@ -176,8 +176,9 @@
   .ct-wall { background-image: url('/paint/room/room-tall.webp'); background-size: max(190vw, 98svh) auto; background-position-y: calc(100% + max(190vw, 98svh) * 930 / 800); }
   .ct-floor { background-image: url('/paint/room/room-tall.webp'); background-size: max(190vw, 98svh) auto; background-position-y: calc(max(190vw, 98svh) * -620 / 800); }
   .ct-sunlight { left: 2%; top: 22%; width: 60%; height: 74%; }
-  .ct-rug { --iw: 720; --x: -165; --y: 554; }
-  .ct-table { --iw: 720; --x: -165; --y: 544; }
+  /* the rug shows behind the table, whose far edge is dark against the floor */
+  .ct-rug { --iw: 900; --x: -255; --y: 494; }
+  .ct-table { --iw: 720; --x: -165; --y: 544; filter: drop-shadow(0 calc(-3 * var(--u)) 0 #9d6330); }
   /* out of sight behind the open letter, there before and after */
   .ct-chair { left: calc(178 * var(--u)); top: calc(350 * var(--u)); width: calc(190 * var(--u)); }
   .ct-portrait { left: calc(20 * var(--u)); top: calc(124 * var(--u)); width: calc(156 * var(--u)); }
