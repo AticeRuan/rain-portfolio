@@ -139,7 +139,8 @@ export default function RoomExplorer() {
       } finally {steam.remove()}
     }
     if(!mounted.current)return
-    setInstant(false);markBusy(false);roomButton.current?.focus({preventScroll:true})
+    // drawn first: a button still disabled cannot take the focus
+    flushSync(()=>{setInstant(false);markBusy(false)});roomButton.current?.focus({preventScroll:true})
     if(location.hash!=='#room')leave()
   }
   const leave=async ()=>{
@@ -171,7 +172,7 @@ export default function RoomExplorer() {
       }
     } finally {home?.end();steam?.remove()}
     if(!mounted.current)return
-    setAway(false);setTarget(null);markBusy(false);homeButton.current?.focus({preventScroll:true})
+    flushSync(()=>{setAway(false);setTarget(null);markBusy(false)});homeButton.current?.focus({preventScroll:true})
     if(location.hash==='#room')enter()
   }
   useEffect(()=>{

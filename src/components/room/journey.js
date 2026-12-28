@@ -48,12 +48,17 @@ export function potIn(selectors) {
 let leaving = false
 export async function goToRoom(router, piece) {
   if (leaving || under) return
-  if (!canSteam()) return router.push('/#room')
+  // the home page waits behind the room, at its very beginning
+  const go = () => {
+    window.scrollTo({ top: 0, behavior: 'instant' })
+    router.push('/#room', { scroll: false })
+  }
+  if (!canSteam()) return go()
   leaving = true
   const steam = raiseSteam(potIn('[data-steam-from]'))
   await steam.covered
   leaving = false
-  handOn(steam, piece, 'room', () => router.push('/#room'))
+  handOn(steam, piece, 'room', go)
 }
 
 // A page that was reached through the steam: once its pictures are ready it
