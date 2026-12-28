@@ -9,7 +9,7 @@ import './coffee.css'
 
 const art = (name) => `/paint/coffee/${name}.webp`
 export const coffeeArt = [
-  'table', 'rug', 'chair-back', 'chair-front', 'envelope-back', 'envelope-front', 'envelope-flap',
+  'table', 'rug', 'chair-back', 'chair-front', 'sheep-body', 'sheep-front', 'frame', 'frame-back', 'envelope-back', 'envelope-front', 'envelope-flap',
   'seal', 'cup', 'cup-guest', 'teapot', 'biscuits', 'steam-a', 'steam-b',
 ].map(art)
 
@@ -50,8 +50,9 @@ function Sunlight() {
 
 // Contact, at the coffee table. The letter waits in an envelope, comes up once
 // the visitor has arrived (`arrived`), and goes back in to be posted.
+// `framed` hangs the sheep on the wall instead of seating it (Rain to choose).
 // `post` sends the form; without it the form goes to its own address.
-export default function CoffeeTable({ arrived = true, post }) {
+export default function CoffeeTable({ arrived = true, post, framed = false }) {
   // sealed, open, posting, posted
   const [phase, setPhase] = useState('sealed')
   const [message, setMessage] = useState('')
@@ -95,7 +96,7 @@ export default function CoffeeTable({ arrived = true, post }) {
   const locked = phase !== 'open'
 
   return (
-    <div className="coffee-scene" data-phase={phase}>
+    <div className={framed ? 'coffee-scene ct-framed' : 'coffee-scene'} data-phase={phase}>
       <div className="ct-wall">
         <Sunlight />
       </div>
@@ -105,11 +106,22 @@ export default function CoffeeTable({ arrived = true, post }) {
           <Layer name="rug" />
           <div className="ct-chair">
             <Layer name="chair-back" />
-            <Drawing name="sheep" className="ct-sheep" />
+            {/* the drawing ends at the shoulders: the body is painted to it */}
+            {!framed && <Layer name="sheep-body" />}
+            {!framed && <Drawing name="sheep" className="ct-sheep" />}
             <Layer name="chair-front" />
-            {/* its words again, in front of the chair's arm */}
-            <Drawing name="sheep" className="ct-sheep ct-sheep-words" />
+            {!framed && <Layer name="sheep-front" />}
+            {/* its words again, in front of the chair */}
+            {!framed && <Drawing name="sheep" className="ct-sheep ct-sheep-words" />}
           </div>
+          {framed && (
+            <div className="ct-portrait">
+              <Layer name="frame-back" />
+              <Drawing name="sheep" className="ct-sheep" />
+              <Layer name="frame" />
+              <Drawing name="sheep" className="ct-sheep ct-sheep-words" />
+            </div>
+          )}
           <div className="ct-title">
             <h1 aria-label="Say Hello!">
               {'Say Hello!'.split('').map((letter, index) => (
@@ -167,7 +179,7 @@ export default function CoffeeTable({ arrived = true, post }) {
             <Layer name="steam-b" />
             <Layer name="cup" />
           </div>
-          <Layer name="cup-guest" />
+          {framed && <Layer name="cup-guest" />}
           {phase === 'posted' && (
             <div className="ct-sent" role="status">
               <strong className={brush.className}>On its way!</strong>

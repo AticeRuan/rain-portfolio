@@ -31,17 +31,24 @@
 
 .ct-rug { --iw: 1590; --x: -75; --y: 400; }
 .ct-table { --iw: 1235; --x: 102; --y: 440; }
-.ct-teapot { --iw: 262; --x: 958; --y: 482; }
+.ct-teapot { --iw: 250; --x: 908; --y: 500; }
 .ct-biscuits { --iw: 172; --x: 712; --y: 478; }
 .ct-near > .ct-cup-guest { --iw: 150; --x: 1010; --y: 660; }
 
-.ct-chair { position: absolute; left: calc(950 * var(--u)); top: calc(188 * var(--u)); width: calc(480 * var(--u)); aspect-ratio: 536 / 612; }
+.ct-chair { position: absolute; left: calc(952 * var(--u)); top: calc(206 * var(--u)); width: calc(480 * var(--u)); aspect-ratio: 536 / 612; }
 .ct-chair img { inset: 0; width: 100%; }
-.drawing.ct-sheep { position: absolute; width: 72%; left: 13%; top: 4%; }
+.drawing.ct-sheep { position: absolute; width: 72%; left: 18%; top: -11.4%; }
+/* the cut edge of the drawing melts into the painted sweater */
+.ct-chair .ct-sheep .part-base { mask: linear-gradient(#000 86%, #0000 95%); }
+.ct-portrait { position: absolute; left: calc(985 * var(--u)); top: calc(116 * var(--u)); width: calc(292 * var(--u)); aspect-ratio: 400 / 350; }
+.ct-portrait img { inset: 0; width: 100%; }
+.ct-portrait .drawing.ct-sheep { width: 92%; left: 12%; top: 10%; }
+.ct-portrait .ct-sheep:not(.ct-sheep-words) { clip-path: inset(-20% -20% 5% -20%); }
+.ct-framed .ct-chair { left: calc(1010 * var(--u)); top: calc(330 * var(--u)); width: calc(400 * var(--u)); }
 .ct-sheep:not(.ct-sheep-words) .part-bubble, .ct-sheep-words .part-base { display: none; }
 
 .ct-title { position: absolute; left: calc(682 * var(--u)); top: calc(96 * var(--u)); }
-.ct-title h1 { font-size: calc(84 * var(--u)); line-height: 1; white-space: pre; }
+.ct-title h1 { font-size: calc(78 * var(--u)); line-height: 1; white-space: pre; }
 .ct-invite { position: absolute; left: calc(690 * var(--u)); top: calc(212 * var(--u)); width: calc(236 * var(--u)); font-size: max(14px, 25 * var(--u)); line-height: 1.4; text-align: center; transform: rotate(-3deg); text-wrap: balance; }
 
 /* ---- the envelope and the letter in it */
@@ -134,7 +141,9 @@
   .ct-teapot { display: none; }
   .ct-biscuits { --iw: 98; --x: 42; --y: 706; }
   .ct-near > .ct-cup-guest { --iw: 74; --x: 158; --y: 716; }
-  .ct-chair { left: calc(152 * var(--u)); top: calc(98 * var(--u)); width: calc(232 * var(--u)); }
+  .ct-chair { left: calc(152 * var(--u)); top: calc(134 * var(--u)); width: calc(232 * var(--u)); }
+  .ct-framed .ct-chair { display: none; }
+  .ct-portrait { left: calc(204 * var(--u)); top: calc(112 * var(--u)); width: calc(162 * var(--u)); }
   .ct-title { left: calc(18 * var(--u)); top: calc(76 * var(--u)); width: auto; }
   .ct-title h1 { font-size: calc(46 * var(--u)); }
   .ct-invite { left: calc(18 * var(--u)); top: calc(130 * var(--u)); width: calc(140 * var(--u)); font-size: calc(15 * var(--u)); text-align: left; transform: none; }

@@ -30,32 +30,78 @@ for d in ["M70 170Q330 88 640 116T1220 158", "M54 214Q360 160 700 186T1244 214",
 o += s("M548 238Q620 216 700 236Q632 262 548 238Z", "#c99158", 4) + s("M82 128Q250 48 560 26", "#f6d9a8", 7)
 art("table", 1300, 640, o, 4, 1.05)
 
-# The armchair of the Room at twice its size, in two layers: the sheep sits
-# between them, with a blanket over its lap.
+# The armchair of the Room at twice its size, in two layers, and between and
+# over them the rest of the sheep: Rain's drawing ends at the shoulders. The
+# body is new, in the drawing's own colours and ink line; the drawing is not
+# changed. All four share one canvas.
 back = s("M88 500L62 592M410 500L436 592", WOOD_DD, 28)
-back += p("M80 128Q84 26 234 22Q392 14 446 126L478 356H44Z", "#528c80")
-back += p("M110 132Q110 44 234 48Q356 44 406 130L424 328H74Z", "#8ebeb0")
-back += p("M124 160Q128 74 238 72Q346 72 384 148L398 300H104Z", "#a8cfc0")
+back += p("M80 128Q84 26 234 22Q392 14 446 126L478 420H44Z", "#528c80")
+back += p("M110 132Q110 44 234 48Q356 44 406 130L424 400H74Z", "#8ebeb0")
+back += p("M124 160Q128 74 238 72Q346 72 384 148L398 380H104Z", "#a8cfc0")
 back += s("M132 150Q142 92 220 86", MINT_L, 7)
+back += p("M96 392Q264 366 432 392L446 456Q264 474 84 456Z", "#c0dfcf") + p("M84 450Q264 470 446 450L442 540H90Z", "#8eb6a5")
+back += s("M96 470Q264 486 434 470", "#6a9c8d", 5)
 art("chair-back", 536, 612, back, 65, 0.85)
 
-arms = p("M36 272Q36 208 96 210Q150 214 150 276L146 540H86Q36 528 36 464Z", "#70aa9a")
-arms += p("M386 540L372 278Q362 210 422 210Q488 208 494 278V464Q492 526 436 540Z", "#70aa9a")
-arms += p("M120 226Q150 236 150 276L146 540H122Z", "#528c80") + p("M462 224Q492 238 494 278V464Q492 526 436 540H440Q466 500 462 224Z", "#528c80")
-arms += s("M58 280Q64 236 104 238M404 238Q444 234 462 270", MINT_L, 8)
-lap = "M118 330Q150 292 262 296Q380 292 408 332L432 520Q264 566 96 522Z"
-blanket = ""
-for i in range(6):
-    blanket += s(f"M{120 + i * 60} 280Q{112 + i * 63} 420 {92 + i * 70} 570", PAPER if i % 2 else RED_D, 13)
-for y in [336, 398, 460, 518]:
-    blanket += s(f"M90 {y + 12}Q262 {y - 14} 440 {y + 12}", CREAM if y != 398 else RED_D, 11)
-arms += solid(lap, CORAL, blanket + p("M330 280H450V570H380Q390 420 330 280Z", "#b3231f", 'opacity=".25"'))
-arms += s("M124 330Q160 300 262 303Q372 300 402 332", CORAL_L, 7)
-for i in range(17):
-    x = 98 + i * 20.8
-    y = 522 + 26 * (1 - ((x - 264) / 168) ** 2)
-    arms += s(f"M{x} {y - 6}l{(x - 264) * .02} 26", CREAM_D, 6)
+arms = p("M36 346Q36 284 96 286Q150 290 150 350L146 540H86Q36 528 36 464Z", "#70aa9a")
+arms += p("M386 540L380 352Q372 286 426 286Q488 284 494 352V464Q492 526 436 540Z", "#70aa9a")
+arms += p("M120 300Q150 312 150 350L146 540H122Z", "#528c80") + p("M462 298Q492 312 494 352V464Q492 526 436 540H440Q466 500 462 298Z", "#528c80")
+arms += s("M58 352Q64 312 104 312M410 314Q446 308 464 344", MINT_L, 8)
 art("chair-front", 536, 612, arms, 65, 0.7)
+
+KNIT, KNIT_D, KNIT_L, INKED, BLUE, BLUE_D, HOOF = "#d67662", "#b9594a", "#e58d78", "#4b2f2b", "#3a3f9a", "#2a2e78", "#2d2a30"
+
+
+def inked(d, base, inside=""):
+    return solid(d, base, inside) + s(d, INKED, 2.6)
+
+
+# torso
+o = inked("M172 196Q152 200 138 218Q138 300 142 402Q262 428 384 402Q388 300 386 212Q376 200 354 194Q262 222 172 196Z", KNIT,
+          p("M340 170H400V420H330Q366 300 340 170Z", KNIT_D) + p("M150 200Q160 300 158 400H176Q184 290 178 190Z", KNIT_L)
+          + s("M236 236Q240 320 234 408M292 236Q298 320 296 408", KNIT_D, 2.4))
+o += s("M142 386Q262 410 384 386", INKED, 2.6)
+for i in range(13):
+    x = 154 + i * 18.6
+    o += s(f"M{x} {389 + 7 * (1 - ((x - 264) / 120) ** 2)}v13", INKED, 2)
+art("sheep-body", 536, 612, o, 70, 0.42)
+
+# sleeves, a mug held in both hooves, and the legs over the edge of the seat
+def wool(cx, top, bottom, w):
+    d = f"M{cx - w} {top}"
+    n = 5
+    step = (bottom - top) / n
+    for i in range(n):
+        d += f"q-13 {step / 2} 0 {step}"
+    d += f"q{w} 14 {2 * w} 0"
+    for i in range(n):
+        d += f"q13 -{step / 2} 0 -{step}"
+    return d + f"Q{cx} {top - 34} {cx - w} {top}Z"
+
+
+o = ""
+for cx in (208, 322):
+    o += inked(f"M{cx - 25} 540H{cx + 25}Q{cx + 38} 586 {cx + 32} 592H{cx + 3}L{cx} 576L{cx - 3} 592H{cx - 32}Q{cx - 38} 586 {cx - 25} 540Z", HOOF)
+    d = wool(cx, 424, 548, 34)
+    o += inked(d, BLUE, p(f"M{cx + 12} 380H{cx + 70}V580H{cx + 6}Z", BLUE_D) + s(f"M{cx - 20} 440q-6 40 2 84", "#5a60bd", 8))
+o += inked("M144 201Q113 212 104 252Q96 296 106 326Q122 346 158 342Q206 340 242 344L246 306Q200 304 160 296Q158 250 156 220Z", KNIT,
+           p("M98 316Q130 330 250 326V360H98Z", KNIT_D) + s("M122 238Q112 274 118 304", KNIT_L, 9))
+o += inked("M384 200Q412 212 420 250Q430 296 420 326Q404 346 368 342Q322 340 290 344L286 306Q330 304 366 296Q368 250 370 218Z", KNIT,
+           p("M280 324Q400 330 430 300V360H280Z", KNIT_D) + p("M404 220Q440 280 414 340L398 300Q408 260 394 216Z", KNIT_D))
+for x0, x1 in ((232, 248), (284, 300)):
+    o += inked(f"M{x0} 302L{x1} 302L{x1} 348L{x0} 348Z", KNIT_L) + s(f"M{x0 + 5} 306V344M{x0 + 11} 306V344", INKED, 1.6)
+mug = "M236 272Q237 344 244 350Q266 358 288 350Q295 344 296 272Z"
+o += inked(mug, COB_L, p("M278 260H300V360H272Z", COB) + s("M246 288Q247 318 250 336", "#c5d6f7", 6))
+o += e(266, 272, 30, 9, PAPER) + e(266, 273, 24, 6, "#9a5a28") + s("M236 272A30 9 0 0 0 296 272A30 9 0 0 0 236 272", INKED, 3)
+o += inked("M242 300Q258 294 262 304Q265 324 260 340Q254 352 242 347Z", HOOF) + inked("M290 300Q276 294 272 304Q269 324 274 340Q280 352 290 347Z", HOOF) + s("M247 308Q253 304 256 310M286 308Q281 304 278 310", "#7d7884", 3)
+art("sheep-front", 536, 612, o, 70, 0.36)
+
+# A picture frame for the sheep, the other way to seat it.
+art("frame-back", 400, 350, r(24, 24, 352, 302, "#b5dfce") + e(180, 190, 130, 118, "#cbe9dd"), 40, 0.8)
+o = f'<path fill-rule="evenodd" fill="{WOOD_D}" d="M6 8H394V344H6ZM40 42V310H360V42Z"/>'
+o += f'<path fill-rule="evenodd" fill="{WOOD}" d="M6 8H390V338H6ZM34 36V312H362V36Z"/>'
+o += s("M14 16H380M14 16V326", WOOD_L, 7) + s("M36 312H362V38", WOOD_DD, 5) + s("M34 36L10 12M362 36L388 12M34 312L10 336M362 312L388 338", WOOD_DD, 3)
+art("frame", 400, 350, o, 5, 0.5)
 
 # An envelope standing open: the back with its flap up, and the pocket in front.
 PAP, PAP_L, PAP_D, PAP_DD = "#f0d9ab", "#f9ebcb", "#dbbd86", "#bf9a60"
