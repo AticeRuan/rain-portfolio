@@ -1,0 +1,270 @@
+'use client'
+
+import { useEffect, useRef } from 'react'
+import Image from 'next/image'
+import Link from 'next/link'
+import { brush } from '@/app/fonts'
+import Circle from '@/components/svg/circle'
+import Drawing from '@/components/gouache/drawing'
+import DeskScene from '@/components/gouache/deskScene'
+import SkyScene from '@/components/gouache/skyScene'
+import PortfolioItem from '@/components/PortfolioItem'
+import useRead from '@/hooks/useRead'
+import { createDirector } from './director'
+import './kitchen.css'
+
+// A painted layer. `s` is its name on the stage ("spud#fly1" is one more copy
+// of spud); it is fetched when the story comes within reach of beat `from`.
+const Paint = ({ s, from = 0 }) => (
+  // eslint-disable-next-line @next/next/no-img-element
+  <img data-s={s} data-from={from} data-src={`/paint/kitchen/${s.split('#')[0]}.webp`} alt="" draggable={false} />
+)
+const paints = (from, names) => names.map((s) => <Paint key={s} s={s} from={from} />)
+const copies = (name, n) => Array.from({ length: n }, (_, i) => `${name}${i}`)
+
+const Counter = () => (
+  <div className="kitchen-counter">
+    <span className="counter-surface"></span>
+    <span className="counter-front"></span>
+  </div>
+)
+
+const Words = ({ id, title, sub }) => (
+  <div className="kitchen-words">
+    <h2 data-s={id} className={brush.className}>
+      {title}
+    </h2>
+    {sub && <p data-s={`${id}-sub`}>{sub}</p>}
+  </div>
+)
+
+const about = [
+  'By day, I work with data, write code and solve problems.',
+  "At home, I'm a mum of two.",
+  "You'll often find me in the kitchen, cooking up something new.",
+  'I love growing things.',
+  'I play the ukulele, guitar and piano, and sometimes write songs of my own.',
+  'I enjoy capturing the little things in life.',
+  "And exploring places I've never been.",
+]
+
+// what each bottle is labelled with; the jug gets the point of the scene
+const tools = [
+  ['oil-tall', 'AI'],
+  ['jar-herb', 'React'],
+  ['tin', 'Python'],
+  ['oil-clear', 'SQL'],
+  ['jar-chilli', 'Cloud'],
+  ['mill', 'CSS'],
+  ['jug', 'The right tool for the job.'],
+]
+const Bottle = ({ name, text }) => (
+  <div data-s={name} className={`kitchen-bottle bottle-${name}`}>
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    <img data-from={13} data-src={`/paint/kitchen/${name}.webp`} alt="" draggable={false} />
+    <span className={brush.className}>{text}</span>
+  </div>
+)
+
+const kinds = { development: 'Development', design: 'Design', media: 'Media production' }
+const LatestProjects = ({ onFocus, onChange }) => {
+  const { data, loading, error, refetch } = useRead()
+  const latest = [...data].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 3)
+  useEffect(onChange, [data, error, loading, onChange])
+  return (
+    <div data-s="projects" className="kitchen-projects" onFocus={onFocus}>
+      <div className="kitchen-cards">
+        {latest.map((project) => (
+          <PortfolioItem
+            key={project._id}
+            data={project}
+            card={(open) => (
+              <button type="button" className="kitchen-card gouache-paper" onClick={open}>
+                <span className="card-cover">
+                  {project.category !== 'media' && project.img ? (
+                    <Image src={project.img} alt="" fill sizes="(max-width: 767px) 45vw, 30vw" />
+                  ) : (
+                    <span className="card-media" aria-hidden="true">
+                      ▶
+                    </span>
+                  )}
+                </span>
+                <span className="card-words">
+                  <strong>{project.title}</strong>
+                  <small>{kinds[project.category]}</small>
+                  <span>{project.desc}</span>
+                </span>
+              </button>
+            )}
+          />
+        ))}
+        {!latest.length && (
+          <div className="kitchen-card kitchen-card-note gouache-paper" role="status">
+            {loading ? (
+              <p>Getting the latest projects…</p>
+            ) : error ? (
+              <>
+                <p>Couldn&apos;t load the latest projects.</p>
+                <button className="gouache-button gouache-white" onClick={refetch}>
+                  Try again
+                </button>
+              </>
+            ) : (
+              <p>Explore my work in the portfolio.</p>
+            )}
+          </div>
+        )}
+      </div>
+      <Link data-s="all-projects" href="/portfolio" className={`kitchen-all ${brush.className}`}>
+        View all projects
+        <svg viewBox="0 0 54 26" aria-hidden="true">
+          <path d="M3 15C16 8 30 9 48 13M36 4C41 8 45 11 50 13C45 15 40 18 37 23" />
+        </svg>
+      </Link>
+    </div>
+  )
+}
+
+const Talk = () => (
+  <div className="kitchen-talk-hold">
+    <div
+      id="lets-talk"
+      className="portfolio-talk kitchen-talk w-full min-h-screen flex flex-col gap-16 items-center justify-center text-center"
+    >
+      <SkyScene />
+      <h1 className={`portfolio-talk-title relative font-semibold text-4xl mx-10 md:text-7xl ${brush.className}`}>
+        Let&apos;s talk about your project!
+      </h1>
+      <div className="portfolio-talk-circle relative lg:-my-20">
+        <Circle />
+        <Link
+          className="gouache-big-magnet w-32 h-32 md:w-52 md:h-52 lg:w-[42%] lg:h-[42%] lg:text-2xl absolute top-0 left-0 right-0 bottom-0 m-auto font-bold flex items-center justify-center z-30"
+          href="/contact"
+        >
+          Email me
+        </Link>
+      </div>
+    </div>
+    <div className="kitchen-talk-pause"></div>
+  </div>
+)
+
+// The home page after (and behind) its opening: one stage that stays put
+// while the document scrolls. `director.js` moves everything on it from the
+// scroll position; React only renders it once.
+const KitchenStory = ({ children }) => {
+  const root = useRef(null)
+  const director = useRef(null)
+  const relayout = useRef(() => director.current?.layout())
+  useEffect(() => {
+    director.current = createDirector(root.current)
+    return () => director.current.destroy()
+  }, [])
+
+  return (
+    <div className="kitchen-home" ref={root}>
+      <div className="kitchen-wall" aria-hidden="true">
+        <svg data-s="light" viewBox="0 0 100 100" width="150" height="150" preserveAspectRatio="none">
+          <path fill="#fde58e" />
+        </svg>
+      </div>
+      <div data-s="probe" className="kitchen-probe" aria-hidden="true"></div>
+
+      <div className="kitchen-stage">
+        <div data-s="desk" className="kitchen-desk">
+          <DeskScene>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="desk-pots" src="/paint/kitchen/pots.webp" alt="" loading="lazy" />
+          </DeskScene>
+        </div>
+
+        {/* a little bit about me */}
+        <div className="about-strip">
+          <div aria-hidden="true">
+            {paints(0, ['about-laptop', 'boots', 'cooking', 'leaf-b', 'leaf-a', 'leaf-a#2', 'leaf-b#2', 'leaf-a#3', 'flower-pot'])}
+            {paints(3, ['guitar', 'ukulele', 'keys', ...copies('note#', 5), 'polaroid', 'polaroid#2', 'camera', 'hills'])}
+            <div className="about-van">
+              <Drawing name="campervan" />
+            </div>
+          </div>
+          {about.map((text) => (
+            <p key={text} className="about-copy">
+              {text}
+            </p>
+          ))}
+        </div>
+
+        {/* make things simpler; problem first */}
+        <div data-s="set-pasta" className="kitchen-set">
+          <Counter />
+          {tools.slice(0, 6).map(([name, text]) => (
+            <Bottle key={name} name={name} text={text} />
+          ))}
+          <div aria-hidden="true">{paints(10, ['plate'])}</div>
+        </div>
+        <canvas data-s="ink" className="kitchen-ink" aria-hidden="true"></canvas>
+        <div data-s="set-pasta-front" className="kitchen-set">
+          <div aria-hidden="true">{paints(10, ['nest', 'sauce', 'basil', 'gloss', 'oil'])}</div>
+          <Bottle name="jug" text={tools[6][1]} />
+          <Words id="simpler" title="Make things simpler." sub={<>Complex doesn&apos;t have to be complicated.</>} />
+          <Words id="problem" title="Problem first. Tool second." sub="Use technology with purpose." />
+        </div>
+
+        {/* automate; fresh out of the kitchen; create */}
+        <div data-s="set-pot" className="kitchen-set">
+          <Counter />
+          <div data-s="peel-group" aria-hidden="true">
+            {paints(17, ['machine-back', 'roller'])}
+            {paints(17, copies('spud#in', 5))}
+            {paints(17, copies('spud-peeled#in', 5))}
+            {paints(17, ['machine-front', 'wheel'])}
+            {paints(17, copies('peel-b#', 5))}
+            {paints(17, copies('spud-shadow#', 3))}
+          </div>
+          <div aria-hidden="true">
+            {paints(17, ['pot-back', 'soup'])}
+            {paints(17, copies('bubble#', 7))}
+            {paints(17, copies('spud-peeled#done', 3))}
+            {paints(17, copies('spud-peeled#out', 5))}
+          </div>
+          <LatestProjects onFocus={() => director.current?.showProjects()} onChange={relayout.current} />
+          <div aria-hidden="true">
+            {paints(17, copies('steam#', 3))}
+            {paints(17, ['pot-front', 'lid'])}
+          </div>
+          <div data-s="peel-group-2" aria-hidden="true">
+            {paints(17, ['hand-left', 'basket-back'])}
+            {paints(17, copies('heap', 7).map((n, i) => `${i % 2 ? 'spud-b' : 'spud'}#${n}`))}
+            {paints(17, ['basket-front', 'peel-pile'])}
+            {paints(17, copies('spud#fly', 5))}
+            {paints(17, ['spud#hand', 'spud-peeled#hand', 'hand-left-thumb', 'peel#live', 'hand-right'])}
+            {paints(17, copies('spud#next', 2))}
+            {paints(17, copies('peel#', 6))}
+          </div>
+          <Words id="boring" title="Automate the boring stuff." sub="So that you can just enjoy the fun part." />
+          <Words id="fresh" title="Fresh out of the kitchen." />
+          <Words id="curious" title="Create out of curiosity." sub="Sometimes, just because I want to." />
+        </div>
+
+        <div className="kitchen-words">
+          <h2 data-s="about-title" className={brush.className}>
+            A little bit about me.
+          </h2>
+        </div>
+      </div>
+
+      {children}
+      <div className="kitchen-run"></div>
+      <Talk />
+
+      <div className="kitchen-smoke" aria-hidden="true">
+        {Array.from({ length: 15 }, (_, i) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={i} data-from={26} data-src={`/paint/kitchen/smoke-${'abc'[i % 3]}.webp`} alt="" />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+export default KitchenStory

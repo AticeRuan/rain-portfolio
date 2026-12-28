@@ -1,25 +1,65 @@
 # Kitchen home: approved direction and implementation
 
-Development branch: feature/kitchen-home. Preview only, no production merge before Rain's approval.
+Round 2, branch `feature/kitchen-home-v2`, continued from `feature/kitchen-home`.
+Preview only: no production merge before Rain's approval. Rain's round 2 brief
+replaces the round 1 plan; the round 1 scenes (stirring machine, ingredients of
+imagination) are gone.
 
-- Preserve the original Developer / Designer / Rain Ruan opening and its scroll transforms, desk, existing fonts, gouache wall and palette. Do not add a slogan.
-- A quiet kitchen counter is the setting, not a kitchen simulation. Paintings remain the visual stars; do not add or publish unmarked source artwork.
-- One vertical document scroll controls a reversible horizontal introduction (work, mother of two, cooking, plants, playing ukulele/guitar/piano and songwriting, photography, travel). A red hand-drawn line connects the shots.
-- Simplicity: one line gathers into a knot, acquires golden pasta texture, untangles into one long strand, then winds into a raised nest in a plate. Not several parallel strands or a flat coil.
-- Purpose: technology jars have named labels; selected jar is only "The right tool for the job." It seasons the pasta; title precedes the short explanatory sentence.
-- Automation: soup, repetitive spoon stirring, simple automatic stirring mechanism takes over. Title precedes the short explanation.
-- Latest three projects dynamically sorted by createdAt from existing read-only API. Place after automation, before the finale. Link to Portfolio. No invented projects or media autoplay.
-- Curiosity: a pot of imagination, abstract ingredients, lid closes and opens, smoke fills the screen and disperses into the original Let's Talk scene (moved from Portfolio).
-- Keep the original Let's Talk title, artwork, lanes and rotating ring, contact link and existing footer. Preserve accessibility, responsive sizes and reduced-motion fallback.
-- No additional dependencies. CSS, SVG, native scroll progress, existing React and Framer Motion opening.
+## Rules
 
-Future scope (not redesigned this round): Portfolio = pantry; CV = recipe book; Contact = tea; Social links = fridge. Keep their current functionality and designs until separately approved.
+- Keep the opening (Developer / Designer / Rain Ruan, the desk, the laptop), the
+  fonts, the yellow wall, the mint and blue counter, and a lot of empty space.
+  No slogan, no real window, no shelves.
+- One vertical scrollbar. Everything new follows the scroll position, so it can
+  be stopped and run backwards. Nothing plays by itself; existing character
+  animations and Let's Talk keep their own.
+- All new art is painted by the List-to-Share program (`tools/kitchen-painting`).
+  Words are always real text. Never commit unmarked source artwork or its key.
+- No new dependencies, WebGL or video.
 
-## Review
-Inspect desktop, phone, tablet and short window. Review pasta nest, pacing, visual consistency and smoke transition in particular. Latest projects require the existing database or the supplied test fixtures.
+## Scenes (positions in beats, see `timeline.js`)
 
-## Local validation (28 Dec 2026)
-- Production build and lint/type checking passed using a dummy local MongoDB URI; no data was written.
-- Chromium at 1440×900, 390×844, 820×1180 and 1280×600: scroll progress, single horizontal extent, three newest projects from intercepted fixture data, closing link and reduced-motion fallback checked. No uncaught browser page errors.
-- No dependency changes; production-dependency npm audit returned zero vulnerabilities.
-- The real API and live images must be checked in Vercel Preview. The watercolour-like SVG food, masks and scene-to-scene pacing are a first visual iteration pending Rain's review.
+| Beats | Scene |
+| --- | --- |
+| 0 to 1.2 | Opening. The desk lowers; the red line starts at the laptop. |
+| 1.2 to 7 | A little bit about me: seven pictures, one unbroken line. |
+| 7 to 8.5 | The camera turns down after the line. |
+| 8.5 to 13.9 | Make things simpler: line, tangle, pasta, one strand, a nest on a plate. |
+| 13.9 to 18 | Problem first. Tool second: the plate shrinks, bottles rise, one seasons it. |
+| 18 to 24.6 | Automate the boring stuff: three potatoes by hand, five by machine. |
+| 24.7 to 29.8 | Fresh out of the kitchen: the three newest projects by `createdAt`. |
+| 29.9 to 32 | Create out of curiosity: the same pot, its lid, a rattle. |
+| 32.1 to 35.7 | Smoke fills the screen; Let's Talk takes its place behind it; the smoke clears. |
+
+The light on the wall changes slowly over the whole page: window, `</>`,
+database, cloud, cat, arrow, atom.
+
+## How it works
+
+- `kitchenStory.jsx` renders once. `director.js` reads the scroll position and
+  sets transforms and opacity itself, so scrolling never re-renders React.
+- The red line and the pasta are the same 961 points, drawn on one canvas with
+  painted tiles, then replaced by a painting of exactly the same nest.
+- Pictures are fetched about nine beats ahead of the camera.
+- `prefers-reduced-motion`: the page steps between finished still pictures and
+  Let's Talk follows without smoke.
+- The project cards can be reached with Tab; focusing one brings its scene up.
+
+## Not in this round
+
+Portfolio (pantry), CV (recipe book), Contact (tea) and social links (fridge)
+keep their current design. Let's Talk was moved from Portfolio to Home in round 1.
+
+## Checks (28 Dec 2026, local production build)
+
+- Lint, build and `npm run test:kitchen` pass. No dependency changes. `npm audit`:
+  nothing in production packages, one moderate advisory in a development-only
+  package (`semver`, below eslint) that was there before.
+- Chromium at 1920x950, 1440x900, 1366x650, 1280x600, 820x1180, 390x844,
+  393x645, 320x568 and 844x390: every scene looked at, no sideways or second scrollbar.
+- Fifteen positions give the same picture scrolling forwards and backwards.
+- Smoke covers every pixel from beat 33.5 until it clears, at six window sizes.
+- Three newest projects, details window, View all, Email me, keyboard order,
+  error with retry, empty list, reduced motion, arriving from another page.
+- Script time per frame while scrolling on a 390x844 screen: under 2 ms.
+- Not measured: frame rate on a real phone (the test machine has no GPU).

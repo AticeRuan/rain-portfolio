@@ -141,8 +141,18 @@ Project pins use a stable pseudorandom colour derived from each project's ID. Th
 
 
 ## Kitchen home (preview branch)
-See [HOME_REDESIGN.md](HOME_REDESIGN.md) for the approved storyboard, copy,
-motion constraints and the five-scene design direction. The new home uses a
-single native document scroll with scoped SVG/CSS scenes. The existing hero is
-retained; the existing portfolio invitation is relocated to Home. No additional
-runtime dependencies are required. Other page designs remain for a later round.
+
+The home page is one scroll-driven story: the opening, "A little bit about me",
+pasta, bottles, potatoes, the three newest projects, a pot, smoke, and then the
+existing Let's Talk section. [HOME_REDESIGN.md](HOME_REDESIGN.md) records the
+approved direction, what was built and how it was checked.
+
+- `src/components/kitchen/`: `timeline.js` is the running order, `director.js`
+  moves the layers from the scroll position, `noodle.js` is the red line and
+  pasta, `light.js` the light on the wall, `kitchenStory.jsx` the markup.
+- `public/paint/kitchen/`: the painted layers. They are made by
+  [`tools/kitchen-painting`](tools/kitchen-painting/README.md) from code, and
+  contain none of Rain's original drawings.
+- `npm run test:kitchen` checks the strand, the light and the running order.
+
+No extra runtime dependencies. Other pages keep their design for a later round.
