@@ -8,10 +8,6 @@ import { roomLightAt } from '@/components/room/roomLight'
 import './coffee.css'
 
 const art = (name) => `/paint/coffee/${name}.webp`
-export const coffeeArt = [
-  'table', 'rug', 'chair-back', 'chair-front', 'frame', 'frame-back', 'envelope-back', 'envelope-front', 'envelope-flap',
-  'seal', 'cup', 'cup-guest', 'teapot', 'biscuits', 'steam-a', 'steam-b',
-].map(art)
 
 const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const POSTING = 2300 // the letter folded away, sealed and off: see coffee.css
@@ -49,10 +45,9 @@ function Sunlight() {
 }
 
 // Contact, at the coffee table. The letter waits in an envelope, comes up once
-// the visitor has arrived (`arrived`), and goes back in to be posted.
-// `post` sends the form; without it the form goes to its own address.
-export default function CoffeeTable({ arrived = true, post }) {
-  // sealed, open, posting, posted
+// the visitor has arrived, and goes back in to be posted.
+export default function CoffeeTable() {
+  // sealed, open, posting
   const [phase, setPhase] = useState('sealed')
   const [message, setMessage] = useState('')
   const [email, setEmail] = useState('')
@@ -61,10 +56,15 @@ export default function CoffeeTable({ arrived = true, post }) {
   const timer = useRef(0)
 
   useEffect(() => {
-    if (!arrived) return
-    const opening = setTimeout(() => setPhase('open'), still() ? 0 : 350)
+    let opening = 0
+    const open = () => {
+      // Come through the room, the page is still under the steam: wait for it.
+      if (document.querySelector('.room-steam')) opening = setTimeout(open, 100)
+      else opening = setTimeout(() => setPhase('open'), still() ? 0 : 350)
+    }
+    open()
     return () => clearTimeout(opening)
-  }, [arrived])
+  }, [])
   // back from the page that confirms the letter: it is open again
   useEffect(() => {
     const back = (e) => e.persisted && setPhase('open')
@@ -80,17 +80,7 @@ export default function CoffeeTable({ arrived = true, post }) {
     if (phase !== 'open') return
     document.activeElement?.blur()
     setPhase('posting')
-    timer.current = setTimeout(() => {
-      if (post) {
-        post(new FormData(form.current))
-        setPhase('posted')
-      } else form.current.submit()
-    }, still() ? 0 : POSTING)
-  }
-  const again = () => {
-    setMessage('')
-    setPhase('sealed')
-    timer.current = setTimeout(() => setPhase('open'), 500)
+    timer.current = setTimeout(() => form.current.submit(), still() ? 0 : POSTING)
   }
   const locked = phase !== 'open'
 
@@ -101,7 +91,7 @@ export default function CoffeeTable({ arrived = true, post }) {
       </div>
       <div className="ct-floor" />
       <div className="ct-stage">
-        <div className="ct-near">
+        <div className="ct-near" data-scene-grow>
           <Layer name="rug" />
           <div className="ct-chair">
             <Layer name="chair-back" />
@@ -166,20 +156,12 @@ export default function CoffeeTable({ arrived = true, post }) {
               {chirp && 'Doodled by Rain. Proudly flightless.'}
             </p>
           </div>
-          <div className="ct-tea">
+          <div className="ct-tea" data-steam-from>
             <Layer name="steam-a" />
             <Layer name="steam-b" />
             <Layer name="cup" />
           </div>
           <Layer name="cup-guest" />
-          {phase === 'posted' && (
-            <div className="ct-sent" role="status">
-              <strong className={brush.className}>On its way!</strong>
-              <button type="button" onClick={again} className="gouache-button gouache-white">
-                Write another
-              </button>
-            </div>
-          )}
         </div>
         <p className="ct-foot">© {new Date().getFullYear()} Rain Ruan @ Chill Otters. All rights reserved.</p>
       </div>

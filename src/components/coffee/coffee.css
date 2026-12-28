@@ -6,9 +6,12 @@
   --env-x: 200; --env-y: 548; --env-w: 480;      /* the envelope, its pocket's top left */
   --letter-top: 205; --letter-in: 395; --kiwi-in: 338;
   position: relative; width: 100%; min-height: max(100svh, var(--h) * var(--u));
+  margin-top: -6rem; /* under the menu */
   overflow: hidden; color: #17352e; font-weight: 600;
   display: flex; align-items: flex-end; justify-content: center;
 }
+/* the scene has its own floor, and its own line of small print */
+.area:has(.coffee-scene) .gouache-floor { display: none; }
 .ct-wall, .ct-floor {
   position: absolute; left: 0; right: 0;
   background-image: url('/paint/room/room-wide.webp'); background-repeat: no-repeat;
@@ -85,8 +88,6 @@
   45% { opacity: 0.95; }
   100% { transform: translateY(-20%) scaleY(1.1) skewX(-5deg); opacity: 0; }
 }
-.ct-sent { position: absolute; left: calc(210 * var(--u)); width: calc(430 * var(--u)); top: calc(330 * var(--u)); text-align: center; }
-.ct-sent strong { display: block; margin-bottom: 0.3em; font-size: calc(60 * var(--u)); font-weight: 400; line-height: 1.1; }
 .ct-foot { position: absolute; right: calc(16 * var(--u)); bottom: calc(6 * var(--u)); font-size: 12px; }
 
 /* ---- folded in, flap down */
@@ -106,8 +107,6 @@
 [data-phase='posting'] .ct-send { animation: ct-stamp 0.5s cubic-bezier(0.4, 0, 0.5, 1) 0.95s both; }
 [data-phase='posting'] .ct-post { animation: ct-away 0.75s cubic-bezier(0.5, -0.25, 0.8, 0.6) 1.55s forwards; }
 [data-phase='posting'] .ct-kiwi { animation: ct-drop 0.55s cubic-bezier(0.4, 0, 0.7, 1) 1.65s forwards; }
-[data-phase='posted'] .ct-post { visibility: hidden; }
-.coffee-scene.coffee-scene[data-phase='posted'] .ct-kiwi { transform: translateY(calc((var(--kiwi-in) + var(--drop, 140)) * var(--u))); transition: none; }
 @keyframes ct-stamp {
   0% { transform: none; }
   55% { transform: translate(-128%, 10%) rotate(-20deg) scale(1.35); }
@@ -152,8 +151,6 @@
   .ct-kiwi { left: calc(218 * var(--u)); top: calc(192 * var(--u)); width: calc(126 * var(--u)); }
   .ct-chirp { right: 88%; top: 62%; max-width: calc(180 * var(--u)); font-size: calc(14 * var(--u)); }
   .ct-tea { left: calc(258 * var(--u)); top: calc(676 * var(--u)); width: calc(104 * var(--u)); }
-  .ct-sent { left: calc(14 * var(--u)); width: calc(204 * var(--u)); top: calc(520 * var(--u)); }
-  .ct-sent strong { font-size: calc(36 * var(--u)); }
   .ct-foot { left: 0; right: 0; text-align: center; font-size: 11px; bottom: 2px; }
 }
 
