@@ -80,6 +80,7 @@ const Navbar = () => {
   const [nameHover, setNameHover] = useState(false)
   const pathname = usePathname()
   const isHome = pathname === '/'
+  const hasSound = isHome || pathname === '/fridge'
 
   return (
     <>
@@ -148,7 +149,7 @@ const Navbar = () => {
           <Link href="mailto:rainryy@gmail.com">
             <Email />
           </Link>
-          {isHome && <SoundButton />}
+          {hasSound && <SoundButton />}
         </div>
         <div className="hidden md:flex lg:hidden text-xs gap-2 items-center justify-end w-1/3">
           <Link href="/resume" aria-current={pathname === "/resume" ? "page" : undefined} className={`font-bold ${pathname === "/resume" ? "gouache-underline" : ""}`}>
@@ -166,11 +167,11 @@ const Navbar = () => {
           <Link href="mailto:rainryy@gmail.com">
             <Email width="25" height="auto" />
           </Link>
-          {isHome && <SoundButton />}
+          {hasSound && <SoundButton />}
         </div>
         {/* Responsive menu */}
         <div className=" md:hidden ">
-          {isHome && (
+          {hasSound && (
             <div className="fixed top-3 right-[4.6rem]">
               <SoundButton />
             </div>

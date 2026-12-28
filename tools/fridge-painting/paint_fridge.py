@@ -26,7 +26,9 @@ def paint_one(job):
     cv2.setNumThreads(1)
     angle, brush = F[name][2:4]
     img = paint(name, cv2.imread(str(path), cv2.IMREAD_UNCHANGED), angle, brush * scale_of(name) / 2)
-    cv2.imwrite(str(out / f"{name}.webp"), img, [cv2.IMWRITE_WEBP_QUALITY, 86])
+    # the room keeps its own pictures, this one under its own name
+    file = out.parent / "room/fridge.webp" if name == "fridge-room" else out / f"{name}.webp"
+    cv2.imwrite(str(file), img, [cv2.IMWRITE_WEBP_QUALITY, 86])
     return name
 
 

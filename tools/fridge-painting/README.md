@@ -1,7 +1,7 @@
-# The Fridge page (design draft)
+# The Fridge page
 
-Layers for the Fridge (social links) scene, painted by the same List-to-Share
-brush program as the room. Nothing in the site uses them yet.
+Layers for `/fridge` (social links, `src/components/fridge`), painted by the same
+List-to-Share brush program as the room.
 
 ```bash
 python tools/fridge-painting/paint_fridge.py --program ../List-to-Share/tools/painting [names]
@@ -14,4 +14,10 @@ letter magnets are cut from the site's title font.
 - `a-*`, `fruit-*`: the links, papers under magnets. GitHub hangs from Rain's
   watermelon and Medium from Rain's drink (`public/paint/rain`, watermarked)
 - `letter-0` to `letter-10`: STICK AROUND
-- `fridge-room`: the room's fridge wearing the same magnets and tea towel, so that both views agree
+- `fridge-room`: written to `public/paint/room/fridge.webp`: the room's fridge with
+  the same notes and tea towel, but plain magnets (no drawing of Rain's in the room).
+  It replaces the one from `tools/room-painting`: do not repaint that one over it.
+
+Where things hang, the links and what the drawings say are in `fridgeLayout.js`,
+which also tells the room's camera where the page's fridge starts. The three
+sounds are made by `tools/fridge-sounds/make.py` and follow the menu's speaker.

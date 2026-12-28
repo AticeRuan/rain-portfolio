@@ -1,3 +1,5 @@
+import { fridgeArt, fridgeLanding } from '../fridge/fridgeLayout.js'
+
 // Where each piece of the room leads, and where that page shows the piece.
 //
 // The room's camera ends with the piece exactly there, and starts from there
@@ -21,7 +23,12 @@
 // it closer. How a page joins in is in tools/room-painting/README.md.
 export const scenes = {
   pantry: { href: null, wide: { x: 0.5, y: 0.5 }, tall: { x: 0.5, y: 0.5 } },
-  fridge: { href: null, wide: { x: 0.5, y: 0.5 }, tall: { x: 0.5, y: 0.5 } },
+  fridge: {
+    href: '/fridge',
+    art: [...new Set([...fridgeArt('wide'), ...fridgeArt('tall')])],
+    wide: (W, H) => fridgeLanding(W, H, GROW),
+    tall: (W, H) => fridgeLanding(W, H, GROW),
+  },
   recipe: { href: null, wide: { x: 0.5, y: 0.5 }, tall: { x: 0.5, y: 0.5 } },
   'coffee-table': { href: null, wide: { x: 0.5, y: 0.5 }, tall: { x: 0.5, y: 0.5 } },
 }

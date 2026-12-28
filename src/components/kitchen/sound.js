@@ -23,6 +23,8 @@ const between = (a, b) => a + Math.random() * (b - a)
 const ready = (name) => typeof buffers[name] === 'object'
 
 export const isOn = () => on
+// Where another page's sounds go: nowhere while the speaker is off.
+export const output = () => (on && ctx ? { ctx, master } : null)
 // Exploring the room pauses the story without changing the visitor’s sound preference.
 export function pauseForRoom(value) {
   roomPaused = value
