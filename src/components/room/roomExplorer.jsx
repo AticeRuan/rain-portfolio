@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { createPortal, flushSync } from 'react-dom'
-import { layouts, fitRoom, boxFor, camera, benchProps, propsFor } from './roomLayout'
+import { layouts, fitRoom, boxFor, camera, benchProps, propsFor, roomMotion } from './roomLayout'
 import { pauseForRoom } from '../kitchen/sound'
 import './room.css'
 
@@ -10,12 +10,34 @@ const names={bench:'Kitchen Bench',pantry:'Pantry',fridge:'Fridge',recipe:'Recip
 const ordered=['window','recipe','pantry','fridge','side-table','bench','rug','chair','coffee-table']
 const depth={window:.77,recipe:.8,pantry:.92,fridge:.92,'side-table':.94,bench:1,rug:1.1,chair:1.12,'coffee-table':1.18}
 const art=id=>`/paint/room/${id}.webp`
-const allArt=['room-wide','room-tall',...ordered].map(art).concat(benchProps.flatMap(p=>p.srcs))
+const steamArt=['a','b','c'].map(n=>`/paint/kitchen/smoke-${n}.webp`)
+const allArt=['room-wide','room-tall',...ordered].map(art).concat(benchProps.flatMap(p=>p.srcs),steamArt)
 const motionOff=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))
 
+// The same painted billows used when the kitchen pot opens. Each layer
+// rises and expands from the cookware area while a separate translucent
+// white wash softens the handoff. Kept above both views until the end.
+const billows=[
+  [-41,-47,-18,0],[-13,-59,12,55],[27,-56,-8,75],
+  [48,-29,18,115],[-38,-19,-13,120],[5,-31,9,30],
+  [-4,-79,-5,150],
+]
+function RoomSteam(){
+  return <div className="room-steam" aria-hidden="true" style={{'--room-motion':`${roomMotion.total}ms`}}>
+    <div className="room-steam-billows">
+      {billows.map(([x,y,spin,delay],i)=>
+        // eslint-disable-next-line @next/next/no-img-element
+        <img key={i} src={steamArt[i%3]} alt="" draggable={false}
+          style={{'--drift-x':`${x}vw`,'--drift-y':`${y}vh`,'--spin':`${spin}deg`,'--delay':`${delay}ms`}} />
+      )}
+    </div>
+    <div className="room-white-wash"/>
+  </div>
+}
+
 function RoomPicture({layout,mode,target,instant,choose,enabled}) {
-  const style=d=>({transform:camera(layout,target,d),transitionDuration:instant?'0ms':undefined})
+  const style=d=>({transform:camera(layout,target,d),transitionDuration:instant?'0ms':`${roomMotion.camera}ms`})
   return (
     <svg className="room-picture" viewBox={`0 0 ${layout.width} ${layout.height}`} aria-label="A hand-painted kitchen and sitting room" preserveAspectRatio="none">
       <g className="room-depth" style={style(.7)}>
@@ -67,6 +89,7 @@ export default function RoomExplorer() {
   const [size,setSize]=useState({mode:'wide',ratio:1.6})
   const [busy,setBusy]=useState(false)
   const [instant,setInstant]=useState(false)
+  const [steam,setSteam]=useState(false)
   const openRef=useRef(false), busyRef=useRef(false), assets=useRef(null)
   const homeButton=useRef(null), roomButton=useRef(null), overlay=useRef(null)
   const lock=useRef(null), mounted=useRef(true), benchEntry=useRef(false)
@@ -111,7 +134,7 @@ export default function RoomExplorer() {
     if(entering)flushSync(change)
     const oldZ=area.style.zIndex,oldOpacity=area.style.opacity
     area.style.zIndex='151'
-    const duration=780,easing='cubic-bezier(.4,0,.22,1)'
+    const duration=roomMotion.handoff,easing='cubic-bezier(.42,0,.22,1)'
     const layers=[...area.querySelectorAll('.kitchen-wall,.kitchen-stage,.kitchen-name,.gouache-hero-spot,.kitchen-talk,.kitchen-smoke,.room-entry, header.fixed')]
     const animations=[]
     const origins=[]
@@ -124,7 +147,7 @@ export default function RoomExplorer() {
       el.style.transformOrigin=`${window.innerWidth*.5-rect.left}px ${window.innerHeight*.72-rect.top}px`
       animations.push(el.animate(entering?[{scale:1},{scale:.74}]:[{scale:.74},{scale:1}],{duration,easing,fill:'both'}))
     }
-    animations.push(area.animate(entering?[{opacity:1},{opacity:.72,offset:.43},{opacity:0}]:[{opacity:0},{opacity:.72,offset:.57},{opacity:1}],{duration,easing:'linear',fill:'both'}))
+    animations.push(area.animate(entering?[{opacity:1},{opacity:.7,offset:.43},{opacity:0}]:[{opacity:0},{opacity:.7,offset:.57},{opacity:1}],{duration,easing:'ease-in-out',fill:'both'}))
     try {await Promise.all(animations.map(a=>a.finished.catch(()=>{})))}
     finally {
       // Commit the visibility change before removing animation styles,
@@ -145,27 +168,32 @@ export default function RoomExplorer() {
     if(direct||reduce){
       flushSync(()=>{setTarget(null);setInstant(true);show()})
     } else {
-      await handoff('enter',()=>{setInstant(true);setTarget('bench');show()})
-      // A real scene is on screen now, not a screenshot of the room.
-      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+      const hand=handoff('enter',()=>{setInstant(true);setTarget('bench');setSteam(true);show()})
+      // Begin moving the room before the page handoff finishes.
+      await sleep(roomMotion.handoff-roomMotion.overlap)
       if(!mounted.current)return
       flushSync(()=>{setInstant(false);setTarget(null)})
-      await sleep(1100)
+      await Promise.all([hand,sleep(roomMotion.camera)])
     }
     if(!mounted.current)return
-    setInstant(false);markBusy(false);roomButton.current?.focus({preventScroll:true})
+    setSteam(false);setInstant(false);markBusy(false);roomButton.current?.focus({preventScroll:true})
     if(location.hash!=='#room')leave()
   }
   const leave=async ()=>{
     if(!openRef.current||busyRef.current)return
     markBusy(true)
-    if(!motionOff()){
-      setInstant(false);setTarget('bench')
-      await sleep(1100)
+    const reduce=motionOff()
+    if(!reduce){
+      flushSync(()=>{setSteam(true);setInstant(false);setTarget('bench')})
+      await sleep(roomMotion.camera-roomMotion.overlap)
     }
     if(!mounted.current)return
-    if(benchEntry.current){window.scrollTo({top:0,behavior:'instant'});benchEntry.current=false;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))}
+    if(benchEntry.current){
+      window.scrollTo({top:0,behavior:'instant'});benchEntry.current=false
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+    }
     await handoff('exit',hide)
+    setSteam(false)
     setTarget(null);markBusy(false);homeButton.current?.focus({preventScroll:true})
     if(location.hash==='#room')enter()
   }
@@ -238,6 +266,7 @@ export default function RoomExplorer() {
       onPointerEnter={loadArt} onFocus={loadArt} disabled={busy||open} hidden={open} aria-haspopup="dialog">
       Explore the Room
     </button>
+    {steam&&createPortal(<RoomSteam/>,document.body)}
     {open&&createPortal(
       <section ref={overlay} className="room-overlay" role="dialog" aria-modal="true" aria-label="Explore the room" onKeyDown={onKeyDown}>
         <div className={busy?"room-top room-top-busy":"room-top"}>

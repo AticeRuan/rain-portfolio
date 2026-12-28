@@ -951,9 +951,6 @@ button.kitchen-card:hover .card-cover img {
 
 /* Opening bench: the distant room shares this left-to-right arrangement.
    Retain the original painted surface and its continuous scrolling strip. */
-.kitchen-desk .desk-top {
-  clip-path: inset(0 var(--opening-cut,0px) 0 var(--opening-edge,0px));
-}
 .kitchen-desk .desk-pots {
   display:block;
   width:clamp(110px,15vw,215px);

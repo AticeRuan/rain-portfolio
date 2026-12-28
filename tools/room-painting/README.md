@@ -27,15 +27,22 @@ zooming; page content and cross-route transitions are not implemented yet.
 
 The viewport expands the wall and floor painting separately around the
 original compositions, leaving furniture and prop proportions intact.
-The bench was repainted wider with a central hob. Its left-to-right prop
-order is now the same as the opening: Rain's two cacti, paints, pots,
-camera, brush jar, laptop. They are one location shown at two scales,
-not extra collectible drawings. Small hero screens continue to omit
-secondary props for legibility. The hero retains the original scroll
-story and artwork, with a subtle opening-only counter trim and a visible
-central cookware group.
+The bench was repainted wider with a central hob. The overview now
+contains only two ordinary neutral potted cacti, the cookware and laptop.
+The cacti are new paint-engine assets and are not Rain's personal art.
+No personal illustrations, camera, paint tubes or brush jar appear in the
+room. The original homepage art and scroll story remain unchanged, and
+the opening counter again reaches both screen edges.
 
 Both directions use the independent room camera and a live-home
 scale/opacity handoff, not the browser View Transition API. Reduced
 motion skips animation. Back to Kitchen retains the scroll position;
 choosing the bench returns to the opening scene.
+
+## Review pass: steam handoff
+
+The same three painted smoke sprites used in the kitchen's closing
+scene rise over the live page and room layers. A separately animated
+translucent white wash eases the crossfade. The 1.25s camera movement
+and 1.05s page handoff overlap by 200ms, for about 2.1s in either
+direction. Reduced motion bypasses both zoom and steam.

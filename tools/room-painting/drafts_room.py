@@ -111,6 +111,32 @@ o+=p('M315 21H442L466 63H289Z','#42594f')+e(347,35,24,7,'#68766a')+e(410,49,27,8
 o+=r(16,301,719,9,MINT_DD,2)
 art('bench',800,320,o,3,.75)
 
+# Neutral potted cacti for the overview. They are new gouache objects,
+# not Rain's character illustrations: no faces, instruments or gestures.
+def terracotta_pot():
+    o=e(60,157,43,8,'#78583b')
+    o+=p('M20 157L29 201Q60 211 91 201L100 157Z','#b66b4b')
+    o+=p('M28 164L35 198Q48 203 62 202L59 163Z','#db9270')
+    o+=e(60,155,45,10,'#d69c73')+e(60,154,35,6,'#684936')
+    o+=s('M22 160Q60 169 98 160','#9b513a',4)
+    return o
+# Round ribbed cactus, a small ceramic pot.
+o=terracotta_pot()
+o+=p('M31 152Q13 134 17 98Q20 61 60 58Q103 57 104 105Q105 139 87 152Z','#4b8c59')
+o+=p('M37 151Q25 118 35 90Q44 69 60 63Q79 72 86 103Q94 130 81 151Z','#6ba76a')
+o+=s('M53 65Q40 106 52 148M68 66Q88 107 71 149','#397748',3)
+for x,y in [(24,98),(22,117),(34,78),(49,91),(78,81),(96,107),(87,132),(60,123)]:
+    o+=s(f'M{x-3} {y+2}l5 -5','#bfd29a',1.5)
+art('cactus-round',120,214,o,72,.46)
+# Upright branching cactus. Different silhouette, matching clay pot.
+o=terracotta_pot()
+o+=p('M48 155L48 89Q15 86 14 57V39Q14 26 26 27Q38 27 38 40V57Q38 66 49 67V23Q49 5 62 5Q75 5 75 24V102Q92 101 92 85V62Q92 50 104 52Q115 53 114 65V86Q114 125 75 126V155Z','#4d8f5b')
+o+=p('M51 150V25Q51 8 60 9V150Z','#7fb16b')
+o+=s('M23 37V58Q23 75 45 78M68 20V151M102 62V87Q101 111 80 115','#337447',3)
+for x,y in [(58,30),(59,49),(67,68),(59,90),(67,110),(57,133),(25,51),(102,76),(100,97)]:
+    o+=s(f'M{x-3} {y+2}l5 -5','#c7d8a0',1.4)
+art('cactus-tall',120,214,o,85,.43)
+
 # retro fridge with moulded Tiffany-blue closed door and silver handle
 T='#81d8d0'; TL='#b5e7dd'; TD='#53aba5'; TDD='#367c77'
 o=r(27,470,25,22,'#596b62',5)+r(186,470,25,22,'#596b62',5)

@@ -21,7 +21,7 @@ test('the overview is neutral and all targets have different depth transforms',(
 })
 
 test('responsive room fills the viewport without resizing individual furniture', async()=>{
-  const {fitRoom,benchProps}=await import('../src/components/room/roomLayout.js')
+  const {fitRoom,benchProps,propsFor,roomMotion}=await import('../src/components/room/roomLayout.js')
   for(const ratio of [.39,.46,.7,.94,1,1.33,1.6,1.78,2.17,3]){
     const base=ratio<.95?layouts.tall:layouts.wide
     const scene=fitRoom(base,ratio)
@@ -34,6 +34,13 @@ test('responsive room fills the viewport without resizing individual furniture',
     }
   }
   const props=Object.fromEntries(benchProps.map(p=>[p.id,p]))
-  assert.ok(props.juggler.x<props.guitarist.x&&props.guitarist.x<props.pots.x&&props.pots.x<props.laptop.x)
-  for(const p of benchProps)assert.ok(p.x>=0&&p.x+p.w<=1)
+  assert.ok(props['cactus-round'].x<props['cactus-tall'].x&&props['cactus-tall'].x<props.pots.x&&props.pots.x<props.laptop.x)
+  for(const layout of Object.values(layouts)){
+    assert.deepEqual(propsFor(layout).map(p=>p.id),['cactus-round','cactus-tall','pots','laptop'])
+    for(const p of propsFor(layout)){
+      assert.ok(p.x>=0&&p.x+p.w<=1)
+      assert.ok(p.srcs.every(src=>!src.includes('/rain/')))
+    }
+  }
+  assert.equal(roomMotion.camera+roomMotion.handoff-roomMotion.overlap,roomMotion.total)
 })

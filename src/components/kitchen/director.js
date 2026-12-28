@@ -691,9 +691,6 @@ export function createDirector(root) {
       css(els.desk, 'transform', `translate3d(0,${(drop - camY).toFixed(1)}px,0)`)
       css(els.desk, '--roll', `${(-(rolled % 1200)).toFixed(1)}px`)
       css(els.desk, '--pan', `${(-rolled).toFixed(1)}px`)
-      const openingEdge=Math.min(L.W*.018,26)*(1-ease(t,0,.4))
-      css(els.desk,'--opening-edge', `${openingEdge.toFixed(1)}px`)
-      css(els.desk,'--opening-cut', `${((1200+openingEdge)* (1-ease(t,0,.4))).toFixed(1)}px`)
     }
     ink.setTransform(1, 0, 0, 1, 0, 0)
     if (t > 0.1 && t < 13.1) {

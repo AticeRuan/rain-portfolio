@@ -33,25 +33,24 @@ export function fitRoom(base, ratio) {
   return {...base,width,height,ground:base.ground+dy,source:base,
     objects:Object.fromEntries(Object.entries(base.objects).map(([id,[x,y,w]])=>[id,[x+dx,y+dy,w]]))}
 }
-// These are the same ornaments as the hero, not new Easter eggs. Fractions
-// reference the counter width; foot is the resting plane on its top.
+// Only neutral furniture props appear in the panorama, with no personal
+// illustrations. Keep the left plants, central cookware and right laptop.
 export const benchProps=[
-  {id:'juggler',x:.035,w:.105,ratio:741/520,foot:.235,srcs:['cactus-juggler-base','cactus-juggler-chillia','cactus-juggler-chillib','cactus-juggler-avocado'].map(n=>'/paint/rain/'+n+'.webp')},
-  {id:'guitarist',x:.155,w:.105,ratio:773/520,foot:.235,srcs:['cactus-guitar-base','cactus-guitar-guitar','cactus-guitar-hearts'].map(n=>'/paint/rain/'+n+'.webp')},
-  {id:'tubes',x:.275,w:.09,ratio:110/260,foot:.25,srcs:['/paint/tubes.webp']},
+  {id:'cactus-round',x:.05,w:.115,ratio:214/120,foot:.235,srcs:['/paint/room/cactus-round.webp']},
+  {id:'cactus-tall',x:.18,w:.106,ratio:214/120,foot:.235,srcs:['/paint/room/cactus-tall.webp']},
   {id:'pots',x:.36,w:.21,ratio:266/350,foot:.20,srcs:['/paint/kitchen/pots.webp']},
-  {id:'camera',x:.59,w:.078,ratio:180/240,foot:.245,srcs:['/paint/camera.webp']},
-  {id:'jar',x:.685,w:.055,ratio:330/200,foot:.23,srcs:['/paint/jar.webp']},
   {id:'laptop',x:.765,w:.205,ratio:280/400,foot:.24,srcs:['/paint/laptop.webp']},
 ]
 export function propsFor(layout){
   if((layout.source??layout).width!==800)return benchProps
   const portrait={
-    juggler:[.027,.132],guitarist:[.17,.132],tubes:[.31,.065],
-    pots:[.38,.16],camera:[.56,.07],jar:[.64,.05],laptop:[.70,.28],
+    'cactus-round':[.045,.125],'cactus-tall':[.18,.125],
+    pots:[.38,.16],laptop:[.70,.28],
   }
   return benchProps.map(p=>({...p,x:portrait[p.id][0],w:portrait[p.id][1]}))
 }
+// Camera and live-page handoff overlap; both directions total 2.1 seconds.
+export const roomMotion={camera:1250,handoff:1050,overlap:200,total:2100}
 export function boxFor(layout,id){
   const [x,y,w]=layout.objects[id]
   const [sw,sh]=sizes[id]
