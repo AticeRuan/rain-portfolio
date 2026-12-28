@@ -1,6 +1,6 @@
 # Rain Portfolio
 
-A personal portfolio website built with Next.js, React and MongoDB. The site showcases portfolio work and includes a MongoDB-backed API for portfolio content.
+A personal portfolio website built with Next.js, React and MongoDB. The site showcases portfolio work and includes a MongoDB-backed API for portfolio content and for the letters sent from the contact page.
 
 ## Tech Stack
 

@@ -7,7 +7,8 @@
   --letter-top: 205; --letter-in: 395; --kiwi-in: 338; --drop: 190; --kiwi-foot: 748;
   position: relative; width: 100%; min-height: max(100svh, var(--h) * var(--u));
   margin-top: -6rem; /* under the menu */
-  overflow: hidden; color: #17352e; font-weight: 600;
+  overflow: hidden; overflow: clip; /* clip: a focused field must not scroll the painting */
+  color: #17352e; font-weight: 600;
   display: flex; align-items: flex-end; justify-content: center;
 }
 /* the scene has its own floor, and its own line of small print */
@@ -63,6 +64,8 @@
 /* writing paper: a faint line under every line of words */
 .ct-form textarea { flex: 1; min-height: 0; line-height: 1.6em; background: repeating-linear-gradient(transparent 0 calc(1.6em - 1px), #17352e2e calc(1.6em - 1px) 1.6em) local; }
 .ct-form textarea:focus, .ct-form input:focus { background-color: #fde69155; border-bottom-color: #cf3027; }
+.ct-form .ct-fold { position: absolute; left: -200vw; width: 1px; height: 1px; }
+.ct-trouble { color: #a01c17; font-size: max(14px, 17 * var(--u)); line-height: 1.3; }
 .ct-address { left: 9%; top: 37%; font-size: max(15px, 22 * var(--u)); line-height: 1.3; }
 .ct-address a { display: block; font-size: max(13px, 17 * var(--u)); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
 .ct-send { right: 7%; top: 31%; width: 25%; aspect-ratio: 158 / 156; color: #fff; font-size: max(16px, 23 * var(--u)); font-weight: 700; background: url('/paint/coffee/seal.webp') center / 100% 100%; transition: transform 0.35s cubic-bezier(0.3, 0.6, 0.3, 1.3); }
@@ -123,7 +126,7 @@
 .ct-stream[data-step='back'] { transform-origin: 50% 100%; transition: transform 0.16s ease-in; }
 
 /* ---- the letter has gone */
-.ct-sent { position: absolute; left: calc(210 * var(--u)); width: calc(430 * var(--u)); top: calc(190 * var(--u)); text-align: center; outline: none; font-size: max(15px, 21 * var(--u)); line-height: 1.4; animation: ct-note 0.4s ease-out; }
+.ct-sent { position: absolute; left: calc(210 * var(--u)); width: calc(430 * var(--u)); top: calc(190 * var(--u)); text-align: center; outline: none; font-size: max(15px, 21 * var(--u)); line-height: 1.4; animation: ct-note 0.4s ease-out 0.15s backwards; }
 .ct-sent strong { display: block; font-size: calc(60 * var(--u)); font-weight: 400; line-height: 1.1; }
 .ct-sent p { margin: 0.6em auto 0.8em; max-width: 19em; text-wrap: balance; }
 @keyframes ct-note { from { opacity: 0; } }

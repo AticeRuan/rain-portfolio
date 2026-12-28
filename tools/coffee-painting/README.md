@@ -12,8 +12,8 @@ The page is `src/components/coffee/`. Everything is placed in one unit, `--u`:
 composition is its own (picture left, kiwi right). `scenes.js` in `room/` repeats
 those numbers so that the Room's table lands on the page's table: change both.
 
-Approved by Rain on 2026-12-28: the letter (the form, unchanged: same fields and
-address) comes up out of an envelope, the wax seal is Send, and sending folds,
+Approved by Rain on 2026-12-28: the letter (the form, with its same two
+fields) comes up out of an envelope, the wax seal is Send, and sending folds,
 seals and posts it. The sheep hangs in a
 frame and its words reach out of it; it does not sit in the chair. The kiwi sits
 on the right of the letter on every screen and cannot fly after it.
@@ -28,7 +28,9 @@ the envelope; the rest waits behind the letter. Once the letter has gone, all of
 it can be dragged (or moved with the arrow keys) over the whole table. A tap on the pot or the jug serves the cup that
 was moved last, then they take turns. The steam never stops.
 
-The letter goes to formsubmit's AJAX address, so that the visitor stays at the
-table. Its answer is 200 even when it refuses, so only `"success": "true"`
-counts; after anything else the form is submitted the old way, on formsubmit's
-own page, where it can show its captcha or ask for the address to be activated.
+The letter is kept in the site's own MongoDB, in the collection `letters`, through
+`/api/letter` (`src/lib/letters/`, tests: `npm run test:letters`). If it is not
+kept it comes back out of the envelope with a line that says so. The endpoint
+takes letters only from the site's own page, 5 an hour from one visitor and 100 a
+day in all. `forwarded: null` marks letters that have not been emailed to Rain;
+nothing emails them yet.

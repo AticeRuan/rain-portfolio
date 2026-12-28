@@ -5,13 +5,13 @@ import { motion } from 'framer-motion'
 import { brush } from '@/app/fonts'
 import Drawing from '@/components/gouache/drawing'
 import { roomLightAt } from '@/components/room/roomLight'
+import { checkLetter, LONGEST } from '@/lib/letters/check'
 import TeaThings from './teaThings'
 import './coffee.css'
 
 const art = (name) => `/paint/coffee/${name}.webp`
 
 const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
-const ADDRESS = 'https://formsubmit.co/rainryy@gmail.com'
 const POSTING = 2300 // the letter folded away, sealed and off: see coffee.css
 
 /* eslint-disable @next/next/no-img-element */
@@ -47,19 +47,27 @@ function Sunlight() {
   )
 }
 
-// The same letter to the same address, without leaving the table. Anything but
-// a clear yes (it answers 200 to refusals too) counts as not delivered.
-async function deliver(form) {
+const TROUBLE = {
+  message: 'There is nothing in the letter yet.',
+  email: 'Please check your email address.',
+  many: 'That is a lot of letters for now. Please use the email address below.',
+  failed: 'Your letter was not sent. Please try again, or use the email address below.',
+}
+
+// Gives the letter to the site to keep. Undefined when it is kept, otherwise
+// which TROUBLE there was; only a clear yes counts as kept.
+async function deliver(letter) {
   try {
-    const answer = await fetch(ADDRESS.replace('.co/', '.co/ajax/'), {
+    const answer = await fetch('/api/letter', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify(Object.fromEntries(new FormData(form))),
-      signal: AbortSignal.timeout(15000),
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(letter),
+      signal: AbortSignal.timeout(12000),
     })
-    return String((await answer.json()).success) === 'true'
+    const { success, error } = await answer.json()
+    if (success !== true) return TROUBLE[error] ? error : 'failed'
   } catch {
-    return false
+    return 'failed'
   }
 }
 
@@ -70,8 +78,10 @@ export default function CoffeeTable() {
   const [phase, setPhase] = useState('sealed')
   const [message, setMessage] = useState('')
   const [email, setEmail] = useState('')
+  const [trouble, setTrouble] = useState()
+  const [waiting, setWaiting] = useState(false) // gone from the table, no answer yet
   const [chirp, setChirp] = useState(false)
-  const form = useRef(null)
+  const posted = useRef({}) // the last letter tried, so that it is kept only once
   const note = useRef(null)
   const timer = useRef(0)
 
@@ -85,7 +95,7 @@ export default function CoffeeTable() {
     open()
     return () => clearTimeout(opening)
   }, [])
-  // back from the page that confirms the letter: it is open again
+  // back from another page
   useEffect(() => {
     const back = (e) => e.persisted && setPhase('open')
     window.addEventListener('pageshow', back)
@@ -98,18 +108,24 @@ export default function CoffeeTable() {
   const handleSubmit = async (e) => {
     e.preventDefault()
     if (phase !== 'open') return
+    const { message, email, fold } = Object.fromEntries(new FormData(e.currentTarget))
+    const same = posted.current.message === message && posted.current.email === email
+    const letter = same ? posted.current : { id: crypto.randomUUID(), message, email }
+    const { error } = checkLetter(letter)
+    setTrouble(error)
+    if (error) return e.currentTarget.elements[error]?.focus({ preventScroll: true })
+    posted.current = letter
     document.activeElement?.blur()
-    const delivered = deliver(form.current)
+    const delivering = deliver({ ...letter, fold })
     setPhase('posting')
     await new Promise((done) => (timer.current = setTimeout(done, still() ? 0 : POSTING)))
-    if (await delivered) {
-      setMessage('')
-      setPhase('sent')
-    } else {
-      // formsubmit wants something from the visitor (its captcha, for one), or
-      // could not be reached: go to its own page, as the form always did
-      form.current?.submit()
-    }
+    setWaiting(true)
+    const problem = await delivering
+    setWaiting(false)
+    // not kept: the letter comes back, with everything still in it
+    setTrouble(problem)
+    if (!problem) setMessage('')
+    setPhase(problem ? 'returning' : 'sent')
   }
   useEffect(() => {
     if (phase === 'sent') note.current?.focus({ preventScroll: true })
@@ -161,12 +177,20 @@ export default function CoffeeTable() {
             <Layer name="envelope-back" />
             <div className="ct-slot">
               <div className="ct-letter gouache-paper" inert={locked}>
-                <form ref={form} id="letter" className="ct-form" action={ADDRESS} method="POST" onSubmit={handleSubmit}>
+                <form id="letter" className="ct-form" noValidate onSubmit={handleSubmit}>
                   <label htmlFor="letter-message">Dear Rain,</label>
-                  <textarea id="letter-message" name="message" value={message} onChange={(e) => setMessage(e.target.value)} />
+                  <textarea id="letter-message" name="message" maxLength={LONGEST} value={message} onChange={(e) => setMessage(e.target.value)} />
                   <label htmlFor="letter-email">My email address is:</label>
                   <input id="letter-email" type="text" inputMode="email" autoComplete="email" name="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-                  <span>Regards</span>
+                  {/* only machines fill this in: see lib/letters/post.js */}
+                  <input type="text" name="fold" className="ct-fold" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+                  {trouble && !locked ? (
+                    <p role="alert" className="ct-trouble">
+                      {TROUBLE[trouble]}
+                    </p>
+                  ) : (
+                    <span>Regards</span>
+                  )}
                 </form>
               </div>
             </div>
@@ -189,6 +213,11 @@ export default function CoffeeTable() {
             </p>
           </div>
           <TeaThings post={phase !== 'sent'} />
+          {waiting && (
+            <div className="ct-sent" role="status">
+              <strong className={brush.className}>Sending…</strong>
+            </div>
+          )}
           {phase === 'sent' && (
             <div ref={note} className="ct-sent" role="status" tabIndex={-1}>
               <strong className={brush.className}>On its way!</strong>
