@@ -249,6 +249,7 @@ export default function RecipeBook({ spread, phone }) {
   const turned = open ? place + 1 : 0
   const classes = ['recipe', open && 'open', single && 'single', view.short && 'short', (instant || !size) && 'now'].filter(Boolean).join(' ')
   return (
+    <>
     <main ref={root} className={classes} style={{ ...view.vars, '--turn': `${pace}ms`, visibility: size ? undefined : 'hidden' }} onClick={onClick}>
       <div className="recipe-wall" aria-hidden="true"><Light /></div>
       <div className="stand" data-scene-grow>
@@ -287,7 +288,9 @@ export default function RecipeBook({ spread, phone }) {
         </nav>
       </div>
       <a className="recipe-pdf room-entry" href="/resume/download" download="Rain_Ruan_Resume.pdf">Download PDF</a>
-      <RoomDoor from="recipe" />
     </main>
+      {/* outside the page's own layers: on phones it lies over the menu bar */}
+      <RoomDoor from="recipe" />
+    </>
   )
 }

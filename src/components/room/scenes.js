@@ -36,7 +36,12 @@ const hungBook = (W, H) => {
 }
 
 export const scenes = {
-  pantry: { href: null, wide: { x: 0.5, y: 0.5 }, tall: { x: 0.5, y: 0.5 } },
+  pantry: {
+    href: '/portfolio',
+    wide: { x: 0.5, y: 0.58, h: 0.78 },
+    tall: { x: 0.5, y: 0.62, w: 0.9 },
+    art: ['cupboard-wide', 'cupboard-tall', 'can-lid', ...['red', 'orange', 'yellow', 'green', 'teal', 'blue', 'plum', 'pink', 'navy'].flatMap((colour) => [`can-fill-${colour}`, `bag-fill-${colour}`, `box-fill-${colour}`])].map((name) => `/paint/pantry/${name}.webp`),
+  },
   fridge: {
     href: '/fridge',
     art: [...new Set([...fridgeArt('wide'), ...fridgeArt('tall')])],

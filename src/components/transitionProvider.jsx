@@ -1,5 +1,5 @@
 'use client'
-import { AnimatePresence, motion } from 'framer-motion'
+import { motion } from 'framer-motion'
 import React, { useEffect, useState } from 'react'
 import Navbar from './navbar'
 import MenuBar from './gouache/menuBar'
@@ -9,7 +9,9 @@ import { arrive, travelling } from './room/journey'
 
 
 const TransitionProvider = ({ children }) => {
-  const pathName = usePathname()
+  const path = usePathname()
+  // the shelves and the projects on them are one page
+  const pathName = path.startsWith('/portfolio/') ? '/portfolio' : path
   // Reached through the room's steam, a page needs no wipe of its own: the
   // steam lifts from it instead. Decided once per page.
   const [entry, setEntry] = useState({ pathName, steamed: false })
@@ -65,11 +67,9 @@ const TransitionProvider = ({ children }) => {
     </div>
   )
 
-  // The letter is already animated on entry, so mount Contact directly to
-  // prevent the previous route's retained transition from replaying it.
-  return pathName === '/contact' ? scene : (
-    <AnimatePresence>{scene}</AnimatePresence>
-  )
+  // Only the present page is ever mounted. Kept on for a leaving transition,
+  // the old one would show the new route a second time, room and all.
+  return scene
 }
 
 export default TransitionProvider
