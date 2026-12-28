@@ -34,15 +34,45 @@ No personal illustrations, camera, paint tubes or brush jar appear in the
 room. The original homepage art and scroll story remain unchanged, and
 the opening counter again reaches both screen edges.
 
-Both directions use the independent room camera and a live-home
-scale/opacity handoff, not the browser View Transition API. Reduced
-motion skips animation. Back to Kitchen retains the scroll position;
-choosing the bench returns to the opening scene.
+Back to Kitchen retains the scroll position; choosing the bench returns to
+the opening scene. Reduced motion skips every animation.
 
-## Review pass: steam handoff
+## Fourth pass: one rule for every change of scene
 
-The same three painted smoke sprites used in the kitchen's closing
-scene rise over the live page and room layers. A separately animated
-translucent white wash eases the crossfade. The 1.25s camera movement
-and 1.05s page handoff overlap by 200ms, for about 2.1s in either
-direction. Reduced motion bypasses both zoom and steam.
+`steam.js` and `enter`/`leave` in `roomExplorer.jsx`:
+
+1. **0 to 0.6s** The scene being left stands still. Painted steam pours out of
+   the pot (or, with no pot on the screen, from low in the middle) and covers
+   the whole screen; a white wash behind it closes the last chinks. The room is
+   already in the page, unseen, so its pictures are ready.
+2. **The swap** happens only once everything is covered.
+3. **0.6 to 1.5s** The steam thins out, the middle first, while the camera of
+   the *new* scene moves: out from the bench on the way into the room, closer
+   on the way into the kitchen.
+
+Times are in `roomMotion` in `roomLayout.js`. A future scene can use the same
+steps: `raiseSteam(point)`, `await covered`, swap, `clear()`, `remove()`.
+The home page comes closer by growing from the middle of its bottom edge.
+Its wall does not move, and `data-arriving` lets the counters run on past
+both sides meanwhile, so no edge shows.
+
+**Focusing furniture** (`pose`, `timing`): the target grows in the middle,
+everything else is carried out of view in the direction it stands from the
+target, worked out from the layout in use. Nearer pieces are quicker. The way
+back is the same in reverse. Only the rug stays with the coffee table.
+
+**Screen height:** the composition fits `100svh`, the part no browser bar can
+cover. The overlay is taller than `100lvh` and its floor runs on below, so bars
+that slide away uncover painted floor and nothing jumps. The wall and floor are
+enlarged evenly from the line where they meet, never stretched.
+
+**Window light** (`roomLight.js`): the kitchen's own light (`melt` in
+`kitchen/light.js`), with only window pictures, driven by the clock: 50s from
+one to the next, while its lean, place and strength drift at other paces. It
+runs on the page's clock, so entering the room does not restart it. The beam
+that used to be painted on the wall is gone from the drafts.
+
+The fridge's magnets are on the upper door.
+
+`npm run test:room` checks the layout, the focus moves, the steam's cover and
+the pace of the light.

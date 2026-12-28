@@ -1,6 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { layouts, sizes, boxFor, camera } from '../src/components/room/roomLayout.js'
+import { layouts, sizes, boxFor, camera, depth, pose, backdropPose, timing, fitRoom, roomMotion, sunlight } from '../src/components/room/roomLayout.js'
+import { billows } from '../src/components/room/steam.js'
+import { roomLightAt } from '../src/components/room/roomLight.js'
+
+const targets=['bench','pantry','fridge','recipe','coffee-table']
+const ratios=[.39,.46,.7,.94,1,1.33,1.6,1.78,2.17,3]
 
 test('both compositions contain every room object within the artwork',()=>{
   for(const layout of Object.values(layouts)){
@@ -12,17 +17,17 @@ test('both compositions contain every room object within the artwork',()=>{
 })
 test('the overview is neutral and all targets have different depth transforms',()=>{
   for(const l of Object.values(layouts)){
-    assert.equal(camera(l,null,1),'translate(0px, 0px) scale(1)')
-    for(const target of ['bench','pantry','fridge','recipe','coffee-table']){
-      assert.notEqual(camera(l,target,.7),camera(l,target,1.18))
-      assert.ok(!camera(l,target,1).includes('NaN'))
+    assert.deepEqual(camera(l,null,1),{x:0,y:0,s:1})
+    for(const target of targets){
+      assert.notDeepEqual(camera(l,target,.7),camera(l,target,1.18))
+      assert.ok(Object.values(camera(l,target,1)).every(Number.isFinite))
     }
   }
 })
 
 test('responsive room fills the viewport without resizing individual furniture', async()=>{
-  const {fitRoom,benchProps,propsFor,roomMotion}=await import('../src/components/room/roomLayout.js')
-  for(const ratio of [.39,.46,.7,.94,1,1.33,1.6,1.78,2.17,3]){
+  const {benchProps,propsFor}=await import('../src/components/room/roomLayout.js')
+  for(const ratio of ratios){
     const base=ratio<.95?layouts.tall:layouts.wide
     const scene=fitRoom(base,ratio)
     assert.ok(Math.abs(scene.width/scene.height-ratio)<1e-9)
@@ -42,5 +47,76 @@ test('responsive room fills the viewport without resizing individual furniture',
       assert.ok(p.srcs.every(src=>!src.includes('/rain/')))
     }
   }
-  assert.equal(roomMotion.camera+roomMotion.handoff-roomMotion.overlap,roomMotion.total)
+})
+
+test('closing in, everything but the target leaves the view, floor below included',()=>{
+  for(const ratio of ratios)for(const tail of [0,260]){
+    const l=fitRoom(ratio<.95?layouts.tall:layouts.wide,ratio)
+    for(const target of targets)for(const id of Object.keys(sizes)){
+      const p=pose(l,id,target,tail),b=boxFor(l,id)
+      const x=b.x*p.s+p.x,y=b.y*p.s+p.y,w=b.w*p.s,h=b.h*p.s
+      const seen=x<l.width&&x+w>0&&y<l.height+tail&&y+h>0
+      const stays=id===target||(target==='coffee-table'&&id==='rug')
+      assert.equal(seen,stays,`${ratio} ${target} ${id}`)
+    }
+  }
+})
+test('from the bench, pieces leave towards the side they stand on',()=>{
+  for(const l of Object.values(layouts)){
+    const go=id=>{const p=pose(l,id,'bench'),b=boxFor(l,id);return [b.x*p.s+p.x-b.x,b.y*p.s+p.y-b.y]}
+    assert.ok(go('pantry')[0]<0&&go('fridge')[0]>0&&go('window')[1]<0&&go('coffee-table')[1]>0)
+  }
+})
+test('nearer pieces are quicker, and all are quicker than the target',()=>{
+  const time=id=>timing(id,'bench',true,1000).duration
+  const byDepth=Object.keys(depth).filter(id=>id!=='bench').sort((a,b)=>depth[a]-depth[b]).map(time)
+  assert.ok(byDepth.every((t,i)=>t<time('bench')&&(!i||t<=byDepth[i-1])))
+  for(const id of Object.keys(depth)){
+    const back=timing(id,'bench',false,1000)
+    assert.equal(back.delay+back.duration,1000)
+  }
+})
+test('the wall and floor cover the whole view in every pose',()=>{
+  for(const ratio of ratios)for(const tail of [0,260]){
+    const l=fitRoom(ratio<.95?layouts.tall:layouts.wide,ratio)
+    for(const target of [null,...targets]){
+      const p=backdropPose(l,target)
+      assert.ok(p.x<=1e-9&&p.y<=1e-9&&p.x+l.width*p.s>=l.width-1e-9&&p.y+(l.height+tail)*p.s>=l.height+tail-1e-9)
+    }
+  }
+})
+test('a change of scene takes 1.4 to 1.6 seconds',()=>{
+  const total=roomMotion.cover+roomMotion.arrive
+  assert.ok(total>=1400&&total<=1600)
+})
+test('billows overlap every part of any screen',()=>{
+  // the solid part of the painted billow, as shares of its picture
+  const rx=.33*320,ry=.31*270
+  for(const [W,H] of [[1440,900],[390,844],[844,390],[1920,1080],[768,1024],[2560,1080],[320,568]]){
+    const puffs=billows(W,H)
+    for(let i=0;i<=20;i++)for(let j=0;j<=20;j++){
+      const [x,y]=[W*i/20,H*j/20]
+      const hit=puffs.some(p=>{
+        const a=-p.spin*Math.PI/180,dx=(x-p.x)/p.size,dy=(y-p.y)/p.size
+        return ((dx*Math.cos(a)-dy*Math.sin(a))/rx)**2+((dx*Math.sin(a)+dy*Math.cos(a))/ry)**2<1
+      })
+      assert.ok(hit,`${W}x${H} at ${x},${y}`)
+    }
+  }
+})
+test('the window light creeps: no jump, no flicker, always on the wall',()=>{
+  const numbers=l=>l.d.match(/-?[\d.]+/g).map(Number)
+  let before=roomLightAt(0)
+  for(let t=.5;t<420;t+=.5){
+    const now=roomLightAt(t),a=numbers(before),b=numbers(now)
+    assert.equal(a.length,b.length)
+    // in units of a light 100 wide, per half second
+    assert.ok(Math.max(...a.map((v,i)=>Math.abs(v-b[i])))<1.6,`jump at ${t}`)
+    assert.ok(Math.abs(now.alpha-before.alpha)<.012&&Math.abs(now.skew-before.skew)<.05&&now.alpha>.25&&now.alpha<.8)
+    before=now
+  }
+  for(const mode of ['wide','tall']){
+    const [x,y,w,h]=sunlight[mode]
+    assert.ok(x>0&&y>0&&x+w<=layouts[mode].width&&y+h<layouts[mode].ground)
+  }
 })

@@ -56,8 +56,8 @@ def art(name,w,h,body,angle=20,brush=.68):
 def backdrop(w,h,floor):
     o=r(0,0,w,h,YEL)
     o+=p(f'M0 0H{w*.115}V{floor}L0 {floor+45}Z','#e6ad27')
-    o+=p(f'M{w*.115} 0H{w*.8}L{w*.64} {floor}H{w*.115}Z','#f8cf52')
-    o+=p(f'M{w*.24} 0H{w*.63}L{w*.79} {floor*.84}H{w*.45}Z','#fbd969')
+    # No beam of light here: the window's light is a live layer (roomLight.js).
+    o+=p(f'M{w*.115} 0H{w*.8}L{w*.64} {floor}H{w*.115}Z','#f8cb45')
     o+=r(0,floor,w,h-floor,'#dfb780')+r(0,floor-9,w,12,'#ba8149')+r(0,floor-10,w,4,'#eac080')
     for t in [.13,.31,.55,.84]:
         y=floor+(h-floor)*t
@@ -146,8 +146,9 @@ o+=solid('M12 54Q12 8 55 8H192Q227 9 232 48L232 446Q230 476 202 476H40Q12 474 12
 o+=s('M15 155Q117 161 230 155',TDD,5)+s('M24 164Q115 170 222 163',TL,3)
 for yy in [123,199]:
     o+=s(f'M36 {yy+3}H105','#598783',15)+s(f'M35 {yy}H105',SIL,11)+s(f'M37 {yy-3}H102',SIL_L,4)
-# plain little magnets, no UI content or branding
-for x,y,c,rot in [(159,220,CORAL,-9),(184,257,YEL,8),(139,286,CREAM,-6)]:
+# plain little magnets, no UI content or branding;
+# all on the upper door, clear of its handle
+for x,y,c,rot in [(126,44,CORAL,-9),(168,62,YEL,8),(136,96,CREAM,-6)]:
     o+=g(r(0,0,28,34,PAPER,2)+r(4,4,20,20,c,1)+e(14,2,4,4,RED),f'translate({x} {y}) rotate({rot} 14 17)')
 art('fridge',264,500,o,86,.67)
 

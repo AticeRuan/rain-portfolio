@@ -143,6 +143,21 @@
     calc(var(--u) * 300) repeat-x;
 }
 
+/* Arriving from the room, the stage starts a little small and grows into its
+   place: until then its counters carry on past both sides. Equal on each side,
+   so the painting stays where it was. */
+.kitchen-home[data-arriving] .kitchen-stage {
+  overflow: visible;
+}
+.kitchen-home[data-arriving] .desk-top {
+  left: -400px;
+  right: -1600px;
+}
+.kitchen-home[data-arriving] :is(.counter-surface, .counter-front) {
+  left: -20%;
+  right: -20%;
+}
+
 /* words */
 .kitchen-words {
   position: absolute;

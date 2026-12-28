@@ -27,7 +27,7 @@ function even(points) {
 }
 
 // start each outline at its upper left, so pieces do not spin as they change
-function piece(points) {
+export function piece(points) {
   const p = even(points)
   let first = 0
   p.forEach((q, i) => {
@@ -56,7 +56,7 @@ const ring = (rx, ry, w, turn) => {
   })
 }
 
-const pane = (x, y) => piece([[x, y], [x + 44, y], [x + 44, y + 44], [x, y + 44]])
+export const pane = (x, y) => piece([[x, y], [x + 44, y], [x + 44, y + 44], [x, y + 44]])
 
 const band = (top, bottom) => {
   const p = []
@@ -113,8 +113,13 @@ export function lightAt(k) {
   const at = clamp(k) * (lights.length - 1)
   const i = Math.min(lights.length - 2, Math.floor(at))
   const t = ease(at - i, 0.34, 0.98)
-  const a = lights[i]
-  const b = lights[i + 1]
+  // 0 while it is still the window, 1 once it has left it
+  return { ...melt(lights[i], lights[i + 1], t), away: i ? 1 : t }
+}
+
+// One picture part of the way (t, 0 to 1) into the next. The room's light
+// uses this too.
+export function melt(a, b, t) {
   const mid = Math.sin(Math.PI * t)
   let d = ''
   for (let n = 0; n < 4; n++) {
@@ -132,8 +137,6 @@ export function lightAt(k) {
   }
   return {
     d,
-    // 0 while it is still the window, 1 once it has left it
-    away: i ? 1 : t,
     blur: mix(a.blur, b.blur, t) + 2.6 * mid,
     alpha: mix(a.alpha, b.alpha, t) - 0.12 * mid,
   }

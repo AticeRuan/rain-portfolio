@@ -1,0 +1,140 @@
+'use client'
+
+import { useEffect, useRef } from 'react'
+import { layouts, fitRoom, boxFor, backdropPose, pose, timing, sunlightFor, propsFor, roomMotion } from './roomLayout'
+import { roomLightAt } from './roomLight'
+
+export const names = { bench: 'Kitchen Bench', pantry: 'Pantry', fridge: 'Fridge', recipe: 'Recipe Book', 'coffee-table': 'Coffee Table' }
+const ordered = ['window', 'recipe', 'pantry', 'fridge', 'side-table', 'bench', 'rug', 'chair', 'coffee-table']
+const hanging = ['window', 'recipe', 'rug'] // no shadow on the floor
+export const art = (id) => `/paint/room/${id}.webp`
+export const roomArt = ['room-wide', 'room-tall', ...ordered].map(art)
+
+// The light is drawn small and enlarged, as in the kitchen: soft and cheap.
+const SMALL = 150
+function Sunlight({ x, y, w, h }) {
+  const light = useRef(null)
+  useEffect(() => {
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let frame = 0
+    let last = -Infinity
+    // The page's own clock, so the light carries on from visit to visit and
+    // through every move of the camera. It creeps: ten steps a second do.
+    const draw = (now) => {
+      frame = still.matches ? 0 : requestAnimationFrame(draw)
+      if (now - last < 100) return
+      last = now
+      const el = light.current
+      const l = roomLightAt(still.matches ? 0 : now / 1000)
+      el.firstElementChild.setAttribute('d', l.d)
+      el.style.transform = `translate(${(x + l.x * w).toFixed(2)}px,${(y + l.y * h).toFixed(2)}px) skewX(${l.skew.toFixed(3)}deg) scale(${w / SMALL},${h / SMALL})`
+      el.style.opacity = l.alpha.toFixed(4)
+      el.style.filter = `blur(${l.blur.toFixed(2)}px)`
+    }
+    const start = () => {
+      cancelAnimationFrame(frame)
+      last = -Infinity
+      draw(performance.now())
+    }
+    start()
+    still.addEventListener('change', start)
+    return () => {
+      cancelAnimationFrame(frame)
+      still.removeEventListener('change', start)
+    }
+  }, [x, y, w, h])
+  return (
+    <svg ref={light} className="room-sunlight" viewBox="0 0 100 100" width={SMALL} height={SMALL} preserveAspectRatio="none" aria-hidden="true">
+      <path fill="#fde58e" />
+    </svg>
+  )
+}
+
+/* eslint-disable @next/next/no-img-element */
+
+// The room in layers, each moved by the camera on its own. `width` x `height`
+// is what is certainly visible, and holds the composition; `full` is the
+// height painted, floor running on below, for whatever a phone's bars uncover.
+export default function RoomPicture({ width, height, full, target, instant, choose, enabled }) {
+  const mode = width / height < 0.95 ? 'tall' : 'wide'
+  const layout = fitRoom(layouts[mode], width / height)
+  const unit = width / layout.width
+  const tail = Math.max(0, full - height) / unit
+  // on the way back, pieces return according to what they left
+  const lastTarget = useRef(target)
+  useEffect(() => {
+    if (target) lastTarget.current = target
+  }, [target])
+
+  const move = ({ x, y, s }, box, { duration, delay, ease }) => ({
+    // each layer grows from its own corner, so allow for where that is
+    transform: `translate(${((x + (s - 1) * box.x) * unit).toFixed(2)}px,${((y + (s - 1) * box.y) * unit).toFixed(2)}px) scale(${s.toFixed(4)})`,
+    transition: instant ? 'none' : `transform ${duration}ms ${ease} ${delay}ms`,
+  })
+  const time = (id) => timing(id, target ?? lastTarget.current, !!target, enabled ? roomMotion.focus : roomMotion.arrive)
+  const px = ({ x, y, w, h }) => ({ left: x * unit, top: y * unit, width: w * unit, height: h * unit })
+  const sun = sunlightFor(layout, mode)
+  const ground = layout.ground * unit
+  // The painting is enlarged evenly until it fills the wall, and again for the
+  // floor, both from the line where they meet: nothing in it is stretched.
+  const { width: sw, height: sh, ground: sg } = layout.source
+  const paper = (scale, left, top) => ({
+    backgroundImage: `url(${art(`room-${mode}`)})`,
+    backgroundSize: `${sw * scale}px ${sh * scale}px`,
+    backgroundPosition: `${left}px ${top}px`,
+  })
+  const wall = Math.max(width / sw, ground / sg)
+  const floor = Math.max(width / sw, (full - ground) / (sh - sg))
+
+  return (
+    <div className="room-picture" role="group" aria-label="A hand-painted kitchen and sitting room">
+      <div className="room-layer room-backdrop" style={move(backdropPose(layout, target), { x: 0, y: 0 }, time(target ?? lastTarget.current))}>
+        <div className="room-wall" style={{ height: ground, ...paper(wall, (width - sw * wall) / 2, ground - sg * wall) }}>
+          <Sunlight x={sun.x * unit} y={sun.y * unit} w={sun.w * unit} h={sun.h * unit} />
+        </div>
+        <div className="room-floor" style={{ top: ground, height: full - ground, ...paper(floor, (width - sw * floor) / 2, -sg * floor) }} />
+      </div>
+      {ordered.map((id) => {
+        const box = boxFor(layout, id)
+        const canChoose = enabled && !!names[id] && !target
+        return (
+          <div key={id} data-room={id} className="room-layer" style={{ ...px(box), ...move(pose(layout, id, target, tail), box, time(id)) }}>
+            {!hanging.includes(id) && (
+              <span
+                className="room-shadow"
+                style={{ left: '10%', width: '86%', top: (box.h * 0.97 - Math.max(5, box.w * 0.035)) * unit, height: Math.max(10, box.w * 0.07) * unit }}
+              />
+            )}
+            <div
+              className={canChoose ? 'room-object room-object-clickable' : 'room-object'}
+              role={canChoose ? 'button' : undefined}
+              tabIndex={canChoose ? 0 : undefined}
+              aria-label={canChoose ? names[id] : undefined}
+              onClick={canChoose ? () => choose(id) : undefined}
+              onKeyDown={
+                canChoose
+                  ? (e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        choose(id)
+                      }
+                    }
+                  : undefined
+              }
+            >
+              <img src={art(id)} alt="" draggable={false} style={{ inset: 0, width: '100%', height: '100%' }} />
+              {id === 'bench' &&
+                propsFor(layout).map((p) => {
+                  const w = box.w * p.w
+                  const h = w * p.ratio
+                  return p.srcs.map((src) => (
+                    <img key={src} data-bench-prop={p.id} src={src} alt="" draggable={false} style={px({ x: box.w * p.x, y: box.h * p.foot - h, w, h })} />
+                  ))
+                })}
+            </div>
+          </div>
+        )
+      })}
+    </div>
+  )
+}

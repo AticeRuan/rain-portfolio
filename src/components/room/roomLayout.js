@@ -49,26 +49,71 @@ export function propsFor(layout){
   }
   return benchProps.map(p=>({...p,x:portrait[p.id][0],w:portrait[p.id][1]}))
 }
-// Camera and live-page handoff overlap; both directions total 2.1 seconds.
-export const roomMotion={camera:1250,handoff:1050,overlap:200,total:2100}
+// Every change of scene: the scene being left stands still while steam covers
+// it, the swap happens unseen, then only the new scene's camera moves.
+export const roomMotion={cover:600,arrive:900,focus:1000}
 export function boxFor(layout,id){
   const [x,y,w]=layout.objects[id]
   const [sw,sh]=sizes[id]
   return {x,y,w,h:w*sh/sw}
 }
-export function camera(layout,target,depth=1){
-  if(!target)return 'translate(0px, 0px) scale(1)'
+// How near each piece stands: nearer ones move further and leave sooner.
+export const depth={window:.77,recipe:.8,pantry:.92,fridge:.92,'side-table':.94,bench:1,rug:1.1,chair:1.12,'coffee-table':1.18}
+const WALL=.7
+// what belongs with a piece and stays in view beside it
+const together={'coffee-table':['rug']}
+const rest={x:0,y:0,s:1}
+
+// The camera in on `target`, as seen by something at `near`: in room units,
+// a point p of the room is drawn at p*s+(x,y).
+export function camera(layout,target,near=1){
+  if(!target)return rest
   const {x,y,w,h}=boxFor(layout,target)
-  // Bench focus retains the whole arrangement, plus enough wall for the
-  // homepage to grow from the matching counter rather than from its centre.
+  // Bench focus retains the whole arrangement, plus enough wall for it to
+  // match the counter of the home page.
   const zoom=target==='bench'
     ? Math.max(1.08,Math.min(layout.width/w*.94,layout.height/h*2.2))
     : Math.min(3.8,Math.max(1.4,Math.min(layout.width/w,layout.height/h)*.84))
   const fx=x+w/2,fy=y+h*(target==='bench'?.22:.49)
-  const s=1+(zoom-1)*depth
   const anchorY=target==='bench'?layout.height*.81:layout.height*.5
-  let tx=(layout.width/2-fx*zoom)*depth
-  let ty=(anchorY-fy*zoom)*depth
-  if(depth===.7){tx=Math.min(0,Math.max(layout.width*(1-s),tx));ty=Math.min(0,Math.max(layout.height*(1-s),ty))}
-  return `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) scale(${s.toFixed(4)})`
+  return {x:(layout.width/2-fx*zoom)*near,y:(anchorY-fy*zoom)*near,s:1+(zoom-1)*near}
+}
+// The wall and floor move least, and never show an edge.
+export function backdropPose(layout,target){
+  const {x,y,s}=camera(layout,target,WALL)
+  const within=(at,size)=>Math.min(0,Math.max(size*(1-s),at))
+  return {x:within(x,layout.width),y:within(y,layout.height),s}
+}
+// Where a piece goes when the camera closes in on `target`. The target grows
+// in the middle; everything else is carried on past the edge of the view, in
+// the direction it stands from the target. `tail` is the floor painted below
+// the composition, which a piece leaving downwards has to clear as well.
+export function pose(layout,id,target,tail=0){
+  if(!target)return rest
+  if(id===target||together[target]?.includes(id))return camera(layout,target)
+  const c=camera(layout,target,depth[id])
+  const b=boxFor(layout,id),t=boxFor(layout,target)
+  const dx=b.x+b.w/2-t.x-t.w/2,dy=b.y+b.h/2-t.y-t.h/2
+  const far=Math.hypot(dx,dy)||1
+  const ux=dx/far,uy=dy/far,gap=layout.width*.03
+  const left=b.x*c.s+c.x,top=b.y*c.s+c.y
+  const across=ux>0?(layout.width+gap-left)/ux:ux<0?(left+b.w*c.s+gap)/-ux:Infinity
+  const down=uy>0?(layout.height+tail+gap-top)/uy:uy<0?(top+b.h*c.s+gap)/-uy:Infinity
+  const more=Math.max(0,Math.min(across,down))
+  return {x:c.x+ux*more,y:c.y+uy*more,s:c.s}
+}
+// Leaving, a piece gathers speed and is gone before the target has settled;
+// coming back is the same film in reverse. Nearer pieces are quicker.
+export function timing(id,target,leaving,total){
+  if(id===target||together[target]?.includes(id))return {duration:total,delay:0,ease:'cubic-bezier(.45,.05,.3,1)'}
+  const duration=Math.round(total*(.9-(depth[id]-.77)*.75))
+  return leaving
+    ? {duration,delay:0,ease:'cubic-bezier(.5,.05,.8,.6)'}
+    : {duration,delay:total-duration,ease:'cubic-bezier(.2,.4,.4,1)'}
+}
+// Where the window's light falls on the wall: [x, y, width, height].
+export const sunlight={wide:[835,36,540,440],tall:[245,290,320,300]}
+export function sunlightFor(layout,mode){
+  const [x,y,w,h]=sunlight[mode]
+  return {x:x+(layout.width-layout.source.width)/2,y:y+(layout.height-layout.source.height)/2,w,h}
 }

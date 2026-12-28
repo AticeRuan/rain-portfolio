@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "test:resume": "node --test scripts/test-resume-pdf.mjs",
-    "test:kitchen": "node --test scripts/test-kitchen-story.mjs"
+    "test:kitchen": "node --test scripts/test-kitchen-story.mjs",
+    "test:room": "node --test scripts/test-room-layout.mjs"
   },
   "dependencies": {
     "@nextui-org/modal": "^2.2.1",
