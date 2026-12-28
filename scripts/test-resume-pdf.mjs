@@ -21,7 +21,7 @@ test('latest projects and AI integration skills remain in the shared data', () =
   assert.ok(resume.projects.some((project) => project.title.startsWith('Danzi') && project.organisation.includes('In development')))
   assert.ok(resume.projects.some((project) => project.title.startsWith('HupCast') && project.bullets.some((bullet) => bullet.includes('Model Context Protocol'))))
   const items = resume.skills.flatMap((group) => group.items)
-  for (const skill of ['Enterprise Solutions', 'Vibe Coding', 'MCP Configuration & Integration', 'Context Engineering', 'SAP BW', 'SQL', 'dbt', 'Database Design', 'AWS', 'Amazon Athena']) {
+  for (const skill of ['Enterprise Solutions', 'Vibe Coding', 'MCP Configuration & Integration', 'Context Engineering', 'SAP BW', 'SQL', 'dbt', 'ETL', 'Power BI', 'Database Design', 'AWS', 'Amazon Athena']) {
     assert.ok(items.includes(skill))
   }
   assert.ok(resume.work[0].title.includes('Data Engineering'))
