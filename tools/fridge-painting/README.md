@@ -11,7 +11,7 @@ Needs `fonttools` and `brotli` besides the program's own requirements: the
 letter magnets are cut from the site's title font.
 
 - `fridge-wide`, `fridge-tall`: the closed fridge from close by, for wide and tall screens
-- `a-*`, `fruit-*`: links as papers under fruit magnets
-- `b-*`: links as iced biscuits
+- `a-*`, `fruit-*`: the links, papers under magnets. GitHub hangs from Rain's
+  watermelon and Medium from Rain's drink (`public/paint/rain`, watermarked)
 - `letter-0` to `letter-10`: STICK AROUND
 - `fridge-room`: the room's fridge wearing the same magnets and tea towel, so that both views agree

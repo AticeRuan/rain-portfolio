@@ -101,7 +101,7 @@ def medium(x, y, size, c=INK):
     )
 
 
-# --------------------------------------------- style A: papers under magnets
+# ------------------------------------------------ the links: papers under magnets
 # 200 wide, hung by the middle of the top edge.
 o = p("M12 14L196 10L198 246L16 250Z", TDD)
 o += solid(
@@ -141,46 +141,14 @@ def berry():
     return o + p("M10 22Q20 20 26 27Q30 18 37 27Q44 18 48 27Q54 20 64 22Q56 10 42 13L40 4H34L33 13Q18 10 10 22Z", LEAF) + p("M37 13L64 22Q54 20 48 27Q44 18 37 27Z", LEAF_D)
 
 
-def slice_(rind, dark, flesh, line):
-    o = e(38, 38, 33, 32, dark) + e(36, 35, 32, 31, rind) + e(36, 35, 26, 25, PAPER) + e(36, 35, 23, 22, flesh)
-    return o + s("M36 13V57M14 35H58M20 19L52 51M52 19L20 51", line, 3) + e(28, 26, 5, 3, PAPER, -35)
-
-
 def tomato():
     o = e(38, 42, 32, 28, RED_DD) + e(36, 40, 32, 28, RED) + p("M8 48Q36 70 66 44Q62 68 36 68Q14 68 8 48Z", RED_D) + e(23, 32, 9, 5, RED_L, -30)
     return o + p("M36 24Q26 16 16 20Q24 24 26 32Q32 28 36 34Q40 28 48 32Q48 24 58 20Q46 16 39 23L41 8H34Z", LEAF_D)
 
 
-for name, body in {
-    "berry": berry(), "lemon": slice_(YEL, YEL_D, YEL_L, PAPER),
-    "orange": slice_("#ef9438", "#c96a24", "#f6b45c", CREAM), "tomato": tomato(),
-}.items():
+# The other two papers hang from drawings of Rain's: public/paint/rain.
+for name, body in {"berry": berry(), "tomato": tomato()}.items():
     art(f"fruit-{name}", 74, 74, body, 30, .5)
-
-# -------------------------------------------------- style B: iced biscuits
-BIS, BIS_D, BIS_L = "#dca45f", "#a86c31", "#edc48a"
-def iced(outline, icing, shade, inside, w, h):
-    """A biscuit, and the icing on it a little smaller than itself."""
-    small = f"translate({w * .075} {h * .07}) scale(.85)"
-    o = g(p(outline, TDD), "translate(7 9)") + p(outline, BIS_D) + g(p(outline, BIS), "translate(0 -5)")
-    o += g(p(outline, shade), f"translate(0 -1) {small}") + g(p(outline, icing), f"translate(0 -6) {small}")
-    return o + inside
-
-
-def round_(cx, cy, k):
-    return f"M{cx - k} {cy}C{cx - k} {cy - k * .56} {cx - k * .56} {cy - k} {cx} {cy - k}S{cx + k} {cy - k * .56} {cx + k} {cy}S{cx + k * .56} {cy + k} {cx} {cy + k}S{cx - k} {cy + k * .56} {cx - k} {cy}Z"
-
-
-SQ = "M34 8H156Q182 8 182 34V156Q182 182 156 182H34Q8 182 8 156V34Q8 8 34 8Z"
-shine = s("M44 62Q56 38 84 32", PAPER, 6)
-art("b-github", 196, 196, iced(round_(94, 96, 87), CREAM, CREAM_DD, github(42, 40, 104), 188, 188), 30, .55)
-art("b-linkedin", 196, 196, iced(SQ, COB, COB_D, linkedin(37, 32, 116, "#3c62b5") + g(
-    r(14, 58, 22, 66, PAPER, 2) + e(25, 40, 13, 13, PAPER) + p("M50 58H72V68Q80 56 95 56Q121 56 121 86V124H98V90Q98 76 86 76Q73 76 73 90V124H50Z", PAPER), "translate(28 14)") + s("M32 52Q34 32 52 30", COB_L, 6), 188, 188), 30, .55)
-art("b-medium", 196, 196, iced(round_(94, 96, 87), "#f3ad95", CORAL_D, medium(38, 58, 112) + shine, 188, 188), 30, .55)
-ENV = "M24 8H206Q222 8 222 26V138Q222 156 206 156H24Q8 156 8 138V26Q8 8 24 8Z"
-heart = "M0 26C-26 8 -22 -14 -10 -14Q-2 -14 0 -5Q2 -14 10 -14C22 -14 26 8 0 26Z"
-art("b-email", 236, 170, iced(ENV, YEL_L, YEL_D, s("M30 28L104 84Q115 92 126 84L200 28", YEL_D, 8) + s("M32 132L82 88M198 132L148 88", "#e8c050", 6)
-    + g(p(heart, RED_D), "translate(116 86) scale(1.25)") + g(p(heart, RED), "translate(114 82) scale(1.2)"), 230, 164), 10, .55)
 
 # --------------------------------------------------------- the letter magnets
 WORDS = ["STICK", "AROUND"]
@@ -204,13 +172,14 @@ for i, ch in enumerate("".join(WORDS)):
     LETTERS.append([ch, w])
 
 # ------------------------------------- the same fridge, as the room shows it
+# (plain magnets: none of Rain's drawings appear in the room)
 import drafts_room  # noqa: E402
 
 W_, H_, ang, br, small = drafts_room.A["fridge"]
 small = small[: small.index('<g transform="translate(126 44)')]
 mini = ""
 for name, x, y, k, rot in [("a-github", 24, 57, .235, -4), ("a-linkedin", 74, 60, .235, 3), ("a-medium", 124, 55, .235, -2), ("a-email", 172, 68, .2, 4)]:
-    mini += g(F[name][4], f"translate({x} {y}) rotate({rot}) scale({k})") + e(x + 24, y + 1, 5, 5, {"a-github": YEL, "a-linkedin": RED, "a-medium": "#ef9438", "a-email": RED}[name])
+    mini += g(F[name][4], f"translate({x} {y}) rotate({rot}) scale({k})") + e(x + 24, y + 1, 5, 5, RED)
 for i in range(11):
     mini += g(F[f"letter-{i}"][4], f"translate({30 + i * 15 + (8 if i > 4 else 0)} {34 + (i % 3) * 2}) scale(.15)")
 art("fridge-room", W_, H_, small + mini + g(F["towel"][4], "translate(50 199) scale(.25)"), ang, br)
