@@ -29,6 +29,7 @@ function Light() {
     const draw = () => {
       const l = roomLightAt(still ? 0 : performance.now() / 1000)
       const el = ref.current
+      if (!el) return // the page is being left
       el.firstElementChild.setAttribute('d', l.d)
       el.style.transform = `translate(${l.x * 60}%,${l.y * 60}%) skewX(${l.skew}deg)`
       el.style.opacity = l.alpha

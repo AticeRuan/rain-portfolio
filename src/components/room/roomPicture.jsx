@@ -26,6 +26,7 @@ function Sunlight({ x, y, w, h }) {
       if (now - last < 100) return
       last = now
       const el = light.current
+      if (!el) return // the page is being left
       const l = roomLightAt(still.matches ? 0 : now / 1000)
       el.firstElementChild.setAttribute('d', l.d)
       el.style.transform = `translate(${(x + l.x * w).toFixed(2)}px,${(y + l.y * h).toFixed(2)}px) skewX(${l.skew.toFixed(3)}deg) scale(${w / SMALL},${h / SMALL})`

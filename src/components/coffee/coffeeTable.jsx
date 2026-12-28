@@ -31,6 +31,7 @@ function Sunlight() {
       last = now
       const l = roomLightAt(still() ? 0 : now / 1000)
       const el = light.current
+      if (!el) return // the page is being left
       el.firstElementChild.setAttribute('d', l.d)
       el.style.transform = `translate(${l.x * 100}%,${l.y * 100}%) skewX(${l.skew}deg)`
       el.style.opacity = l.alpha
