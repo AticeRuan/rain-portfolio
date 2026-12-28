@@ -1,6 +1,12 @@
 """Room furniture drafts, painted with the same brush engine as KitchenStory.
 Each object is a transparent independent layer. Sizes are logical pixels.
 """
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "kitchen-painting"))
+import drafts_kitchen as kitchen  # noqa: E402
+
 # Same pigments and shape helpers as the kitchen drafts.
 INK, PLUM, PLUM_L = "#17352e", "#3a3140", "#5d5168"
 MINT, MINT_L, MINT_D, MINT_DD = "#b5dfce", "#e4f5ee", "#8cc3b1", "#5c9785"
@@ -185,9 +191,7 @@ art('rug',540,206,o,6,.8)
 o=s('M80 125L66 240M395 125L411 240M183 142L180 212',WOOD_DD,14)
 o+=e(242,112,234,73,WOOD_D)+e(242,94,234,70,WOOD_L)+e(242,91,226,63,'#e5b77f')
 o+=s('M41 91Q138 40 254 57T441 83M52 113Q172 151 390 114','#c99158',3)+s('M64 83Q159 42 243 55', '#f1cc93',3)
-# a tea cup with saucer, no stationery or form
-o+=e(299,102,48,16,'#b28252')+e(292,96,48,16,CREAM_D)+e(292,93,46,15,PAPER)
-o+=s('M319 56Q350 49 345 71Q343 82 322 81',CREAM_D,10)+s('M319 54Q346 49 341 70Q339 78 322 77',PAPER,6)
-o+=p('M259 55Q259 93 291 96Q325 94 325 55Z',CREAM)+p('M268 66Q267 89 291 93Q311 93 321 77Q304 89 268 66Z',CREAM_D)+e(292,55,33,11,PAPER)+e(292,56,27,7,'#a96d35')+e(285,55,17,3,'#d59b55')+s('M270 68Q269 82 282 87',PAPER,3)
+# Rain's cup from the kitchen and the contact page, no stationery or form
+o+=e(299,102,48,16,'#b28252')+g(kitchen.teacup(COB,COB_D,False).replace(SHADE,'#b28252'),'translate(240 30) scale(.4)')
 o+=s('M291 39Q278 25 291 13M304 38Q316 25 305 12','#fff6de',3)
 art('coffee-table',486,252,o,4,.67)
