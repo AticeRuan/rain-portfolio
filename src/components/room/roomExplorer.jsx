@@ -13,6 +13,9 @@ import './room.css'
 
 const allArt=[...roomArt,...benchProps.flatMap(p=>p.srcs),...steamArt]
 
+// The other pages' pictures, held here so they are still at hand on the page.
+let pageArt=null
+
 // The front edge of the home page's counter, as a share of the screen's height
 // (nothing, where the story has no counter in view).
 function homeCounter(){
@@ -205,6 +208,13 @@ export default function RoomExplorer() {
   useEffect(()=>{
     if(open)Object.values(scenes).forEach(({href})=>href&&router.prefetch(href))
   },[open,router])
+  // and their pictures, once the room itself has arrived
+  useEffect(()=>{
+    if(!open||busy||pageArt||navigator.connection?.saveData)return
+    pageArt=Object.values(scenes).flatMap(({href,art})=>href&&art||[]).map(src=>{
+      const img=new Image(); img.fetchPriority='low'; img.src=src; return img
+    })
+  },[open,busy])
   // The composition fits the part of the screen that no browser bar can cover;
   // the overlay is taller than any, and its floor simply runs on. So bars that
   // slide away uncover floor, and nothing jumps.

@@ -14,6 +14,9 @@
 // `steam: [x, y]`, shares of the piece's picture, lets the steam come out of the
 // piece itself (a cup, say) instead of the pot on the bench.
 //
+// `art: ['/paint/...']` lists the pictures the page shows first. The room loads
+// them ahead, so the steam need not wait for them.
+//
 // Until a page is ready its `href` stays null: choosing the piece only brings
 // it closer. How a page joins in is in tools/room-painting/README.md.
 export const scenes = {
