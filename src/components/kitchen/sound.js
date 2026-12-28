@@ -1,21 +1,25 @@
-import { createCues } from './soundCues.js'
+import { createCues, musicLevel, pencilPush } from './soundCues.js'
 
-// The sounds of the home page. They are off until the visitor turns them on
-// (browsers allow no sound before a click), and nothing is fetched until then.
-// tools/kitchen-sounds/make.py makes the files.
-const LEAD = 0.15 // seconds of itself a loop carries on both sides
-const many = (name, n) => Array.from({ length: n }, (_, i) => `${name}-${i}`)
-const files = [...many('pencil', 6), ...many('peel', 3), ...many('pop', 3), 'plop', 'sprinkle', 'steam', 'motor', 'simmer', 'ukulele']
-const loudness = { pencil: 0.55, peel: 0.62, pop: 0.6, plop: 0.95, sprinkle: 0.68, steam: 0.6, motor: 0.2, simmer: 0.65, ukulele: 0.55 }
-// seconds to come in, and to go
-const loops = { motor: [0.12, 0.2], simmer: [0.6, 0.5], ukulele: [1.6, 0.6] }
-
+// The sound switch is shared by the home page and the menu. Nothing is fetched
+// or played until a visitor deliberately turns sound on.
+const assets = {
+  pencil: 'kitchen-pencil',
+  peel: 'kitchen-peel',
+  pop: 'kitchen-pop',
+  plop: 'plop',
+  sprinkle: 'kitchen-sprinkle',
+  motor: 'kitchen-motor',
+  simmer: 'kitchen-soup-1.5s',
+  music: 'rains-ukulele-strumming',
+}
+const loudness = { pencil: 0.65, peel: 0.68, pop: 0.6, plop: 0.8, sprinkle: 0.7, motor: 0.27, simmer: 0.85, music: 1 }
 let ctx = null
 let master = null
 let on = false
 const buffers = {}
 const listeners = new Set()
 const between = (a, b) => a + Math.random() * (b - a)
+const ready = (name) => typeof buffers[name] === 'object'
 
 export const isOn = () => on
 export function subscribe(listener) {
@@ -30,13 +34,13 @@ function start() {
   master.gain.value = 0
   master.connect(ctx.destination)
 }
-// a file that could not be fetched is tried again the next time
+
 function fetchAll() {
-  files.forEach(async (name) => {
+  Object.entries(assets).forEach(async ([name, path]) => {
     if (buffers[name]) return
     buffers[name] = 'coming'
     try {
-      const answer = await fetch(`/sound/${name}.mp3`)
+      const answer = await fetch(`/sound/${path}.mp3`)
       if (!answer.ok) throw new Error(answer.status)
       buffers[name] = await ctx.decodeAudioData(await answer.arrayBuffer())
     } catch {
@@ -49,7 +53,7 @@ export function toggle() {
   on = !on
   if (on) {
     start()
-    ctx.resume()
+    ctx.resume().catch(() => {})
     fetchAll()
   }
   if (ctx) {
@@ -59,133 +63,121 @@ export function toggle() {
   listeners.forEach((listener) => listener())
 }
 
-const ready = (name) => typeof buffers[name] === 'object'
+// A source owns its gain and can be stopped only once. Loop offsets include
+// the full recording; the short effects were exported with tiny edge fades.
 function sounding(name, { loop = false, rate = 1, level = 1, fadeIn = 0 } = {}) {
   const source = ctx.createBufferSource()
   const gain = ctx.createGain()
   source.buffer = buffers[name]
   source.playbackRate.value = rate
-  const full = loudness[name.split('-')[0]] * level
-  gain.gain.setValueAtTime(fadeIn ? 0 : full, ctx.currentTime)
-  if (fadeIn) gain.gain.linearRampToValueAtTime(full, ctx.currentTime + fadeIn)
+  let target = loudness[name] * level
+  let stopped = false
+  gain.gain.setValueAtTime(fadeIn ? 0 : target, ctx.currentTime)
+  if (fadeIn) gain.gain.linearRampToValueAtTime(target, ctx.currentTime + fadeIn)
   source.connect(gain).connect(master)
-  if (loop) {
-    source.loop = true
-    source.loopStart = LEAD
-    source.loopEnd = source.buffer.duration - LEAD
-    source.start(0, LEAD)
-  } else source.start()
+  source.loop = loop
+  source.start()
   return {
-    ends: ctx.currentTime + source.buffer.duration / rate,
-    stop(time) {
+    ends: loop ? Infinity : ctx.currentTime + source.buffer.duration / rate,
+    level(value, seconds = 0.18) {
+      if (stopped || Math.abs(value - target) < 0.003) return
+      target = value
       gain.gain.cancelScheduledValues(ctx.currentTime)
-      gain.gain.setTargetAtTime(0, ctx.currentTime, time / 3)
-      source.stop(ctx.currentTime + time * 1.5)
+      gain.gain.setTargetAtTime(target, ctx.currentTime, seconds)
+    },
+    stop(time = 0) {
+      if (stopped) return
+      stopped = true
+      if (time > 0) {
+        gain.gain.cancelScheduledValues(ctx.currentTime)
+        gain.gain.setTargetAtTime(0, ctx.currentTime, time / 3)
+        source.stop(ctx.currentTime + time)
+      } else source.stop()
     },
   }
 }
 
-// One page's worth of sound: the director tells it where the story is.
 export function createSound() {
   const cues = createCues()
-  const running = {}
-  let effect = null // only ever one short sound at a time
-  let last = ''
-  let next = 0 // when the pencil comes down again
-  let strokes = 0
+  let music = null
+  let motor = null
+  let effect = null
   let place = 0
+  let resting = true
+  let lastNativeMotion = -Infinity
+  const now = () => performance.now() / 1000
+  const audible = () => on && !document.hidden && ctx
+  const busy = () => effect && ctx.currentTime < effect.ends
 
+  // Do not interrupt, queue or overlap a short sound. Fast scrolls simply
+  // skip any additional requested effects until the current clip ends.
   function one(name, options) {
-    effect?.stop(0.05)
+    if (!audible() || busy() || motor || !ready(name)) return false
     effect = sounding(name, options)
-  }
-  const pick = (name, n) => {
-    let choice
-    do choice = `${name}-${Math.floor(Math.random() * n)}`
-    while (choice === last)
-    last = choice
-    return choice
+    return true
   }
   function stroke() {
-    const name = pick('pencil', 6)
-    if (!ready(name)) return
-    one(name, { rate: between(0.88, 1.12), level: between(0.65, 1) })
-    // a few strokes, then the hand lifts for a moment
-    strokes = strokes ? strokes - 1 : Math.floor(between(2, 5))
-    next = effect.ends + (strokes ? between(0.05, 0.16) : between(0.3, 0.55))
+    return one('pencil', { rate: between(0.91, 1.09), level: between(0.9, 1) })
   }
-  function follow({ play, pencil, ...wanted }) {
-    if (!on || document.hidden) return hush()
-    const file = play === 'peel' ? pick('peel', 3) : play
-    if (file && ready(file)) {
-      one(file, { rate: file.startsWith('pop') ? 1 : between(0.95, 1.05) })
-      next = 0
-    } else if (pencil) {
-      if (ctx.currentTime >= next) stroke()
-    } else if (next) {
-      if (ctx.currentTime < effect.ends) effect.stop(0.12)
-      next = strokes = 0
+
+  function follow({ play, pencil, motor: wantsMotor }, native = false) {
+    if (!audible()) return hush()
+    if (!wantsMotor && motor) { motor.stop(); motor = null }
+    if (play) {
+      const name = play.startsWith('pop-') ? 'pop' : play
+      one(name, { rate: name === 'peel' ? between(0.95, 1.05) : 1 })
     }
-    for (const name of Object.keys(loops)) {
-      if (wanted[name] && !running[name] && ready(name)) running[name] = sounding(name, { loop: true, fadeIn: loops[name][0] })
-      if (!wanted[name] && running[name]) {
-        running[name].stop(loops[name][1])
-        delete running[name]
-      }
+    // Desktop uses one accepted wheel push. Native touch and reduced-motion
+    // scrolling get one stroke per separated burst, never per animation frame.
+    if (native && pencil) {
+      const time = now()
+      if (time - lastNativeMotion > 0.18) stroke()
+      lastNativeMotion = time
+    }
+    if (wantsMotor && !motor && !busy() && ready('motor')) {
+      motor = sounding('motor', { loop: true, fadeIn: 0.08 })
+    }
+    if (ready('music')) {
+      const level = musicLevel(place) * (busy() || motor ? 0.6 : 1)
+      if (!music) music = sounding('music', { loop: true, level, fadeIn: 0.7 })
+      else music.level(level)
     }
   }
   function hush() {
-    effect?.stop(0.05)
+    if (effect && ctx.currentTime < effect.ends) effect.stop()
     effect = null
-    next = strokes = 0
-    for (const name of Object.keys(running)) {
-      running[name].stop(0.15)
-      delete running[name]
-    }
+    motor?.stop()
+    motor = null
+    music?.stop()
+    music = null
+    lastNativeMotion = -Infinity
   }
 
-  const now = () => performance.now() / 1000
-  let greet = false // one stroke of the pencil answers the click
-  const stand = () => {
-    follow(cues(place, now(), 0, true))
-    if (greet && files.every(ready)) {
-      greet = false
-      if (!effect) stroke()
-      next = 0
-    }
-  }
-  // while the page stands still nothing else would start a loop whose file has
-  // only just arrived, or stop one when the visitor looks at another tab
-  const watch = setInterval(() => on && resting && stand(), 250)
-  let resting = true
+  const stand = () => follow(cues(place, now(), 0, true))
+  // Also update while stationary: the file could arrive late, or the effect
+  // may finish and the background music should recover from ducking.
+  const watch = setInterval(() => { if (on && resting) stand() }, 100)
   const change = () => {
-    if (!on || document.hidden) return hush()
-    ctx.resume() // a phone may have stopped it meanwhile
+    if (!audible()) return hush()
+    ctx.resume().catch(() => {})
     stand()
   }
-  const unsubscribe = subscribe(() => {
-    greet = on
-    change()
-  })
+  const unsubscribe = subscribe(change)
   document.addEventListener('visibilitychange', change)
 
   return {
-    move(t, dt) {
+    push(from, to, way) {
+      if (pencilPush(from, to, way)) stroke()
+    },
+    move(t, dt, native = false) {
       place = t
       resting = false
-      follow(cues(t, now(), dt))
+      follow(cues(t, now(), dt), native)
     },
     rest(t) {
       place = t
       resting = true
       stand()
-    },
-    // the end of the red line turns into an arrow
-    arrow() {
-      if (on && !document.hidden) {
-        stroke()
-        next = 0
-      }
     },
     destroy() {
       hush()

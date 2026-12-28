@@ -90,18 +90,22 @@ keep their current design. Let's Talk was moved from Portfolio to Home in round 
 - Script time per frame while scrolling on a 390x844 screen: under 2 ms.
 - Not measured: frame rate on a real phone (the test machine has no GPU).
 
-## Sound
+## Sound (29 Dec 2026 revision)
 
-Off until the visitor presses the speaker in the menu (home page only); browsers
-allow no sound before a click, and no sound file is fetched until then.
+Off until the visitor presses the speaker in the menu (home page only). No audio
+file is fetched until then. Rain's 73-second ukulele recording plays continuously
+throughout the home story at a low volume, with a gradual rise at Let's Talk.
+Sound effects briefly duck the music; the old closing ukulele does not play.
 
-- `src/components/kitchen/soundCues.js` says what is heard where in the story. A
-  short sound is due at its moment going forward, waits while the page rushes
-  past, and is left out if its scene is gone by then. Backwards is silent.
-- `src/components/kitchen/sound.js` plays it: one short sound at a time (a new
-  one fades the last). The pencil draws a few strokes and lifts, for as long as
-  the red line grows. The motor, the simmering pot and the closing ukulele loop,
-  and fade in and out with their scenes.
-- `tools/kitchen-sounds/make.py` makes every file in `public/sound` from
-  scratch: no recordings or samples, so no licences. The ukulele is generated
-  too; it is not Rain playing.
+- Each accepted forward mouse wheel or trackpad push through the red line
+  triggers one 0.6-second pencil scratch. Quick pushes while a sound is playing
+  are ignored, not queued. Native scrolling gets one scratch per separate burst.
+- New short peeling, seasoning, pop and motor clips; the pasta plop is unchanged.
+  The soup bubbles for 1.5 seconds once on entry to the pot scene. The steam
+  transition is visual only. Short effects never overlap each other or the motor.
+- The Fun Fact gives Rain credit for their own illustrations and ukulele performance.
+- Credit: Rain's Ukulele Strumming, performed by Rain Ruan. ℗ 2026 Rain Ruan.
+  All rights reserved in this recording. A public web MP3 cannot be protected
+  against all downloading or copying; credit and tags assert recording ownership.
+- The previous generated assets remain as backups. New clips are not generated
+  by `tools/kitchen-sounds/make.py`; see `public/sound/README.md`.

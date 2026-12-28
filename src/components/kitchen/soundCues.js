@@ -14,11 +14,11 @@ export const effects = [
   ...[0, 1, 2].flatMap((n) => [0.2, 0.52].map((part) => ['peel', FIRST_POTATO + (n + part) * 0.7, FIRST_POTATO + (n + part) * 0.7 + 0.2])),
   // three projects jump out of the pot, each a little higher
   ...[0, 1, 2].map((n) => [`pop-${n}`, cue.projects + 0.35 + n * 0.24, cue.projects + 0.59 + n * 0.24]),
-  ['steam', 31.8, 33.2], // the lid comes off
+  ['simmer', 30.4, 31.85], // one short bubbling sound as the pot comes into view
 ]
 const FAST = 2.6 // beats of story a second: only passing through
 const AGAIN = 3 // seconds before the same moment may sound a second time
-const LINE_ENDS = 10.85 // from here on the red line is spaghetti
+export const LINE_ENDS = 10.85 // from here on the red line is spaghetti
 
 export function createCues() {
   const due = effects.map(() => false)
@@ -46,10 +46,27 @@ export function createCues() {
     const forward = speed > 0.04 && speed < FAST * 2
     return {
       play,
-      pencil: forward && t < LINE_ENDS, // the red line is being drawn
+      pencil: forward && t > -0.25 && t < LINE_ENDS, // the red line is being drawn
       motor: forward && t > 21.8 && t < 23.38,
-      simmer: t > 30.4 && t < 31.85,
-      ukulele: t > cue.clear,
+
     }
   }
+}
+
+// The same recording stays alive throughout the homepage. Story position only
+// changes its loudness; there is no second music track or restart at Let's Talk.
+export function musicLevel(t) {
+  if (t < cue.about) return 0.15
+  if (t < cue.tools) return 0.10
+  if (t < cue.projects) return 0.08
+  if (t < cue.smoke) return 0.15
+  const progress = Math.min(1, Math.max(0, (t - cue.smoke) / (cue.clear - cue.smoke)))
+  const smooth = progress * progress * (3 - 2 * progress)
+  return 0.15 + 0.25 * smooth
+}
+
+// A desktop push can start before the line appears but must pass through a
+// drawing beat; backward pushes and the cooking scenes are silent.
+export function pencilPush(from, to, way) {
+  return way > 0 && to > -0.25 && from < LINE_ENDS
 }

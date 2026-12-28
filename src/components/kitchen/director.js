@@ -1116,6 +1116,7 @@ export function createDirector(root) {
     const on = glide && glide.way === way
     const to = nextStop([top, ...stops.filter((s) => s > top && s < bottom - 0.3), bottom], on ? glide.to : at, way)
     if (to === null) return
+    sound.push(at, to, way)
     glide = { from: at, to, way, time: glideTime(to - at) * (on ? 0.7 : 1), start: null }
     if (!frame) frame = requestAnimationFrame(tick)
   }
@@ -1148,7 +1149,6 @@ export function createDirector(root) {
     last = time
     if (glide) step(time)
     const resting = !glide && now === target && finished(shown)
-    if (resting && idle <= 0.9 && idle + dt > 0.9) sound.arrow()
     idle = resting ? idle + dt : 0
     if (reduced.matches) arrow = finished(storyAt(target)) ? 1 : 0
     else arrow = clamp(arrow + (idle > 0.9 ? dt / 0.7 : -dt / 0.25))
@@ -1156,7 +1156,7 @@ export function createDirector(root) {
     const gap = target - now
     now = Math.abs(gap) < 0.002 || Math.abs(gap) > (wheel.matches ? 7 : 2.5) || reduced.matches ? target : now + gap * follow
     render(now)
-    sound.move(shown, dt)
+    sound.move(shown, dt, !wheel.matches || reduced.matches)
     const busy = writing.filter(([w]) => w.play(dt)).length
     if (busy || glide || now !== target || livelyAt(shown) || steaming(shown) || arrow || finished(shown)) frame = requestAnimationFrame(tick)
     else {

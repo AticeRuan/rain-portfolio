@@ -132,7 +132,7 @@ const Talk = () => (
       <TalkScene />
       <div className="talk-heading">
         <h1 className={`portfolio-talk-title font-semibold ${brush.className}`}>Let&apos;s talk about your project!</h1>
-        <FunFact>Everything served on these plates is my own work. I painted every doodle by hand.</FunFact>
+        <FunFact>I painted the art on these plates and played the ukulele you hear.</FunFact>
       </div>
       <div data-s="email" className="portfolio-talk-circle">
         <Link className="talk-button" href="/contact">
