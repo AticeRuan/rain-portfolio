@@ -185,7 +185,7 @@ const KitchenStory = ({ children }) => {
         {/* a little bit about me */}
         <div className="about-strip">
           <div aria-hidden="true">
-            {paints(0, ['boots', 'cooking', 'leaf-b', 'leaf-a', 'leaf-a#2', 'leaf-b#2', 'leaf-a#3', 'flower-pot'])}
+            {paints(0, ['boots', 'cooking', 'flower-pot', 'stem', 'leaf-b', 'leaf-a', 'leaf-a#2', 'leaf-b#2', 'leaf-a#3'])}
             {paints(3, ['guitar', 'ukulele', 'keys', ...copies('note#', 5), 'polaroid', 'polaroid#2', 'camera', 'hills', 'tent'])}
           </div>
         </div>
@@ -238,7 +238,12 @@ const KitchenStory = ({ children }) => {
             {paints(17, copies('peel#', 6))}
           </div>
           <Words id="boring" title="Automate the boring stuff." sub="So that you can just enjoy the fun part." />
-          <Words id="fresh" title="Fresh out of the kitchen." />
+          {/* said by someone just off the left of the screen */}
+          <div className="kitchen-words kitchen-speech">
+            <div data-s="speech" className="speech">
+              <Written as="h2" s="fresh" text="Fresh out of the kitchen." brush className={brush.className} />
+            </div>
+          </div>
           <Words id="curious" title="Create out of curiosity." sub="Sometimes, just because I want to." />
         </div>
 

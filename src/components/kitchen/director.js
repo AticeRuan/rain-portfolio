@@ -9,6 +9,7 @@ import { createWriting } from './write.js'
 
 const PI = Math.PI
 const EDGE = 0.465 // of the screen's width from its middle: as far as the line goes
+const SAID = 26.15 // once the three projects are out, somebody says so
 const NEST = 1.25 // the painted nest and the live strand share this scale
 
 // The point of each painting that sits at the position it is given, and that
@@ -48,6 +49,7 @@ const pivots = {
   'flower-pot': [110, 174],
   'leaf-a': [10, 88],
   'leaf-b': [10, 88],
+  stem: [60, 250],
   guitar: [100, 414],
   ukulele: [100, 414],
   keys: [216, 118],
@@ -111,32 +113,25 @@ function drawAbout(pitch, k, turnX, turnR) {
   for (const q of at(1, [[-250, -212], [-292, -186], [-12, -398], [4, -400], [118, -314], [118, -372], [158, -374], [160, -284], [292, -184], [252, -212], [256, -40]])) p.to(...q)
   p.through(at(1, [[300, rest + 20], [400, rest]]))
   ends.push(p.points.length)
-  // cooking: a spoon and a turner standing in the pan
+  // cooking: a turner at work, its head down in the pan
   const turned = (cx, cy, angle, list) => {
     const [c, s] = [Math.cos(angle), Math.sin(angle)]
     return list.map(([x, y]) => [cx + x * c - y * s, cy + x * s + y * c])
   }
-  const round = (rx, ry, y, from, to) =>
-    Array.from({ length: 25 }, (_, n) => {
-      const a = mix(from, to, n / 24)
-      return [rx * Math.sin(a), y - ry * Math.cos(a)]
-    })
-  p.through(at(2, [[-400, rest - 10], [-270, rest - 6], [-160, -196], [-92, -184], [-50, -150]]), true)
-  const spoon = [[-7, 0], [-7, -158], ...round(38, 52, -206, PI * 1.06, PI * 2.94), [7, -158], [7, 0]]
-  for (const q of at(2, turned(-42, -148, -0.3, spoon))) p.to(...q)
-  const turner = [[-7, 0], [-7, -124], [-14, -138], [-40, -150], [-48, -236], [-38, -246], [38, -246], [48, -236], [40, -150], [14, -138], [7, -124], [7, 0]]
-  for (const q of at(2, turned(40, -148, 0.27, turner))) p.to(...q)
-  p.through(at(2, [[92, -186], [170, -204], [280, rest - 16], [400, rest]]))
+  const grip = Array.from({ length: 9 }, (_, n) => [-11 * Math.cos((n / 8) * PI), -282 - 11 * Math.sin((n / 8) * PI)])
+  // both sides of its head end at the soup
+  const turner = turned(-14, -146, 0.42, [[-48, 17], [-46, -72], [-38, -84], [-15, -92], [-7, -104], [-7, -190], ...grip, [7, -190], [7, -104], [15, -92], [38, -84], [46, -72], [48, -26]])
+  p.through(at(2, [[-400, rest - 10], [-270, rest - 6], [-180, -196], [-108, -190], turner[0]]), true)
+  for (const q of at(2, turner)) p.to(...q)
+  p.through(at(2, [[70, -178], [112, -200], [190, -198], [290, rest - 14], [400, rest]]))
   ends.push(p.points.length)
-  // plants: a watering can, the water from it, and the stem that comes up
-  p.through(at(3, [[-400, rest + 6], [-300, rest + 2], [-250, -196], [-243, -262]]), true)
-  const can = [[-46, 34], [-76, 24], [-88, -4], [-78, -34], [-42, -42], [-46, 34], [-50, 52], [50, 52], [47, 22], [96, -34], [86, -48], [122, -20], [96, -34], [90, -42], [44, -8], [42, -42], [-42, -42]]
-  const canAt = turned(-150, -300, 0.3, can)
-  for (const q of at(3, canAt)) p.to(...q)
-  // back over the same strokes, then the water
-  for (const q of at(3, [canAt[15], canAt[14], canAt[12]])) p.to(...q)
-  p.through(at(3, [[4, -262], [40, -226], [62, -178], [74, -150], [84, -196], [72, -250], [88, -320], [84, -384]]))
-  p.through(at(3, [[104, -420], [140, -404], [168, -350], [214, -262], [300, -186], [420, rest]]))
+  // plants: just half a watering can (handle, back, front, spout and rose),
+  // then on over the top of the plant
+  p.through(at(3, [[-400, rest + 6], [-300, rest + 2], [-172, -166]]), true)
+  for (const q of at(3, [[-172, -200]])) p.to(...q)
+  p.through(at(3, [[-206, -206], [-226, -238], [-220, -276], [-196, -294], [-172, -290]]))
+  for (const q of at(3, [[-172, -200], [-172, -290], [-86, -290], [-82, -172], [-83, -204], [-31, -290], [-46, -330], [2, -300], [-31, -290], [-22, -315]])) p.to(...q)
+  p.through(at(3, [[8, -378], [48, -430], [108, -452], [172, -430], [220, -356], [258, -252], [320, -182], [420, rest]]))
   ends.push(p.points.length)
   // music: five lines of a stave, drawn without lifting the pen
   const stave = [[-430, rest - 10], [-350, -250], [-318, -424]]
@@ -151,14 +146,14 @@ function drawAbout(pitch, k, turnX, turnR) {
   }
   p.through(at(4, [...stave, [350, -300], [420, rest]]), true)
   ends.push(p.points.length)
-  // photographs: round the outside of the camera, with a flash going off on top
-  const burst = Array.from({ length: 21 }, (_, n) => {
-    const a = PI + (n / 20) * PI * 2
-    const far = n % 2 ? 72 : 36
-    return [2 + far * Math.sin(a) * 1.1, -346 - far * Math.cos(a)]
+  // photographs: round the outside of the camera, with half a flash over it
+  const burst = Array.from({ length: 9 }, (_, n) => {
+    const a = (-88 + n * 22) * (PI / 180)
+    const far = n % 2 ? 122 : 62
+    return [2 + far * Math.sin(a), -272 - far * Math.cos(a)]
   })
   p.through(at(5, [[-420, rest], [-300, rest + 30], [-190, -20], [-174, -60]]), true)
-  for (const q of at(5, [[-172, -212], [-70, -222], [-52, -262], [2, -264], ...burst, [2, -264], [56, -264], [74, -222], [172, -214], [176, -40]])) p.to(...q)
+  for (const q of at(5, [[-172, -212], [-70, -222], [-52, -262], ...burst, [56, -264], [74, -222], [172, -214], [176, -40]])) p.to(...q)
   p.through(at(5, [[214, rest + 40], [310, rest + 6], [420, rest]]))
   ends.push(p.points.length)
   // travel: a road over the hills
@@ -252,7 +247,7 @@ export function createDirector(root) {
     ['problem-sub', 17.0, 17.8],
     ['boring', 19.05, 24.4],
     ['boring-sub', 22.4, 24.4],
-    ['fresh', 24.8, 28.8],
+    ['fresh', SAID, 28.8],
     ['curious', 30.6, 32.1],
     ['curious-sub', 31.2, 32.1],
   ].map(([name, from, to]) => [createWriting(els[name], reduced), from, to])
@@ -336,12 +331,13 @@ export function createDirector(root) {
     const set = (name, i, x, y, o = {}) => put(name, i * pitch + x * k, y * k, { ...o, s: (o.s ?? 1) * k })
     set('boots', 1, 4, 0, { s: 0.98 })
     set('cooking', 2, 0, 0)
-    set('leaf-a', 3, 78, -292, { r: 8, s: 0.8 })
-    set('leaf-a#2', 3, 78, -208, { r: 22, s: 0.6 })
-    set('leaf-b', 3, 76, -238, { sx: -1, r: 10, s: 0.62 })
-    set('leaf-b#2', 3, 86, -340, { sx: -1, r: -4, s: 0.5 })
-    set('leaf-a#3', 3, 160, -366, { r: 40, s: 0.5 })
-    set('flower-pot', 3, 78, 0)
+    set('flower-pot', 3, 102, 0)
+    set('stem', 3, 102, -155)
+    set('leaf-b', 3, 104, -226, { sx: -1, r: 4, s: 0.6 })
+    set('leaf-a', 3, 110, -258, { r: 6, s: 0.68 })
+    set('leaf-a#2', 3, 108, -196, { r: 20, s: 0.52 })
+    set('leaf-b#2', 3, 104, -322, { sx: -1, r: 2, s: 0.5 })
+    set('leaf-a#3', 3, 108, -380, { r: -20, s: 0.4 })
     set('guitar', 4, -176, 4, { r: -13, s: 0.82 })
     set('ukulele', 4, 190, 4, { r: 12, s: 0.6 })
     set('keys', 4, 6, 10, { s: 0.72 })
@@ -538,7 +534,8 @@ export function createDirector(root) {
     const { u, W } = L
     const pattern = paints(0)
     // while the page rests on a picture, the end of the line draws back a
-    // little, to have room, and turns into an arrow to the right
+    // little, to have room, and turns into an arrow: to the right, or down after
+    // the last picture, where the line goes next
     const hint = smooth(arrow)
     const spare = W / 2 - (line.points[tip][0] - Math.max(0, camX)) * u
     const back = hint * clamp(62 - spare / u, 0, 60)
@@ -573,13 +570,15 @@ export function createDirector(root) {
       // out slowly, and back
       const reach = hint * mix(20, 40, 0.5 - 0.5 * Math.cos(pointing * 2.4))
       const [mx, my] = [bx + ((bx - ax) / far) * reach * 0.45, by + ((by - ay) / far) * reach * 0.45]
-      const [ex, ey] = [bx + reach, my]
       const to = (x, y) => [x0 + x * u * zoom, y0 + y * u * zoom]
+      const down = camX > 5.5 * L.pitch
+      const [ex, ey] = down ? [mx, by + reach * 1.3] : [bx + reach, my]
+      const head = (side) => (down ? to(ex + side * 14 * hint, ey - 17 * hint) : to(ex - 17 * hint, ey + side * 14 * hint))
       ink.moveTo(...to(bx, by))
       ink.quadraticCurveTo(...to(mx, my), ...to(ex, ey))
-      ink.moveTo(...to(ex - 17 * hint, ey - 14 * hint))
+      ink.moveTo(...head(-1))
       ink.lineTo(...to(ex, ey))
-      ink.lineTo(...to(ex - 17 * hint, ey + 14 * hint))
+      ink.lineTo(...head(1))
     }
     ink.lineCap = ink.lineJoin = 'round'
     ink.lineWidth = 7.4 * u
@@ -597,20 +596,23 @@ export function createDirector(root) {
     if (reach <= 0) return
     const side = L.turnX - camX
     const top = (L.ground + (LINE + L.turnR) * u - camY - (L.by + drop)) / u
-    const food = ease(t, 9.35, 10.15)
-    const coil = range(t, 11.35, 12.7)
+    // it stays a red line in front of the wall until it is undone; only then
+    // does it come down to the counter and turn into spaghetti
+    const float = clamp((L.by - L.head) / u - 262, 84, 172) * (1 - ease(t, 10.95, 11.75))
+    const food = ease(t, 10.95, 11.75)
+    const coil = range(t, 11.55, 12.7)
     const gather = range(t, cue.pasta - 0.1, 9.6)
     const points = strand({
       gather,
-      untangle: range(t, 10.0, 11.1),
+      untangle: range(t, 9.75, 10.8),
       coil,
       half: tall ? 285 : 480,
-      from: [side, top],
-      to: [side, mix(top, -112, smooth(reach))],
+      from: [side, top + float],
+      to: [side, mix(top + float, -112, smooth(reach))],
     })
     const px = points.map(([x, y]) => {
-      const k = mix(1, NEST, ease(t, 11.4, 12.7))
-      return [L.cx + x * k * u, L.by + drop + (y * k + 6 * coil) * u]
+      const k = mix(1, NEST, ease(t, 11.5, 12.7))
+      return [L.cx + x * k * u, L.by + drop + ((y - float) * k + 6 * coil) * u]
     })
     const fill = paints(food)
     const width = mix(1, NEST, food) * u
@@ -747,9 +749,9 @@ export function createDirector(root) {
     const small = ease(t, cue.tools + 0.05, 14.75)
     const s = mix(1, L.tall ? 0.62 : 0.66, small)
     const y = mix(0, L.tall ? 74 : 58, small)
-    const arrive = ease(t, 11.1, 11.65)
+    const arrive = ease(t, 11.35, 11.9)
     const wideS = L.tall ? 0.95 : 1
-    put('plate', 0, y + (1 - arrive) * 420, { s: s * wideS, o: range(t, 11.0, 11.2) })
+    put('plate', 0, y + (1 - arrive) * 420, { s: s * wideS, o: range(t, 11.25, 11.45) })
     const painted = range(t, 12.68, 12.95)
     put('nest', 0, y + 6 * s, { s: s * NEST, o: painted })
     const sauce = ease(t, 12.8, 13.05)
@@ -1079,6 +1081,7 @@ export function createDirector(root) {
     // these stay reachable by keyboard, so they do not hide with the stage
     css(els.projects, 'opacity', cardsOn(t) ? '1' : '0')
     css(els.projects, 'pointerEvents', t > 26.05 && t < 28.7 ? 'auto' : 'none')
+    els.speech.toggleAttribute('data-said', t >= SAID && t < 28.8)
     root.toggleAttribute('data-clear', t > cue.clear + 1.5)
     if (on) {
       const camY = about(t)

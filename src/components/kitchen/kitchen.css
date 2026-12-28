@@ -14,7 +14,7 @@
   }
 }
 .kitchen-run {
-  height: calc(var(--beat) * 48.5); /* length in timeline.js */
+  height: calc(var(--beat) * 49.3); /* length in timeline.js */
 }
 .kitchen-talk-pause {
   height: calc(var(--beat) * 2.4); /* cue.end - cue.join */
@@ -161,6 +161,39 @@
   font-size: clamp(0.95rem, min(4.4vw, 3svh), 1.55rem);
   line-height: 1.35;
 }
+/* a speech bubble that pops in from the left */
+.kitchen-words.kitchen-speech {
+  inset: calc(4rem + min(1.2svh, 10px)) auto auto 3.5%;
+}
+.speech {
+  position: relative;
+  padding: clamp(0.25rem, 0.9svh, 0.55rem) clamp(1.1rem, 2vw, 1.9rem) clamp(0.4rem, 1.2svh, 0.75rem);
+  background: #fffefb;
+  border: 3px solid #17352e;
+  border-radius: 2.1rem 2.6rem 2.2rem 2.4rem / 2.4rem 2.1rem 2.5rem 2rem;
+  transform: translateX(-125%) rotate(-10deg) scale(0.6);
+  transform-origin: 0 100%;
+  transition: transform 0.4s ease-in;
+}
+.speech[data-said] {
+  transform: rotate(-1.2deg);
+  transition: transform 0.75s cubic-bezier(0.3, 1.45, 0.5, 1);
+}
+/* the tail, towards whoever is speaking; its top covers the border */
+.speech::after {
+  content: '';
+  position: absolute;
+  left: 1.6rem;
+  top: 100%;
+  width: 34px;
+  height: 24px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 24'%3E%3Cpath d='M8 0C9 9 6 16 2 21C15 20 27 12 32 0' fill='%23fffefb' stroke='%2317352e' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M9.5 0H30.5V2.5H9.5Z' fill='%23fffefb'/%3E%3C/svg%3E")
+    0 0 / 100% 100% no-repeat;
+}
+.kitchen-words .speech h2 {
+  font-size: clamp(1.35rem, min(6.6vw, 5.6svh), 3.2rem);
+  white-space: nowrap;
+}
 /* right under the title, like the lines of the later scenes */
 .about-copy {
   position: absolute;
@@ -279,6 +312,9 @@
 @media (min-width: 768px) {
   .kitchen-words {
     inset-block-start: calc(5rem + min(3svh, 26px));
+  }
+  .kitchen-words.kitchen-speech {
+    inset-block-start: calc(5rem + min(1.6svh, 14px));
   }
 }
 
@@ -510,6 +546,12 @@ button.kitchen-card:hover .card-cover img {
 @media (max-height: 520px) and (orientation: landscape) {
   .kitchen-words {
     inset-block-start: 5rem;
+  }
+  .kitchen-words.kitchen-speech {
+    inset-block-start: 4.7rem;
+  }
+  .kitchen-words .speech {
+    padding-block: 0.1rem 0.3rem;
   }
   .kitchen-words h2 {
     font-size: 8svh;
@@ -840,6 +882,9 @@ button.kitchen-card:hover .card-cover img {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .speech {
+    transition: none !important;
+  }
   .kitchen-all {
     animation: none;
   }

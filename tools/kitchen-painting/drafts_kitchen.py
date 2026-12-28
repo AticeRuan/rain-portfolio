@@ -553,6 +553,12 @@ def big_leaf(c, d, l):
     return p("M10 88C10 36 74 6 172 22C160 82 88 120 10 88Z", c) + p("M10 88C60 78 120 52 172 22C160 82 88 120 10 88Z", d) + p("M40 60C60 38 90 28 120 28C92 38 66 50 40 60Z", l) + s("M10 88C60 76 118 52 160 28", "#d6e79a", 3.4) + s("M54 74L58 46M86 63L94 36M82 66L104 82M114 50L134 62", l, 2.4)
 
 
+def stem():
+    # it starts in the pot's soil; every leaf is its own piece and hides a joint
+    d = "M52 250C50 190 66 150 58 96C54 66 56 40 64 12L70 13C66 42 66 66 69 96C76 150 62 190 66 250Z"
+    return solid(d, LEAF, p("M60 250C58 190 72 150 64 96C60 66 60 40 67 12H90V250Z", LEAF_D) + s("M55 246C54 190 69 150 61 96", LEAF_L, 2.6))
+
+
 def guitar(k=1.0, body=("#c9803f", "#9a5426", "#eeb274"), uke=False):
     c, d, l = body
     shape = "M100 214C60 210 40 236 48 266C54 286 52 294 36 310C10 338 18 400 60 414Q100 424 140 414C182 400 190 338 164 310C148 294 146 286 152 266C160 236 140 210 100 214Z"
@@ -604,6 +610,7 @@ art("cooking", 516, 292, cooking(), 16, 0.42)
 art("flower-pot", 220, 192, flower_pot(), 78, 0.45)
 art("leaf-a", 182, 112, big_leaf(LEAF, LEAF_D, LEAF_L), 150, 0.42)
 art("leaf-b", 182, 112, big_leaf("#3f8a4c", LEAF_DD, LEAF), 150, 0.42)
+art("stem", 120, 256, stem(), 88, 0.36)
 art("guitar", 200, 424, guitar(), 84, 0.42)
 art("ukulele", 200, 424, guitar(1, ("#e6a93a", "#b8741f", "#fbdc92"), True), 84, 0.46)
 art("keys", 450, 136, keys(), 6, 0.36)

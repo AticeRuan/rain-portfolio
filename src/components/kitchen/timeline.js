@@ -39,6 +39,7 @@ export const holds = [
     const at = cue.about + (i + DRAWN) * PANEL
     return [at, at, 0.8, `about-${i}`]
   }),
+  [10.85, 10.85, 0.8, 'undone'],
   [13.4, 13.72, 1.1, 'pasta'],
   [15.66, 15.66, 1.7, 'tool'],
   [17.6, 17.7, 1.4, 'seasoned'],
@@ -81,30 +82,40 @@ export function held(scroll, name) {
 }
 
 // What a glide plays through, at an even pace: the story without its pauses,
-// but with the moment in which the right tool comes forward.
+// but with the moment in which the right tool comes forward, and hardly any of
+// the stretch in which the projects just wait to be read.
 const TOOL = 15.66
 const COMES = 0.4 // of the tool's hold
 const toolHold = holds.find((h) => h[3] === 'tool')[2]
+const WAIT = [26.3, 28.6]
+const HASTE = 0.03
+const waited = (WAIT[1] - WAIT[0]) * (1 - HASTE)
+const squeeze = (story) => story - Math.min(1, Math.max(0, (story - WAIT[0]) / (WAIT[1] - WAIT[0]))) * waited
+function stretch(play) {
+  if (play <= WAIT[0]) return play
+  return Math.min(WAIT[0] + (play - WAIT[0]) / HASTE, play + waited)
+}
+const after = (story) => squeeze(story) + COMES // a place later than the tool
 export function playAt(scroll) {
   const story = storyAt(scroll)
   if (story < TOOL) return story
-  return story === TOOL ? TOOL + Math.min(COMES, held(scroll, 'tool')) : story + COMES
+  return story === TOOL ? TOOL + Math.min(COMES, held(scroll, 'tool')) : after(story)
 }
 export function scrollFor(play) {
   if (play <= TOOL) return scrollAt(play)
   if (play <= TOOL + COMES) return scrollAt(TOOL) + (play - TOOL) * toolHold
-  return scrollAt(play - COMES)
+  return scrollAt(stretch(play - COMES))
 }
 // Where a glide comes to rest: once per picture about me, once to three times
 // in each of the scenes after that. The top and the bottom are added to these.
 export const stops = [
   ...Array.from({ length: 7 }, (_, i) => cue.about + (i + DRAWN) * PANEL),
-  11.25, // the tangle has come undone: one strand of spaghetti
+  10.85, // the tangle has come undone: one red line in front of the wall
   13.6, // on its plate
   TOOL + COMES, // the right tool, forward
-  17.65 + COMES, // the pasta seasoned
-  20.32 + COMES, // by hand
-  23.4 + COMES, // by machine
-  27 + COMES, // the projects
-  31.6 + COMES, // the pot
+  after(17.65), // the pasta seasoned
+  after(20.32), // by hand
+  after(23.4), // by machine
+  after(27), // the projects
+  after(31.6), // the pot
 ]

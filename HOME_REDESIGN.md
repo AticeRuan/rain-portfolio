@@ -16,7 +16,8 @@ imagination) are gone.
   itself; "View all projects" floats; all words write themselves on the clock
   once their scene stands still. Existing character animations and Let's Talk
   keep their own. When the page rests on a finished picture in "A little bit
-  about me", the end of the red line turns into an arrow to the right.
+  about me", the end of the red line turns into an arrow to the
+  right, or down after the last picture.
 - With a mouse or a trackpad, one push glides on to the next place to stop
   (`stops` in `timeline.js`, `glide.js`): once per picture in "A little bit
   about me", just before the red line leaves the screen, and one to three times
@@ -44,12 +45,12 @@ imagination) are gone.
 | Beats | Scene |
 | --- | --- |
 | 0 to 1.2 | Opening. "Rain" comes undone into the red line, which runs to the laptop as the camera moves in on it. |
-| 1.2 to 7 | A little bit about me: seven pictures, one unbroken line. It draws the chart, a house, a spoon and a turner, a watering can, a stave, a flash over the camera, a road. |
+| 1.2 to 7 | A little bit about me: seven pictures, one unbroken line. It draws the chart, a house, a turner in the pan, half a watering can, a stave, half a flash over the camera, a road. |
 | 7 to 8.5 | The camera turns down after the line. |
-| 8.5 to 13.9 | Make things simpler: line, tangle, pasta, one strand, a nest on a plate. |
+| 8.5 to 13.9 | Make things simpler: the red line tangles and comes undone in front of the wall (a stop); then it comes down, turns into spaghetti on the way and curls up on a plate. |
 | 13.9 to 18 | Problem first. Tool second: the plate shrinks, bottles rise, the right one comes forward, then seasons it. |
 | 18 to 24.6 | Automate the boring stuff: three potatoes by hand, five by machine. |
-| 24.7 to 29.8 | Fresh out of the kitchen: the three newest projects by `createdAt`. |
+| 24.7 to 29.8 | Fresh out of the kitchen: the three newest projects by `createdAt`; then the title pops in from the left as a speech bubble. A glide does not wait here. |
 | 29.9 to 32 | Create out of curiosity: the same pot, its lid, a rattle. |
 | 32.1 to 35.7 | Smoke fills the screen; only then does Let's Talk show, behind it; the smoke clears. |
 

@@ -41,6 +41,7 @@ export const sizes = {
   'flower-pot': [220, 192],
   'leaf-a': [182, 112],
   'leaf-b': [182, 112],
+  'stem': [120, 256],
   'guitar': [200, 424],
   'ukulele': [200, 424],
   'keys': [450, 136],
