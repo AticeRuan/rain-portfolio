@@ -3,7 +3,6 @@ import { strokes } from './strokes'
 // Words that get written on the wall. Every letter is its own piece, so
 // `write.js` can bring them in one after another: `brush` letters are painted
 // along the strokes a hand would make, the others are uncovered from the left.
-// `edge` puts a cream outline behind the whole line.
 const Letter = ({ char, id }) => (
   <span className="wl">
     {char}
@@ -36,10 +35,9 @@ const Line = ({ text, id, className }) => (
   </span>
 )
 
-const Written = ({ as: Tag = 'p', s, text, brush, edge, className = '' }) => (
+const Written = ({ as: Tag = 'p', s, text, brush, className = '' }) => (
   <Tag data-s={s} data-write={brush ? 'brush' : 'pen'} className={`written ${className}`}>
     <span className="sr-only">{text}</span>
-    {edge && <Line text={text} className="written-edge" />}
     <Line text={text} id={brush && `ink-${s}`} className="written-ink" />
   </Tag>
 )

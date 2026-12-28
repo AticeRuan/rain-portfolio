@@ -95,12 +95,11 @@ export function scrollFor(play) {
   if (play <= TOOL + COMES) return scrollAt(TOOL) + (play - TOOL) * toolHold
   return scrollAt(play - COMES)
 }
-// Where a glide comes to rest: once per picture about me, two or three times
+// Where a glide comes to rest: once per picture about me, once to three times
 // in each of the scenes after that. The top and the bottom are added to these.
 export const stops = [
   ...Array.from({ length: 7 }, (_, i) => cue.about + (i + DRAWN) * PANEL),
-  9.8, // the line is a tangle
-  11.25, // and then one strand
+  11.25, // the tangle has come undone: one strand of spaghetti
   13.6, // on its plate
   TOOL + COMES, // the right tool, forward
   17.65 + COMES, // the pasta seasoned

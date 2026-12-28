@@ -15,7 +15,8 @@ imagination) are gone.
   the time, and while "Create out of curiosity" is held it lifts its lid by
   itself; "View all projects" floats; all words write themselves on the clock
   once their scene stands still. Existing character animations and Let's Talk
-  keep their own.
+  keep their own. When the page rests on a finished picture in "A little bit
+  about me", the end of the red line turns into an arrow to the right.
 - With a mouse or a trackpad, one push glides on to the next place to stop
   (`stops` in `timeline.js`, `glide.js`): once per picture in "A little bit
   about me", just before the red line leaves the screen, and one to three times
@@ -23,12 +24,15 @@ imagination) are gone.
   it further, and a click, a key or a touch lets go of it. Touch, keys, the
   scrollbar and reduced motion scroll as the browser does.
 - Rain's campervan is their own artwork: on this page it is only on a plate in
-  Let's Talk. (The site footer, on every page, has it too.)
+  Let's Talk. The site footer shows just the cactus and the penguin here; other
+  pages keep the campervan and the kiwi in it.
 - Only Rain's original drawings go on the blue plates, and the "Fun fact" claims
   only those. It is a bubble that opens and closes. The clouds are studies after others' work: never on a plate.
-- The words in "A little bit about me", "Rain Ruan" and the words round "Email
-  me" have a thick cream outline; Developer, Designer and the other titles have
-  none. "'s kitchen" stays small, on the same line as Designer.
+- Only "Rain Ruan" has a cream outline. "Email me" beats and its highlight
+  slides (`tools/kitchen-painting/split_button.py` made the two layers). The lines
+  in "A little bit about me" look like those of the later scenes and sit right
+  under the title, clear of the pictures. "'s kitchen" stays small, on the same
+  line as Designer.
 - With a mouse a beat is shorter (`--beat` in `kitchen.css`); by touch the pace
   is the original one.
 - All new art is painted by the List-to-Share program (`tools/kitchen-painting`).
@@ -40,7 +44,7 @@ imagination) are gone.
 | Beats | Scene |
 | --- | --- |
 | 0 to 1.2 | Opening. "Rain" comes undone into the red line, which runs to the laptop as the camera moves in on it. |
-| 1.2 to 7 | A little bit about me: seven pictures, one unbroken line. |
+| 1.2 to 7 | A little bit about me: seven pictures, one unbroken line. It draws the chart, a house, a spoon and a turner, a watering can, a stave, a flash over the camera, a road. |
 | 7 to 8.5 | The camera turns down after the line. |
 | 8.5 to 13.9 | Make things simpler: line, tangle, pasta, one strand, a nest on a plate. |
 | 13.9 to 18 | Problem first. Tool second: the plate shrinks, bottles rise, the right one comes forward, then seasons it. |

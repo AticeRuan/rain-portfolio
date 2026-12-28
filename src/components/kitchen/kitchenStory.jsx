@@ -4,7 +4,6 @@ import { useEffect, useRef } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { brush } from '@/app/fonts'
-import Circle from '@/components/svg/circle'
 import FunFact from '@/components/gouache/funFact'
 import DeskScene from '@/components/gouache/deskScene'
 import TalkScene from './talkScene'
@@ -135,12 +134,8 @@ const Talk = () => (
         <h1 className={`portfolio-talk-title font-semibold ${brush.className}`}>Let&apos;s talk about your project!</h1>
         <FunFact>Everything served on these plates is my own work. I painted every doodle by hand.</FunFact>
       </div>
-      <div data-s="email" className="portfolio-talk-circle relative lg:-my-20">
-        <Circle />
-        <Link
-          className="gouache-big-magnet w-32 h-32 md:w-52 md:h-52 lg:w-[42%] lg:h-[42%] lg:text-2xl absolute top-0 left-0 right-0 bottom-0 m-auto font-bold flex items-center justify-center z-30"
-          href="/contact"
-        >
+      <div data-s="email" className="portfolio-talk-circle">
+        <Link className="talk-button" href="/contact">
           Email me
         </Link>
       </div>
@@ -248,11 +243,11 @@ const KitchenStory = ({ children }) => {
         </div>
 
         {/* over the red line, so nothing crosses the words */}
-        <div className="kitchen-words about-words">
-          <Written as="h2" s="about-title" text="A little bit about me." brush edge className={brush.className} />
+        <div className="kitchen-words">
+          <Written as="h2" s="about-title" text="A little bit about me." brush className={brush.className} />
         </div>
         {about.map((text, i) => (
-          <Written key={text} s={`about-${i}`} text={text} edge className="about-copy" />
+          <Written key={text} s={`about-${i}`} text={text} className="about-copy" />
         ))}
       </div>
 

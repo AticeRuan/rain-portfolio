@@ -27,16 +27,14 @@ function pathTo(char, k) {
 
 export function createWriting(el, still) {
   const { step, letter } = PACE[el.dataset.write]
-  const lines = ['.written-edge', '.written-ink'].map((name) =>
-    [...el.querySelectorAll(`${name} .wl`)].map((span) => ({
-      span,
-      char: span.firstChild.data,
-      pen: span.querySelector('.wl-pen'),
-      path: span.querySelector('path'),
-      done: -1,
-    })),
-  )
-  const length = (lines[1].length - 1) * step + letter
+  const line = [...el.querySelectorAll('.wl')].map((span) => ({
+    span,
+    char: span.firstChild.data,
+    pen: span.querySelector('.wl-pen'),
+    path: span.querySelector('path'),
+    done: -1,
+  }))
+  const length = (line.length - 1) * step + letter
   let on = false
   let time = 0
   let shown = 0
@@ -45,22 +43,21 @@ export function createWriting(el, still) {
     el.style.opacity = shown.toFixed(3)
     el.style.visibility = shown > 0 ? 'inherit' : 'hidden'
     if (!shown) return
-    for (const line of lines)
-      line.forEach((l, i) => {
-        const k = clamp((time - i * step) / letter)
-        if (k === l.done) return
-        l.done = k
-        if (l.path) {
-          // the painted copy while it is being written, then the real letter
-          l.span.style.color = k < 1 ? 'transparent' : ''
-          l.pen.style.display = k > 0 && k < 1 ? 'block' : 'none'
-          if (k > 0 && k < 1) l.path.setAttribute('d', pathTo(l.char, smooth(k)))
-          return
-        }
-        const x = mix(-25, 125, k)
-        l.span.style.clipPath = k < 1 ? `polygon(-30% -30%, ${x + 14}% -30%, ${x - 14}% 130%, -30% 130%)` : ''
-        l.span.style.transform = k < 1 ? `translateY(${((1 - k) * 0.14).toFixed(3)}em)` : ''
-      })
+    line.forEach((l, i) => {
+      const k = clamp((time - i * step) / letter)
+      if (k === l.done) return
+      l.done = k
+      if (l.path) {
+        // the painted copy while it is being written, then the real letter
+        l.span.style.color = k < 1 ? 'transparent' : ''
+        l.pen.style.display = k > 0 && k < 1 ? 'block' : 'none'
+        if (k > 0 && k < 1) l.path.setAttribute('d', pathTo(l.char, smooth(k)))
+        return
+      }
+      const x = mix(-25, 125, k)
+      l.span.style.clipPath = k < 1 ? `polygon(-30% -30%, ${x + 14}% -30%, ${x - 14}% 130%, -30% 130%)` : ''
+      l.span.style.transform = k < 1 ? `translateY(${((1 - k) * 0.14).toFixed(3)}em)` : ''
+    })
   }
   draw()
 
