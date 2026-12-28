@@ -55,6 +55,11 @@ body:has(.pantry-detail) .room-entry{visibility:hidden}
 .pantry-spread aside{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding-top:15vh}
 .pantry-dish{position:relative;width:min(78%,300px);aspect-ratio:260/325}
 .pantry-dish .pack{width:100%}
+/* the page passes under the menu bar, not behind its words */
+@media(min-width:768px){
+  .pantry-spread::before{content:"";position:fixed;z-index:1;inset:0;clip-path:inset(0 0 calc(100% - 80px));background:url(/paint/pantry/paper.webp) center/cover,var(--tint);background-blend-mode:multiply;pointer-events:none}
+  .pantry-spread aside{z-index:2}
+}
 
 /* the project's own page */
 .pantry-sheet{background:var(--paper);padding:clamp(24px,4.4vw,60px);padding-bottom:80px;margin-top:104px;font-weight:500}
@@ -119,6 +124,8 @@ body:has(.pantry-detail) .room-entry{visibility:hidden}
 }
 /* clear of the logo */
 @media(max-width:374px){.pantry-dish{width:124px;transform:translate(calc((50vw - 122px)*(var(--rest)) + 74px*var(--put,0)),calc(112px*(var(--rest)) + (var(--y) + 4px)*var(--put,0))) scale(calc(1 - .7*var(--put,0)))}}
+/* a phone on its side: the lid stays clear of the menu */
+@media(min-width:768px) and (max-height:560px){.pantry-spread aside{padding-top:100px;gap:14px}.pantry-dish{width:28vh}}
 @media(prefers-reduced-motion:reduce){.pack,.pack>*{transition:none}}
 
 /* The room's floor: the cupboard stands on it, and it goes on under the foot of
