@@ -89,3 +89,19 @@ keep their current design. Let's Talk was moved from Portfolio to Home in round 
   error with retry, empty list, reduced motion, arriving from another page.
 - Script time per frame while scrolling on a 390x844 screen: under 2 ms.
 - Not measured: frame rate on a real phone (the test machine has no GPU).
+
+## Sound
+
+Off until the visitor presses the speaker in the menu (home page only); browsers
+allow no sound before a click, and no sound file is fetched until then.
+
+- `src/components/kitchen/soundCues.js` says what is heard where in the story. A
+  short sound is due at its moment going forward, waits while the page rushes
+  past, and is left out if its scene is gone by then. Backwards is silent.
+- `src/components/kitchen/sound.js` plays it: one short sound at a time (a new
+  one fades the last). The pencil draws a few strokes and lifts, for as long as
+  the red line grows. The motor, the simmering pot and the closing ukulele loop,
+  and fade in and out with their scenes.
+- `tools/kitchen-sounds/make.py` makes every file in `public/sound` from
+  scratch: no recordings or samples, so no licences. The ukulele is generated
+  too; it is not Rain playing.

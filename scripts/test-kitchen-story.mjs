@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { createPushes, nextStop } from '../src/components/kitchen/glide.js'
+import { createCues, effects } from '../src/components/kitchen/soundCues.js'
 import { lightAt } from '../src/components/kitchen/light.js'
 import { COUNT, strand } from '../src/components/kitchen/noodle.js'
 import { cue, holds, length, playAt, scrollAt, scrollFor, stills, stops, storyAt } from '../src/components/kitchen/timeline.js'
@@ -77,4 +78,39 @@ test('a glide knows its stops and tells one push from the next', () => {
   assert.deepEqual(count(swipe(0)), [1], 'the tail of a swipe is not another push')
   assert.deepEqual(count([...swipe(0).slice(0, 50), ...swipe(600)]), [1, 1], 'a second swipe during the tail is')
   assert.deepEqual(count([[100, 0], [100, 300], [-100, 350]]), [1, 1, -1])
+})
+
+test('sounds keep up with the story and never pile up', () => {
+  // scroll from a to b at some speed, and note what is played
+  const pass = (cues, a, b, speed, clock) => {
+    const heard = []
+    const dt = 1 / 60
+    const n = Math.ceil(Math.abs(b - a) / speed / dt)
+    for (let i = 0; i <= n; i++) {
+      const { play } = cues(a + ((b - a) * i) / n, (clock.now += dt), dt)
+      if (play) heard.push(play)
+    }
+    const { play } = cues(b, (clock.now += dt), 0, true)
+    return play ? [...heard, play] : heard
+  }
+  const all = effects.map(([name]) => name)
+  assert.deepEqual(pass(createCues(), 11, 34, 1.2, { now: 0 }), all, 'at reading pace every one, once')
+  assert.deepEqual(pass(createCues(), 11, 30, 12, { now: 0 }), [], 'rushing past: silence')
+  assert.deepEqual(pass(createCues(), 5, 13.6, 12, { now: 0 }), ['plop'], 'rushing in: only where it stops')
+  assert.deepEqual(pass(createCues(), 34, 11, 1.2, { now: 0 }), [], 'backwards: silence')
+  const cues = createCues()
+  const clock = { now: 0 }
+  assert.deepEqual(pass(cues, 12, 13, 1, clock), ['plop'])
+  pass(cues, 13, 12.4, 2, clock)
+  assert.deepEqual(pass(cues, 12.4, 13, 2, clock), [], 'back and forth: not again at once')
+})
+
+test('the pencil is heard only while the red line grows', () => {
+  const cues = createCues()
+  cues(3, 0, 0, true)
+  assert.equal(cues(3.02, 0.016, 0.016).pencil, true)
+  assert.equal(cues(3.02, 0.032, 0.016).pencil, false)
+  assert.equal(cues(3, 0.048, 0.016).pencil, false)
+  cues(11, 1, 0, true)
+  assert.equal(cues(11.02, 1.016, 0.016).pencil, false)
 })

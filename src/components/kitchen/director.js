@@ -4,6 +4,7 @@ import { lightAt } from './light.js'
 import { NAME, dot, traceName } from './name.js'
 import { sizes } from './sizes.js'
 import { createPushes, glideEase, glideTime, nextStop } from './glide.js'
+import { createSound } from './sound.js'
 import { DONE, DRAWN, PANEL, cue, held, length, playAt, scrollAt, scrollFor, stills, stops, storyAt } from './timeline.js'
 import { createWriting } from './write.js'
 
@@ -200,6 +201,7 @@ export function createDirector(root) {
   const wheel = window.matchMedia('(hover: hover) and (pointer: fine)')
   const tiles = {}
   const letters = traceName()
+  const sound = createSound()
   const nameInk = els.name.getContext('2d')
   const nameText = root.querySelector('.hero-rain')
   let L = {}
@@ -1146,6 +1148,7 @@ export function createDirector(root) {
     last = time
     if (glide) step(time)
     const resting = !glide && now === target && finished(shown)
+    if (resting && idle <= 0.9 && idle + dt > 0.9) sound.arrow()
     idle = resting ? idle + dt : 0
     if (reduced.matches) arrow = finished(storyAt(target)) ? 1 : 0
     else arrow = clamp(arrow + (idle > 0.9 ? dt / 0.7 : -dt / 0.25))
@@ -1153,9 +1156,13 @@ export function createDirector(root) {
     const gap = target - now
     now = Math.abs(gap) < 0.002 || Math.abs(gap) > (wheel.matches ? 7 : 2.5) || reduced.matches ? target : now + gap * follow
     render(now)
+    sound.move(shown, dt)
     const busy = writing.filter(([w]) => w.play(dt)).length
     if (busy || glide || now !== target || livelyAt(shown) || steaming(shown) || arrow || finished(shown)) frame = requestAnimationFrame(tick)
-    else last = 0
+    else {
+      last = 0
+      sound.rest(shown)
+    }
   }
   function onScroll() {
     if (!line) return
@@ -1210,6 +1217,7 @@ export function createDirector(root) {
     },
     destroy() {
       cancelAnimationFrame(frame)
+      sound.destroy()
       line = null
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('wheel', onWheel)
