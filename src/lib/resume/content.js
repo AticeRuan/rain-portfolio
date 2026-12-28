@@ -19,8 +19,7 @@ export const resume = {
       title: 'Business Intelligence Analyst | Data Engineering',
       webSummary: 'Next Gen Data programme: working with engineers and business teams to solve enterprise data and reporting challenges across SAP BW and AWS using SQL and dbt.',
       organisation: 'Ballance Agri-Nutrients Ltd',
-      // The year is provisional until Rain confirms her appointment date.
-      date: '2025 to present',
+      date: 'February 2025 to present',
       bullets: [
         'Contribute to the Next Gen Data programme, working with engineers, BI colleagues and business stakeholders to solve enterprise data and reporting challenges.',
         'Develop data models in SAP BW and reusable SQL and dbt transformations on AWS (Amazon Redshift), including full-refresh testing and data validation.',
