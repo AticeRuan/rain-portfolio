@@ -47,7 +47,7 @@ function measure(root) {
     wide: scene('--w'),
     unit: stage.getBoundingClientRect().width / scene('--w'),
     // the table's top: an ellipse
-    top: { x: table('--x') + size / 2, y: table('--y') + (size * 200) / 1300, rx: size * 0.47, ry: size * 0.14 },
+    top: { x: table('--x') + size / 2, y: table('--y') + (size * 200) / 1300, rx: size * 0.475, ry: size * 0.143 },
     post: { left: scene('--env-x'), right: scene('--env-x') + scene('--env-w'), bottom: scene('--env-y') + (scene('--env-w') * 284) / 540 },
   }
 }
@@ -95,7 +95,8 @@ function reach(m, moved, jug, cup) {
 const Paint = ({ name, className }) => <img src={art(name)} alt="" draggable={false} className={className} />
 
 // Tea for two: the cups (and the pot and the jug) move about the table, and
-// the pot and the jug pour. `post`: the envelope is on the table.
+// the pot and the jug pour. `post`: the envelope is on the table, and all but
+// the visitor's cup are out of reach behind it.
 export default function TeaThings({ post }) {
   const root = useRef(null)
   const size = useRef(null)
@@ -122,10 +123,16 @@ export default function TeaThings({ post }) {
       timers.current.forEach(clearTimeout)
     }
   }, [read])
-  // the envelope is back: make room for it
+  // the envelope is back: everything goes back to its place around it
   useEffect(() => {
-    if (post) setMoved((all) => Object.fromEntries(Object.entries(all).map(([n, at]) => [n, settle(read(), n, at, true)])))
-  }, [post, read])
+    if (!post) return
+    timers.current.forEach(clearTimeout)
+    drag.current = null
+    next.current = 'cup-you'
+    setPour(null)
+    setHeld(null)
+    setMoved(HOME)
+  }, [post])
 
   const move = (name, at) => {
     const put = settle(size.current, name, at, post)
@@ -197,6 +204,7 @@ export default function TeaThings({ post }) {
             data-pour={mine ? mine.step : undefined}
             data-steam-from={name === 'cup-you' ? '' : undefined}
             aria-label={thing.label}
+            inert={post && name !== 'cup-you'}
             style={{ '--dx': dx, '--dy': dy, '--depth': depthOf(size.current, dy) }}
             onPointerDown={down(name)}
             onPointerMove={drift}

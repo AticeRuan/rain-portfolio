@@ -23,8 +23,9 @@ Tea for two (`teaThings.jsx`), asked for by Rain on 2026-12-28: the cups and the
 pot are the drafts of the kitchen's last scene, imported from
 `kitchen-painting/drafts_kitchen.py`, so a change there needs a repaint here. The
 cups are painted empty; the tea is a layer that rises, with a milky one over it.
-Everything on the table can be dragged (or moved with the arrow keys) at any
-time, but not under the envelope. A tap on the pot or the jug serves the cup that
+While the letter is there only the visitor's cup is in front, and it stays off
+the envelope; the rest waits behind the letter. Once the letter has gone, all of
+it can be dragged (or moved with the arrow keys) over the whole table. A tap on the pot or the jug serves the cup that
 was moved last, then they take turns. The steam never stops.
 
 The letter goes to formsubmit's AJAX address, so that the visitor stays at the

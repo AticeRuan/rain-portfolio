@@ -60,7 +60,7 @@ export const scenes = {
       ...['sheep-base', 'sheep-bubble', 'letter-kiwi-body', 'letter-kiwi-legs'].map((n) => `/paint/rain/${n}.webp`),
     ],
     wide: (W, H) => coffeeTable(W, H, Math.min(W / 1440, Math.max(H / 860, 0.75)), 860, 630, 1235),
-    tall: (W, H) => coffeeTable(W, H, Math.min(W / 390, Math.max(H / 794, 1)), 794, 675, 580),
+    tall: (W, H) => coffeeTable(W, H, Math.min(W / 390, Math.max(H / 794, 1)), 794, 655, 720),
   },
 }
 export const modeOf = (width, height) => (width / height < 0.95 ? 'tall' : 'wide')

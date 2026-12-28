@@ -4,7 +4,7 @@
   --u: min(100vw / 1440, max(100svh / 860, 0.75px));
   --w: 1440; --h: 860; --ground: 430;
   --env-x: 200; --env-y: 548; --env-w: 480;      /* the envelope, its pocket's top left */
-  --letter-top: 205; --letter-in: 395; --kiwi-in: 338; --kiwi-foot: 700;
+  --letter-top: 205; --letter-in: 395; --kiwi-in: 338; --drop: 190; --kiwi-foot: 748;
   position: relative; width: 100%; min-height: max(100svh, var(--h) * var(--u));
   margin-top: -6rem; /* under the menu */
   overflow: hidden; color: #17352e; font-weight: 600;
@@ -76,11 +76,13 @@
 .ct-chirp { position: absolute; right: 97%; top: 8%; width: max-content; max-width: max(170px, 210 * var(--u)); padding: 0.6em 1em; font-size: max(14px, 17 * var(--u)); line-height: 1.35; background: #fffefb; border: 3px solid #17352e; border-radius: 58% 42% 48% 52% / 60% 54% 46% 40%; text-align: center; }
 
 /* ---- tea for two. --x and --y are the point a thing stands on; whatever
-   stands nearer is in front. teaThings.jsx reads these places too. */
-.ct-thing-teapot { --iw: 262; --x: 846; --y: 640; }
-.ct-thing-cup-rain { --iw: 176; --x: 1130; --y: 650; }
-.ct-thing-milk-jug { --iw: 112; --x: 1008; --y: 606; }
-.ct-thing-cup-you { --iw: 200; --x: 984; --y: 752; }
+   stands nearer is in front. teaThings.jsx reads these places too.
+   Until the letter has gone only the visitor's cup is in front; the rest
+   waits at the back of the table, behind the letter. */
+.ct-thing-teapot { --iw: 252; --x: 352; --y: 616; }
+.ct-thing-cup-rain { --iw: 172; --x: 570; --y: 596; }
+.ct-thing-milk-jug { --iw: 108; --x: 470; --y: 556; }
+.ct-thing-cup-you { --iw: 204; --x: 860; --y: 700; }
 .ct-thing {
   position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--iw) * var(--u));
   z-index: calc(var(--y) + var(--dy)); transform-origin: 50% 88%;
@@ -169,15 +171,15 @@
     --u: min(100vw / 390, max(100svh / 794, 1px));
     --w: 390; --h: 794; --ground: 312;
     --env-x: 18; --env-y: 514; --env-w: 354;
-    --letter-top: 268; --letter-in: 284; --kiwi-in: 246; --drop: 100; --kiwi-foot: 640;
+    --letter-top: 268; --letter-in: 284; --kiwi-in: 246; --drop: 172; --kiwi-foot: 712;
   }
   .ct-wall { background-image: url('/paint/room/room-tall.webp'); background-size: max(190vw, 98svh) auto; background-position-y: calc(100% + max(190vw, 98svh) * 930 / 800); }
   .ct-floor { background-image: url('/paint/room/room-tall.webp'); background-size: max(190vw, 98svh) auto; background-position-y: calc(max(190vw, 98svh) * -620 / 800); }
   .ct-sunlight { left: 2%; top: 22%; width: 60%; height: 74%; }
   .ct-rug { --iw: 720; --x: -165; --y: 554; }
-  .ct-table { --iw: 580; --x: -95; --y: 586; }
+  .ct-table { --iw: 720; --x: -165; --y: 544; }
   /* out of sight behind the open letter, there before and after */
-  .ct-chair { left: calc(178 * var(--u)); top: calc(392 * var(--u)); width: calc(190 * var(--u)); }
+  .ct-chair { left: calc(178 * var(--u)); top: calc(350 * var(--u)); width: calc(190 * var(--u)); }
   .ct-portrait { left: calc(20 * var(--u)); top: calc(124 * var(--u)); width: calc(156 * var(--u)); }
   .ct-title { left: calc(18 * var(--u)); top: calc(76 * var(--u)); width: auto; }
   .ct-title h1 { font-size: calc(46 * var(--u)); }
@@ -188,10 +190,10 @@
   .ct-send { font-size: calc(18 * var(--u)); }
   .ct-kiwi { left: calc(218 * var(--u)); top: calc(192 * var(--u)); width: calc(126 * var(--u)); }
   .ct-chirp { right: 88%; top: 62%; max-width: calc(180 * var(--u)); font-size: calc(14 * var(--u)); }
-  .ct-thing-teapot { --iw: 104; --x: 54; --y: 748; }
-  .ct-thing-cup-you { --iw: 98; --x: 154; --y: 754; }
-  .ct-thing-milk-jug { --iw: 50; --x: 232; --y: 746; }
-  .ct-thing-cup-rain { --iw: 92; --x: 312; --y: 750; }
+  .ct-thing-teapot { --iw: 124; --x: 100; --y: 650; }
+  .ct-thing-cup-you { --iw: 108; --x: 112; --y: 752; }
+  .ct-thing-milk-jug { --iw: 58; --x: 186; --y: 606; }
+  .ct-thing-cup-rain { --iw: 96; --x: 290; --y: 616; }
   .ct-sent { left: calc(196 * var(--u)); width: calc(184 * var(--u)); top: calc(124 * var(--u)); font-size: calc(14.5 * var(--u)); }
   .ct-sent strong { font-size: calc(32 * var(--u)); }
   .ct-foot { left: 0; right: 0; text-align: center; font-size: 11px; bottom: 2px; }
