@@ -6,7 +6,6 @@ import Link from 'next/link'
 import { brush } from '@/app/fonts'
 import FunFact from '@/components/gouache/funFact'
 import DeskScene from '@/components/gouache/deskScene'
-import TalkScene from './talkScene'
 import Written from './written'
 import PortfolioItem from '@/components/PortfolioItem'
 import useRead from '@/hooks/useRead'
@@ -123,21 +122,41 @@ const LatestProjects = ({ onFocus, onChange }) => {
   )
 }
 
+// Once the smoke has gone, tea for two stands on the same bench as everything
+// before it. The tag on the visitor's tea bag is the button.
+const Cup = ({ name, text }) => (
+  <div data-s={name} className="kitchen-cup" aria-hidden="true">
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    <img data-from={26} data-src={`/paint/kitchen/${name}.webp`} alt="" draggable={false} />
+    <span className={brush.className}>{text}</span>
+  </div>
+)
+const Tea = ({ onFocus }) => (
+  <div className="kitchen-stage kitchen-tea">
+    <div data-s="set-tea" className="kitchen-set">
+      <Counter />
+      <div aria-hidden="true">{paints(26, ['teapot'])}</div>
+      <Cup name="cup-rain" text="Rain" />
+      <Cup name="cup-you" text="You" />
+      <div aria-hidden="true">{paints(26, copies('steam#tea', 6))}</div>
+    </div>
+    <div data-s="tea-tag" className="tea-tag">
+      <Link className="talk-button" href="/contact" onFocus={onFocus}>
+        Email me
+      </Link>
+    </div>
+  </div>
+)
+
 const Talk = () => (
   <div className="kitchen-talk-hold">
     <div
       id="lets-talk"
       className="portfolio-talk kitchen-talk w-full min-h-screen flex flex-col gap-16 items-center justify-center text-center"
     >
-      <TalkScene />
       <div className="talk-heading">
         <h1 className={`portfolio-talk-title font-semibold ${brush.className}`}>Let&apos;s talk about your project!</h1>
-        <FunFact>I painted the art on these plates and played the ukulele you hear.</FunFact>
-      </div>
-      <div data-s="email" className="portfolio-talk-circle">
-        <Link className="talk-button" href="/contact">
-          Email me
-        </Link>
+        <FunFact>I played the ukulele you hear.</FunFact>
       </div>
     </div>
     <div className="kitchen-talk-pause"></div>
@@ -259,6 +278,7 @@ const KitchenStory = ({ children }) => {
       {children}
       <canvas data-s="name" className="kitchen-ink kitchen-name" aria-hidden="true"></canvas>
       <div className="kitchen-run"></div>
+      <Tea onFocus={() => director.current?.showTalk()} />
       <Talk />
 
       <div className="kitchen-smoke" aria-hidden="true">

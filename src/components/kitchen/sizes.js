@@ -54,4 +54,8 @@ export const sizes = {
   'smoke-b': [640, 540],
   'smoke-c': [640, 540],
   'steam': [110, 210],
+  teapot: [420, 306],
+  'cup-you': [288, 204],
+  'cup-rain': [280, 204],
+  'tea-tag': [300, 148],
 }

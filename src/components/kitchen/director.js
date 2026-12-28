@@ -57,6 +57,10 @@ const pivots = {
   camera: [172, 254],
   hills: [360, 318],
   tent: [85, 112],
+  teapot: [190, 278],
+  'cup-you': [148, 168],
+  'cup-rain': [130, 168],
+  'tea-tag': [150, 25],
 }
 
 // ---- the red line through "A little bit about me" -------------------------
@@ -802,7 +806,7 @@ export function createDirector(root) {
     const part = ((t - cue.about) / PANEL) % 1
     return t > cue.about && t < cue.turn - 0.02 && part > DONE - 0.01 && part < DRAWN + 0.02
   }
-  const steaming = (t) => !reduced.matches && t > 21.3 && t < 32.2
+  const steaming = (t) => !reduced.matches && ((t > 21.3 && t < 32.2) || teaOn(t))
   const livelyAt = (t) => (reduced.matches ? 0 : pulse(t, 30.6, 30.95, 31.66, 31.76))
   function peeling(t) {
     const { tall } = L
@@ -865,6 +869,37 @@ export function createDirector(root) {
     const grown = landed ? 0.42 + 0.58 * (cuts.reduce((sum, c) => sum + range(t, c + 0.15, c + 0.25), 0) / cuts.length) : 0
     put('peel-pile', heap[0] - machineLeaves * 1100, heap[1], { s: heap[2] * grown, o: landed ? 1 : 0 })
     return { at, hold, basket, hs, machineLeaves }
+  }
+
+  // [name, x, y, scale] on the bench of the closing screen
+  const teaWide = [['teapot', -352, 0, 1.08], ['cup-rain', 348, 6, 1.14], ['cup-you', 0, 28, 1.3], ['tea-tag', 0, 66, 0.98]]
+  const teaTall = [['teapot', -146, -48, 0.74], ['cup-rain', 178, -38, 0.74], ['cup-you', 10, 62, 1.12], ['tea-tag', 10, 95, 0.96]]
+  const teaOn = (t) => t > cue.covered
+  function tea(t) {
+    const on = teaOn(t)
+    show(els['set-tea'].parentElement, on)
+    show(els['set-tea'], on)
+    // the button stays reachable by keyboard, so it does not hide with the rest
+    css(els['tea-tag'], 'pointerEvents', on ? 'auto' : 'none')
+    const places = L.tall ? teaTall : teaWide
+    for (const [name, x, y, s] of places) put(name, x, y, { s })
+    css(els['tea-tag'], 'opacity', on ? '1' : '0')
+    css(els['tea-tag'], 'visibility', 'visible')
+    if (!on) return
+    // the two cups steam towards each other, as if they were talking
+    const cups = [places[2], places[1]]
+    for (let i = 0; i < 6; i++) {
+      const [, x, y, s] = cups[i % 2]
+      const towards = i % 2 ? -1 : 1
+      const turn = reduced.matches ? 0.3 + 0.12 * i : (steam * 0.17 + i / 6 + (i % 2) * 0.08) % 1
+      const across = [-34, 30, 4][i >> 1] * s
+      put(`steam#tea${i}`, x + across + towards * 74 * turn ** 1.6 * s + Math.sin(steam * 0.9 + i * 2) * 7 * s, y - (112 + 128 * turn) * s, {
+        s: s * (0.46 + 0.5 * turn),
+        sx: i % 2 ? -1 : 1,
+        r: towards * 14 * turn,
+        o: 0.8 * Math.sin(PI * turn),
+      })
+    }
   }
 
   const cardsOn = (t) => t > cue.projects + 0.2 && t < 29.6
@@ -1087,14 +1122,13 @@ export function createDirector(root) {
       cooking(t, camY, scrolled)
       kitchen(t)
     } else show(els.name, false)
+    tea(t)
     smoke(t)
     // the closing screen waits until the smoke hides everything, however far
     // it has already been scrolled in
     css(talk, 'opacity', t < cue.covered ? '0' : '1')
-    css(talk, 'pointerEvents', t < cue.covered ? 'none' : '')
+    css(talk.firstElementChild, 'pointerEvents', t < cue.covered ? 'none' : '')
     for (const [w, from, to] of writing) w.turn(t >= from && t < to)
-    // the button grows into its place as the closing screen is scrolled in
-    css(els.email, 'transform', `scale(${reduced.matches ? 1 : mix(0.34, 1, ease(t, cue.clear + 0.1, cue.end - 0.35)).toFixed(4)})`)
     shown = t
   }
 
@@ -1211,6 +1245,12 @@ export function createDirector(root) {
     showProjects() {
       if (!line || (shown > 26.05 && shown < 28.7)) return
       window.scrollBy({ top: (scrollAt(27) - position()) * L.beat, behavior: 'instant' })
+    },
+    // and the closing screen when its button does
+    showTalk() {
+      if (!line || shown > cue.clear + 1) return
+      letGo()
+      window.scrollTo({ top: doc.scrollHeight, behavior: 'instant' })
     },
     destroy() {
       cancelAnimationFrame(frame)
