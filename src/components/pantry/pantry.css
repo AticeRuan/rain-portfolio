@@ -135,3 +135,7 @@ body:has(.pantry-detail) .room-entry{visibility:hidden}
   background:#d9b27c url(/paint/room/room-wide.webp) center calc(var(--w)*-.3924)/var(--w) auto no-repeat;
 }
 @media(max-width:767px){.area:has(.pantry) .gouache-floor{--w:1500px;min-height:230px;margin-top:-40px;padding-bottom:40px;align-items:flex-end}}
+/* the narrowest phones: no room for the speaker beside "Put it back" */
+@media (max-width: 355px) {
+  body:has(.pantry-detail) header .sound-button { visibility: hidden; }
+}
