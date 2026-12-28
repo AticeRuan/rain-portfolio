@@ -20,6 +20,9 @@ const filters = [
   { kind: 'box', text: 'Media', art: 'box-fill-blue' },
 ]
 const useBeforePaint = typeof window === 'undefined' ? useEffect : useLayoutEffect
+// On a phone the package shrinks into the bar at the top while the page is
+// scrolled: --put says how far, and pantry.css does the rest.
+const follows = ({ currentTarget: page }) => page.querySelector('aside').style.setProperty('--put', Math.min(1, Math.max(0, page.scrollTop / 200)))
 const slugIn = (path) => decodeURIComponent(path.slice(HOME.length + 1)) || null
 
 export default function Pantry({ projects }) {
@@ -83,6 +86,7 @@ function Shelves({ projects }) {
         const project = projects.find((p) => p.slug === s.wanted)
         if (!project) break
         const el = Object.assign(document.createElement('div'), { className: `pack ${project.kind} in-hand` })
+        el.onclick = () => parts.current.back.click()
         el.style.aspectRatio = canvas[project.kind].join('/')
         flushSync(() => { setShown(project); setHand(el) })
         s.held = { project, el, home: parts.current[`p-${project.id}`] }
@@ -181,9 +185,9 @@ function Shelves({ projects }) {
 
       <div ref={at('dim')} className="pantry-dim" aria-hidden="true" />
       {shown && (
-        <div ref={at('detail')} className="pantry-detail" tabIndex={-1} role="dialog" aria-modal="true" aria-label={shown.title} style={{ '--tint': fills[shown.fill][1] }}>
+        <div ref={at('detail')} className="pantry-detail" tabIndex={-1} role="dialog" aria-modal="true" aria-label={shown.title} style={{ '--tint': fills[shown.fill][1] }} onScroll={follows}>
           <div className="pantry-spread">
-            <aside>
+            <aside className={shown.kind}>
               <div ref={at('dish')} className="pantry-dish" />
               <button ref={at('back')} type="button" className="pantry-plain" onClick={() => go(null)}>Put it back</button>
             </aside>

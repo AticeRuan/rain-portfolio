@@ -102,12 +102,23 @@ body:has(.pantry-detail) .room-entry{visibility:hidden}
   .pantry-kinds button{padding:4px 9px;font-size:13px;gap:3px}
   .pantry-kinds img{width:19px;height:25px;margin-left:-3px}
   .pantry-spread{display:block;padding:0}
-  .pantry-spread aside{position:relative;height:auto;padding:94px 0 20px;gap:0}
-  .pantry-dish{width:min(38vw,170px)}
-  .pantry-detail .pantry-plain{position:fixed;z-index:3;left:50%;translate:-50%;bottom:max(18px,env(safe-area-inset-bottom));min-height:48px}
-  .pantry-sheet{margin:0 10px;padding:26px 20px 90px}
+  /* Package and button stand side by side above the paper. Scrolling (--put, 0
+     to 1) moves both into a bar between the logo and the menu, where they stay. */
+  .pantry-spread aside{--rest:1 - var(--put,0);--y:26px;display:block;top:0;z-index:2;height:298px;padding:0;pointer-events:none}
+  .pantry-spread aside.bag{--y:9px}
+  .pantry-spread aside.box{--y:21px}
+  .pantry-spread aside::before{content:"";position:absolute;inset:0 0 auto;height:74px;background:url(/paint/pantry/paper.webp) top/100vw auto,var(--tint);background-blend-mode:multiply;box-shadow:0 2px 0 #17352e30;opacity:calc(var(--put,0)*2 - 1)}
+  .pantry-dish,.pantry-spread .pantry-plain{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:auto}
+  .pantry-dish{width:148px;transform:translate(calc((50vw - 140px)*(var(--rest)) + 72px*var(--put,0)),calc(94px*(var(--rest)) + var(--y)*var(--put,0))) scale(calc(1 - .7*var(--put,0)))}
+  .pantry-spread .pantry-plain{transform:translate(calc((50vw + 22px)*(var(--rest)) + 126px*var(--put,0)),calc(178px*(var(--rest)) + 14px*var(--put,0)))}
+  /* the menu bar lies over them: only what is in it takes a touch */
+  body:has(.pantry-detail) header{pointer-events:none}
+  body:has(.pantry-detail) header :is(a,button,.fixed){pointer-events:auto}
+  .pantry-sheet{margin:0 10px;padding:26px 20px 56px}
   .pantry-sheet h3{font-size:23px}
 }
+/* clear of the logo */
+@media(max-width:374px){.pantry-dish{width:124px;transform:translate(calc((50vw - 122px)*(var(--rest)) + 74px*var(--put,0)),calc(112px*(var(--rest)) + (var(--y) + 4px)*var(--put,0))) scale(calc(1 - .7*var(--put,0)))}}
 @media(prefers-reduced-motion:reduce){.pack,.pack>*{transition:none}}
 
 /* The room's floor: the cupboard stands on it, and it goes on under the foot of
