@@ -17,14 +17,14 @@ const used = [
   ['Next.js', 'React', 'Framer Motion', 'Tailwind CSS', 'Figma'],
 ]
 const facts = (job) => `<p class="facts"><b>${esc(job.organisation)}</b><span>${esc(job.date)}</span></p>`
-const dish = (job, art, tools) => `<section class="dish">${img(art, 'dish-art')}<h3>${esc(job.title)}</h3>${facts(job)}<p>${esc(job.webSummary)}</p>${chips(tools)}</section>`
+const dish = (job, art, tools) => `<section class="dish">${img(art, 'dish-art')}<h3>${esc(job.title)}</h3>${facts(job)}<p>${esc(job.bullets.join(' '))}</p>${chips(tools)}</section>`
 
 const jars = ['jar-data', 'jar-auto', 'jar-front', 'jar-back', 'jar-design']
 const shelf = (from, to) =>
   resume.skills.slice(from, to).map((s, i) => `<section class="shelf">${img(jars[from + i])}<div><h3>${esc(s.group)}</h3>${chips(s.webItems)}</div></section>`).join('')
 
 const e = resume.education
-const method = `<h4>Method</h4><ol class="method">${[0, 1, 2].map((i) => `<li>${esc(bi.bullets[i])}</li>`).join('')}</ol>`
+const method = `<h4>Method</h4><ol class="method">${bi.bullets.slice(0, 3).map((b) => `<li>${esc(b)}</li>`).join('')}</ol>`
 const biDish = `<section class="dish first">${img('dish-data', 'dish-art')}<h3>${esc(bi.title)}</h3>${facts(bi)}<h4>Ingredients</h4>${chips(used[0])}`
 
 // [chapter it opens, or null, copy]. A phone has the same words on smaller pages.
@@ -43,7 +43,7 @@ export function makePages(phone) {
     ['skills', `${head('Ingredients', 'Technical skills')}${shelf(0, 2)}`],
     [null, `<div class="shelves">${shelf(2, 5)}</div>`],
     ['education', `${head('Cooking school', 'Education')}<div class="school">${img('cake', 'cake')}<h3>${esc(e.degree)}</h3><p class="facts"><b>${esc(e.institution)}</b><span>${esc(e.location)}</span><span>${esc(e.date)}</span></p></div>`],
-    ['away', `<div class="away">${img('bag', 'bag')}<h2>Take it home</h2><p>The full resume, with every project and skill.</p><a class="btn red" href="/resume/download" download="Rain_Ruan_Resume.pdf">Download PDF</a>
+    ['away', `<div class="away">${img('bag', 'bag')}<h2>Take it home</h2><p>The whole resume on paper, projects included.</p><a class="btn red" href="/resume/download" download="Rain_Ruan_Resume.pdf">Download PDF</a>
       <p class="more"><a href="/portfolio">See my work in the Pantry</a><a href="/contact">Talk over a cup of tea</a></p></div>`],
   ]
   const where = (id) => list.findIndex((p) => p[0] === id)

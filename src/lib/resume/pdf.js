@@ -4,8 +4,8 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { resume } from './content.js'
 
-// Formal, text-selectable A4 layout inspired by Rain's 2024 CV. The PDF
-// uses the same content as the site, with its own typography and pagination.
+// Text-selectable A4 resume in the site's own lettering and colours. The
+// words are the same as in the recipe book on /resume.
 const PAGE = { width: 595.28, height: 841.89 }
 const MARGIN = { left: 34, right: 30, top: 31, bottom: 39 }
 const DIVIDER = 369
@@ -13,11 +13,12 @@ const LEFT = { x: MARGIN.left, width: DIVIDER - MARGIN.left - 15 }
 const RIGHT = { x: DIVIDER + 15, width: PAGE.width - MARGIN.right - DIVIDER - 15 }
 const FULL_WIDTH = PAGE.width - MARGIN.left - MARGIN.right
 const palette = {
-  paper: rgb(0.987, 0.974, 0.951),
-  heading: rgb(0.53, 0.38, 0.22),
-  ink: rgb(0.12, 0.12, 0.12),
-  muted: rgb(0.34, 0.34, 0.34),
-  line: rgb(0.64, 0.7, 0.72),
+  paper: rgb(0.992, 0.965, 0.898),
+  band: rgb(0.957, 0.745, 0.176),
+  heading: rgb(0.698, 0.129, 0.133),
+  ink: rgb(0.071, 0.204, 0.184),
+  muted: rgb(0.3, 0.37, 0.35),
+  line: rgb(0.51, 0.8, 0.76),
 }
 
 // Word wrap using the actual PDF font metrics; split an exceptionally long
@@ -58,34 +59,34 @@ function makeLayout(fonts) {
     }))
   }
   const heading = (value, width) => [
-    ...text(value, width, { font: fonts.serif, size: 17, leading: 20, colour: palette.heading }),
+    ...text(value, width, { font: fonts.title, size: 17, leading: 20, colour: palette.heading }),
     spacer(4),
   ]
   const entry = (item, width) => [
-    ...text(item.title, width, { font: fonts.bold, size: 10.3, leading: 12.8 }),
-    ...text(item.organisation, width, { font: fonts.italic, size: 9.1, leading: 11.1, colour: palette.muted }),
-    ...text(item.date, width, { font: fonts.italic, size: 9.1, leading: 11.1, colour: palette.muted }),
+    ...text(item.title, width, { font: fonts.bold, size: 11.4, leading: 15 }),
+    ...text(item.organisation, width, { font: fonts.body, size: 9.1, leading: 11.1, colour: palette.muted }),
+    ...text(item.date, width, { font: fonts.body, size: 9.1, leading: 11.1, colour: palette.muted }),
     spacer(2),
     ...item.bullets.flatMap((bullet) => [
-      ...text(bullet, width, { indent: 12, bullet: true }), spacer(1.5),
+      ...text(bullet, width, { size: 10.2, leading: 13.4, indent: 12, bullet: true }), spacer(2),
     ]),
-    spacer(6),
+    spacer(9),
   ]
   const section = (title, groups) => groups.map((lines, index) => ({ title, first: index === 0, lines }))
-  const contact = (width) => section('Contact', resume.contact.map(({ label, text: value, href }) => [
+  const contact = (width) => section('Say hello', resume.contact.map(({ label, text: value, href }) => [
     ...text(`${label}: ${value}`, width, { size: 9.4, leading: 11.8, link: href }),
     spacer(4),
   ]))
   const { education } = resume
-  const educationBlocks = (width) => section('Education History', [[
+  const educationBlocks = (width) => section('Education', [[
     ...text(education.institution, width, { font: fonts.bold, size: 10.1, leading: 12.8 }),
     ...text(education.location, width, { size: 9.1, leading: 11.4, colour: palette.muted }),
     spacer(6),
-    ...text(education.degree, width, { font: fonts.italic, size: 9.8, leading: 12.3 }),
+    ...text(education.degree, width, { font: fonts.body, size: 9.8, leading: 12.3 }),
     ...text(education.date, width, { size: 9.4, leading: 12 }),
     spacer(11),
   ]])
-  const skills = (width, groups, continued = false) => section(continued ? 'More Technical Skills' : 'Technical Skills', groups.map(({ group, items }) => [
+  const skills = (width, groups, continued = false) => section(continued ? 'More skills' : 'Skills', groups.map(({ group, items }) => [
     ...text(group, width, { font: fonts.bold, size: 9.5, leading: 12 }),
     ...text(items.join(', '), width, { size: 9.25, leading: 11.9 }),
     spacer(7),
@@ -123,15 +124,14 @@ export async function generateResumePdf() {
   doc.setSubject(resume.title)
   doc.setLanguage('en-NZ')
   doc.registerFontkit(fontkit)
-  // Embed open-licence fonts so the formal typography is consistent across PDF viewers.
+  // Embed open-licence fonts so the lettering is consistent across PDF viewers.
   const fontDirectory = path.join(process.cwd(), 'src/lib/resume/fonts')
-  const embed = async (filename) => doc.embedFont(await readFile(path.join(fontDirectory, filename)), { subset: true })
+  const embed = async (filename, subset = true) => doc.embedFont(await readFile(path.join(fontDirectory, filename)), { subset })
   const fonts = {
-    body: await embed('LiberationSans-Regular.ttf'),
-    bold: await embed('LiberationSans-Bold.ttf'),
-    italic: await embed('LiberationSans-Italic.ttf'),
-    serif: await embed('LiberationSerif-Regular.ttf'),
-    serifBold: await embed('LiberationSerif-Bold.ttf'),
+    body: await embed('PlaypenSans-Regular.ttf'),
+    bold: await embed('PlaypenSans-Bold.ttf'),
+    // whole font: cutting this one down loses letters
+    title: await embed('DarumadropOne.ttf', false),
   }
   const layout = makeLayout(fonts)
   const pages = []
@@ -140,12 +140,15 @@ export async function generateResumePdf() {
     const page = doc.addPage([PAGE.width, PAGE.height])
     pages.push(page)
     page.drawRectangle({ x: 0, y: 0, width: PAGE.width, height: PAGE.height, color: palette.paper })
-    let y = PAGE.height - MARGIN.top
+    // the yellow kitchen wall behind the name
+    const band = withProfile ? 92 : 68
+    page.drawRectangle({ x: 0, y: PAGE.height - band, width: PAGE.width, height: band, color: palette.band })
+    let y = PAGE.height - 18
     const nameSize = withProfile ? 34 : 24
-    page.drawText(resume.name.toUpperCase(), { x: MARGIN.left, y: y - nameSize, font: fonts.serifBold, size: nameSize, color: palette.heading })
+    page.drawText(resume.name, { x: MARGIN.left, y: y - nameSize, font: fonts.title, size: nameSize, color: palette.ink })
     y -= withProfile ? 43 : 33
-    y = drawLines(doc, page, layout.text(resume.title, FULL_WIDTH, { font: fonts.serif, size: withProfile ? 17.7 : 13.2, colour: palette.heading, leading: withProfile ? 23 : 17 }), MARGIN.left, y)
-    y -= 6
+    y = drawLines(doc, page, layout.text(resume.title, FULL_WIDTH, { font: fonts.bold, size: withProfile ? 14 : 11.5, colour: palette.ink, leading: withProfile ? 23 : 17 }), MARGIN.left, y)
+    y = PAGE.height - band - (withProfile ? 12 : 0)
     if (withProfile) {
       for (const paragraph of resume.profile) {
         y = drawLines(doc, page, layout.text(paragraph, FULL_WIDTH, { size: 10, leading: 12.5 }), MARGIN.left, y)
@@ -156,7 +159,7 @@ export async function generateResumePdf() {
         y -= 4
       }
     }
-    page.drawLine({ start: { x: 0, y }, end: { x: PAGE.width, y }, thickness: 0.6, color: palette.line })
+    if (withProfile) page.drawLine({ start: { x: 0, y }, end: { x: PAGE.width, y }, thickness: 0.6, color: palette.line })
     page.drawLine({ start: { x: DIVIDER, y }, end: { x: DIVIDER, y: MARGIN.bottom }, thickness: 0.6, color: palette.line })
     return { page, top: y - 12 }
   }
@@ -210,8 +213,8 @@ export async function generateResumePdf() {
   // Put recent product work and current data engineering experience on
   // the opening page, with earlier projects and work on the following page.
   spread([
-    ...projectBlocks('Recent Project Experience', recent, LEFT.width),
-    ...projectBlocks('Work Experience', currentWork, LEFT.width),
+    ...projectBlocks('Fresh out of the kitchen', recent, LEFT.width),
+    ...projectBlocks('Work', currentWork, LEFT.width),
   ], [
     ...layout.contact(RIGHT.width),
     ...layout.educationBlocks(RIGHT.width),
@@ -219,9 +222,9 @@ export async function generateResumePdf() {
   ], true)
   if (earlier.length || earlierWork.length) {
     spread([
-      ...projectBlocks('Earlier Project Experience', earlier, LEFT.width),
+      ...projectBlocks('Earlier projects', earlier, LEFT.width),
     ], [
-      ...projectBlocks('Earlier Work Experience', earlierWork, RIGHT.width),
+      ...projectBlocks('Earlier work', earlierWork, RIGHT.width),
       ...layout.skills(RIGHT.width, remainingSkills, true),
     ])
   }

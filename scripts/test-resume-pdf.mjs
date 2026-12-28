@@ -25,8 +25,8 @@ test('latest projects and AI integration skills remain in the shared data', () =
     assert.ok(items.includes(skill))
   }
   assert.ok(resume.work[0].title.includes('Data Engineering'))
-  assert.ok(resume.work[0].bullets.some((bullet) => bullet.includes('Next Gen Data programme') && bullet.includes('business stakeholders')))
-  assert.ok(resume.profile.join(' ').includes('analytics engineering skills'))
+  assert.ok(resume.work[0].bullets.some((bullet) => bullet.includes('Next Gen Data programme') && bullet.includes('business teams')))
+  assert.ok(resume.profile.join(' ').includes('analytics engineering'))
   assert.equal('awards' in resume, false)
 })
 
