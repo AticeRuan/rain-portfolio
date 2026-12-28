@@ -1,3 +1,5 @@
+import { closedBook } from '../recipe/place.js'
+
 // Where each piece of the room leads, and where that page shows the piece.
 //
 // The room's camera ends with the piece exactly there, and starts from there
@@ -16,10 +18,14 @@
 //
 // Until a page is ready its `href` stays null: choosing the piece only brings
 // it closer. How a page joins in is in tools/room-painting/README.md.
+const hungBook = (W, H) => {
+  const { y, h } = closedBook(W, H)
+  return { x: 0.5, y: y / H, h: h / H }
+}
 export const scenes = {
   pantry: { href: null, wide: { x: 0.5, y: 0.5 }, tall: { x: 0.5, y: 0.5 } },
   fridge: { href: null, wide: { x: 0.5, y: 0.5 }, tall: { x: 0.5, y: 0.5 } },
-  recipe: { href: null, wide: { x: 0.5, y: 0.5 }, tall: { x: 0.5, y: 0.5 } },
+  recipe: { href: '/resume', wide: hungBook, tall: hungBook },
   'coffee-table': { href: null, wide: { x: 0.5, y: 0.5 }, tall: { x: 0.5, y: 0.5 } },
 }
 export const modeOf = (width, height) => (width / height < 0.95 ? 'tall' : 'wide')
