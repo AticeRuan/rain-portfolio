@@ -16,6 +16,14 @@ test('both compositions contain every room object within the artwork',()=>{
     }
   }
 })
+test('what stands, stands on the floor, and not on the wall',()=>{
+  for(const [mode,l] of Object.entries(layouts))for(const id of Object.keys(sizes)){
+    const {y,h}=boxFor(l,id)
+    if(['picture','recipe'].includes(id))assert.ok(y+h<l.ground,`${mode} ${id}`)
+    // the feet are painted a little above the lower edge of the picture
+    else assert.ok(y+h*.97>l.ground+20,`${mode} ${id}`)
+  }
+})
 test('the overview is neutral and all targets have different depth transforms',()=>{
   for(const l of Object.values(layouts)){
     assert.deepEqual(camera(l,null,1),{x:0,y:0,s:1})
@@ -65,7 +73,7 @@ test('closing in, everything but the target leaves the view, floor below include
 test('from the bench, pieces leave towards the side they stand on',()=>{
   for(const l of Object.values(layouts)){
     const go=id=>{const p=pose(l,id,'bench'),b=boxFor(l,id);return [b.x*p.s+p.x-b.x,b.y*p.s+p.y-b.y]}
-    assert.ok(go('pantry')[0]<0&&go('fridge')[0]>0&&go('window')[1]<0&&go('coffee-table')[1]>0)
+    assert.ok(go('fridge')[0]<0&&go('pantry')[0]>0&&go('picture')[1]<0&&go('coffee-table')[1]>0)
   }
 })
 test('nearer pieces are quicker, and all are quicker than the target',()=>{

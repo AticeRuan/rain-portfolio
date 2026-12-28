@@ -6,8 +6,8 @@ import { roomLightAt } from './roomLight'
 import { landingOf, modeOf } from './scenes'
 
 export const names = { bench: 'Kitchen Bench', pantry: 'Pantry', fridge: 'Fridge', recipe: 'Recipe Book', 'coffee-table': 'Coffee Table' }
-const ordered = ['window', 'recipe', 'pantry', 'fridge', 'side-table', 'bench', 'rug', 'chair', 'coffee-table']
-const hanging = ['window', 'recipe', 'rug'] // no shadow on the floor
+const ordered = ['picture', 'recipe', 'pantry', 'fridge', 'side-table', 'bench', 'rug', 'chair', 'coffee-table']
+const hanging = ['picture', 'recipe', 'rug'] // no shadow on the floor
 export const art = (id) => `/paint/room/${id}.webp`
 export const roomArt = ['room-wide', 'room-tall', ...ordered].map(art)
 

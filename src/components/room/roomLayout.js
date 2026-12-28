@@ -1,26 +1,27 @@
 // Shared physical furnishings: only composition and camera change by viewport.
 export const sizes = {
-  window: [415,295], pantry: [320,520], bench: [800,320], fridge: [264,500],
+  picture: [400,350], pantry: [320,520], bench: [800,320], fridge: [264,500],
   'side-table': [168,188], recipe: [174,218], chair: [268,306],
   rug: [540,206], 'coffee-table': [486,252],
 }
+// `ground` is where the wall meets the floor. What stands against the wall has
+// its feet a little below that line, or it looks hung on the wall.
 export const layouts = {
   wide: {
     width:1440, height:900, ground:565,
     objects: {
-      window:[416,30,400], pantry:[62,92,290], bench:[307,331,760],
-      fridge:[1050,109,239], 'side-table':[1282,413,140],
-      recipe:[888,85,142], rug:[700,654,635], chair:[1169,493,239],
-      'coffee-table':[796,622,500],
+      'side-table':[22,449,140], fridge:[151,153,239], picture:[428,120,190],
+      recipe:[905,95,142], pantry:[1088,135,290], bench:[352,340,760],
+      rug:[700,656,635], chair:[1169,545,239], 'coffee-table':[796,630,500],
     },
   },
   tall: {
     width:800, height:1550, ground:620,
     objects: {
-      window:[275,60,284], pantry:[24,266,217], fridge:[570,228,207],
-      'side-table':[653,628,120], recipe:[401,320,110],
-      bench:[38,605,720], rug:[106,1210,635], chair:[530,1010,244],
-      'coffee-table':[151,1094,495],
+      fridge:[28,272,226], picture:[272,318,136], recipe:[434,322,104],
+      pantry:[552,296,236], 'side-table':[424,1048,112],
+      bench:[40,742,720], rug:[106,1262,635], chair:[530,1066,244],
+      'coffee-table':[151,1150,495],
     },
   },
 }
@@ -62,7 +63,7 @@ export function boxFor(layout,id){
   return {x,y,w,h:w*sh/sw}
 }
 // How near each piece stands: nearer ones move further and leave sooner.
-export const depth={window:.77,recipe:.8,pantry:.92,fridge:.92,'side-table':.94,bench:1,rug:1.1,chair:1.12,'coffee-table':1.18}
+export const depth={picture:.77,recipe:.8,pantry:.92,fridge:.92,'side-table':.94,bench:1,rug:1.1,chair:1.12,'coffee-table':1.18}
 const WALL=.7
 // what belongs with a piece and stays in view beside it
 const together={'coffee-table':['rug','chair']}
@@ -125,8 +126,8 @@ export function timing(id,target,leaving,total,away=false){
     ? {duration,delay:0,ease:'cubic-bezier(.5,.05,.8,.6)'}
     : {duration,delay:total-duration,ease:'cubic-bezier(.2,.4,.4,1)'}
 }
-// Where the window's light falls on the wall: [x, y, width, height].
-export const sunlight={wide:[835,36,540,440],tall:[245,290,320,300]}
+// Where the light of a window out of view falls on the wall: [x, y, width, height].
+export const sunlight={wide:[620,6,540,440],tall:[245,215,320,300]}
 export function sunlightFor(layout,mode){
   const [x,y,w,h]=sunlight[mode]
   return {x:x+(layout.width-layout.source.width)/2,y:y+(layout.height-layout.source.height)/2,w,h}
