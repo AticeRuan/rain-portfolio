@@ -30,10 +30,7 @@ for d in ["M70 170Q330 88 640 116T1220 158", "M54 214Q360 160 700 186T1244 214",
 o += s("M548 238Q620 216 700 236Q632 262 548 238Z", "#c99158", 4) + s("M82 128Q250 48 560 26", "#f6d9a8", 7)
 art("table", 1300, 640, o, 4, 1.05)
 
-# The armchair of the Room at twice its size, in two layers, and between and
-# over them the rest of the sheep: Rain's drawing ends at the shoulders. The
-# body is new, in the drawing's own colours and ink line; the drawing is not
-# changed. All four share one canvas.
+# The armchair of the Room at twice its size, in two layers on one canvas.
 back = s("M88 500L62 592M410 500L436 592", WOOD_DD, 28)
 back += p("M80 128Q84 26 234 22Q392 14 446 126L478 420H44Z", "#528c80")
 back += p("M110 132Q110 44 234 48Q356 44 406 130L424 400H74Z", "#8ebeb0")
@@ -49,54 +46,7 @@ arms += p("M120 300Q150 312 150 350L146 540H122Z", "#528c80") + p("M462 298Q492 
 arms += s("M58 352Q64 312 104 312M410 314Q446 308 464 344", MINT_L, 8)
 art("chair-front", 536, 612, arms, 65, 0.7)
 
-KNIT, KNIT_D, KNIT_L, INKED, BLUE, BLUE_D, HOOF = "#d67662", "#b9594a", "#e58d78", "#4b2f2b", "#3a3f9a", "#2a2e78", "#2d2a30"
-
-
-def inked(d, base, inside=""):
-    return solid(d, base, inside) + s(d, INKED, 2.6)
-
-
-# torso
-o = inked("M172 196Q152 200 138 218Q138 300 142 402Q262 428 384 402Q388 300 386 212Q376 200 354 194Q262 222 172 196Z", KNIT,
-          p("M340 170H400V420H330Q366 300 340 170Z", KNIT_D) + p("M150 200Q160 300 158 400H176Q184 290 178 190Z", KNIT_L)
-          + s("M236 236Q240 320 234 408M292 236Q298 320 296 408", KNIT_D, 2.4))
-o += s("M142 386Q262 410 384 386", INKED, 2.6)
-for i in range(13):
-    x = 154 + i * 18.6
-    o += s(f"M{x} {389 + 7 * (1 - ((x - 264) / 120) ** 2)}v13", INKED, 2)
-art("sheep-body", 536, 612, o, 70, 0.42)
-
-# sleeves, a mug held in both hooves, and the legs over the edge of the seat
-def wool(cx, top, bottom, w):
-    d = f"M{cx - w} {top}"
-    n = 5
-    step = (bottom - top) / n
-    for i in range(n):
-        d += f"q-13 {step / 2} 0 {step}"
-    d += f"q{w} 14 {2 * w} 0"
-    for i in range(n):
-        d += f"q13 -{step / 2} 0 -{step}"
-    return d + f"Q{cx} {top - 34} {cx - w} {top}Z"
-
-
-o = ""
-for cx in (208, 322):
-    o += inked(f"M{cx - 25} 540H{cx + 25}Q{cx + 38} 586 {cx + 32} 592H{cx + 3}L{cx} 576L{cx - 3} 592H{cx - 32}Q{cx - 38} 586 {cx - 25} 540Z", HOOF)
-    d = wool(cx, 424, 548, 34)
-    o += inked(d, BLUE, p(f"M{cx + 12} 380H{cx + 70}V580H{cx + 6}Z", BLUE_D) + s(f"M{cx - 20} 440q-6 40 2 84", "#5a60bd", 8))
-o += inked("M144 201Q113 212 104 252Q96 296 106 326Q122 346 158 342Q206 340 242 344L246 306Q200 304 160 296Q158 250 156 220Z", KNIT,
-           p("M98 316Q130 330 250 326V360H98Z", KNIT_D) + s("M122 238Q112 274 118 304", KNIT_L, 9))
-o += inked("M384 200Q412 212 420 250Q430 296 420 326Q404 346 368 342Q322 340 290 344L286 306Q330 304 366 296Q368 250 370 218Z", KNIT,
-           p("M280 324Q400 330 430 300V360H280Z", KNIT_D) + p("M404 220Q440 280 414 340L398 300Q408 260 394 216Z", KNIT_D))
-for x0, x1 in ((232, 248), (284, 300)):
-    o += inked(f"M{x0} 302L{x1} 302L{x1} 348L{x0} 348Z", KNIT_L) + s(f"M{x0 + 5} 306V344M{x0 + 11} 306V344", INKED, 1.6)
-mug = "M236 272Q237 344 244 350Q266 358 288 350Q295 344 296 272Z"
-o += inked(mug, COB_L, p("M278 260H300V360H272Z", COB) + s("M246 288Q247 318 250 336", "#c5d6f7", 6))
-o += e(266, 272, 30, 9, PAPER) + e(266, 273, 24, 6, "#9a5a28") + s("M236 272A30 9 0 0 0 296 272A30 9 0 0 0 236 272", INKED, 3)
-o += inked("M242 300Q258 294 262 304Q265 324 260 340Q254 352 242 347Z", HOOF) + inked("M290 300Q276 294 272 304Q269 324 274 340Q280 352 290 347Z", HOOF) + s("M247 308Q253 304 256 310M286 308Q281 304 278 310", "#7d7884", 3)
-art("sheep-front", 536, 612, o, 70, 0.36)
-
-# A picture frame for the sheep, the other way to seat it.
+# A picture frame for Rain's sheep.
 art("frame-back", 400, 350, r(24, 24, 352, 302, "#b5dfce") + e(180, 190, 130, 118, "#cbe9dd"), 40, 0.8)
 o = f'<path fill-rule="evenodd" fill="{WOOD_D}" d="M6 8H394V344H6ZM40 42V310H360V42Z"/>'
 o += f'<path fill-rule="evenodd" fill="{WOOD}" d="M6 8H390V338H6ZM34 36V312H362V36Z"/>'

@@ -8,7 +8,7 @@ from multiprocessing import Pool
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SCALE = {"table": 1.4, "rug": 1, "chair-back": 1.7, "chair-front": 1.7, "sheep-body": 1.7, "sheep-front": 1.7}
+SCALE = {"table": 1.4, "rug": 1, "chair-back": 1.7, "chair-front": 1.7}
 
 
 def soften(image, px):
