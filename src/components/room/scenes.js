@@ -1,4 +1,5 @@
 import { closedBook } from '../recipe/place.js'
+import { fridgeArt, fridgeLanding } from '../fridge/fridgeLayout.js'
 
 // Where each piece of the room leads, and where that page shows the piece.
 //
@@ -36,7 +37,12 @@ const hungBook = (W, H) => {
 
 export const scenes = {
   pantry: { href: null, wide: { x: 0.5, y: 0.5 }, tall: { x: 0.5, y: 0.5 } },
-  fridge: { href: null, wide: { x: 0.5, y: 0.5 }, tall: { x: 0.5, y: 0.5 } },
+  fridge: {
+    href: '/fridge',
+    art: [...new Set([...fridgeArt('wide'), ...fridgeArt('tall')])],
+    wide: (W, H) => fridgeLanding(W, H, GROW),
+    tall: (W, H) => fridgeLanding(W, H, GROW),
+  },
   recipe: {
     href: '/resume', wide: hungBook, tall: hungBook,
     art: ['/paint/recipe/nail.webp', '/paint/recipe/string.webp', '/paint/recipe/board.webp', '/paint/recipe/cover.webp', '/paint/recipe/block.webp', '/paint/recipe/sheet-wide.webp', '/paint/recipe/sheet-tall.webp', '/paint/recipe/tools.webp'],
