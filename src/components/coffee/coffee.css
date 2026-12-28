@@ -1,0 +1,156 @@
+/* The Coffee Table. One unit, --u, sizes the whole painting: 1440 x 860 units on
+   a wide screen, 390 x 794 on an upright one. All places below are in it. */
+.coffee-scene {
+  --u: min(100vw / 1440, max(100svh / 860, 0.75px));
+  --w: 1440; --h: 860; --ground: 430;
+  --env-x: 200; --env-y: 548; --env-w: 480;      /* the envelope, its pocket's top left */
+  --letter-top: 205; --letter-in: 395; --kiwi-in: 338;
+  position: relative; width: 100%; min-height: max(100svh, var(--h) * var(--u));
+  overflow: hidden; color: #17352e; font-weight: 600;
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.ct-wall, .ct-floor {
+  position: absolute; left: 0; right: 0;
+  background-image: url('/paint/room/room-wide.webp'); background-repeat: no-repeat;
+}
+.ct-wall {
+  top: 0; bottom: calc((var(--h) - var(--ground)) * var(--u)); overflow: hidden;
+  background-size: max(180vw, 288svh) auto; background-position: 42% 100%;
+  /* the picture's own floor starts at 565 of 900 */
+  background-position-y: calc(100% + max(180vw, 288svh) * 335 / 1440);
+}
+.ct-floor {
+  height: calc((var(--h) - var(--ground)) * var(--u)); bottom: 0;
+  background-size: max(180vw, 288svh) auto; background-position: 50% calc(max(180vw, 288svh) * -565 / 1440);
+}
+.ct-sunlight { position: absolute; left: 4%; top: 6%; width: 48%; height: 84%; overflow: visible; }
+.ct-stage { position: relative; flex: none; width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); }
+.ct-near { position: absolute; inset: 0; }
+.coffee-scene img { position: absolute; max-width: none; user-select: none; pointer-events: none; }
+.ct-near > img { width: calc(var(--iw) * var(--u)); left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); }
+
+.ct-rug { --iw: 1590; --x: -75; --y: 400; }
+.ct-table { --iw: 1235; --x: 102; --y: 440; }
+.ct-teapot { --iw: 262; --x: 958; --y: 482; }
+.ct-biscuits { --iw: 172; --x: 712; --y: 478; }
+.ct-near > .ct-cup-guest { --iw: 150; --x: 1010; --y: 660; }
+
+.ct-chair { position: absolute; left: calc(950 * var(--u)); top: calc(188 * var(--u)); width: calc(480 * var(--u)); aspect-ratio: 536 / 612; }
+.ct-chair img { inset: 0; width: 100%; }
+.drawing.ct-sheep { position: absolute; width: 72%; left: 13%; top: 4%; }
+.ct-sheep:not(.ct-sheep-words) .part-bubble, .ct-sheep-words .part-base { display: none; }
+
+.ct-title { position: absolute; left: calc(682 * var(--u)); top: calc(96 * var(--u)); }
+.ct-title h1 { font-size: calc(84 * var(--u)); line-height: 1; white-space: pre; }
+.ct-invite { position: absolute; left: calc(690 * var(--u)); top: calc(212 * var(--u)); width: calc(236 * var(--u)); font-size: max(14px, 25 * var(--u)); line-height: 1.4; text-align: center; transform: rotate(-3deg); text-wrap: balance; }
+
+/* ---- the envelope and the letter in it */
+.ct-post { position: absolute; left: calc(var(--env-x) * var(--u)); top: calc(var(--env-y) * var(--u)); width: calc(var(--env-w) * var(--u)); --e: calc(var(--env-w) * var(--u) / 540); height: calc(284 * var(--e)); }
+.ct-post > * { position: absolute; }
+.ct-post > img { left: 0; width: 100%; }
+.ct-envelope-shadow { left: 2%; right: -5%; bottom: calc(-4 * var(--e)); height: calc(34 * var(--e)); border-radius: 50%; background: #7d4f26; opacity: 0.36; }
+.ct-post > .ct-envelope-back { top: calc(-184 * var(--e)); transform-origin: 50% 48.5%; transition: transform 0.28s cubic-bezier(0.2, 0.7, 0.3, 1.2) 0.2s; }
+.ct-post > .ct-envelope-front { top: 0; }
+.ct-post > .ct-envelope-flap { top: 0; transform: scaleY(0); transform-origin: 50% 4%; transition: transform 0.22s ease-in; }
+/* clipped at the bottom of the envelope only: the letter is folded in there */
+.ct-slot { left: 4%; right: 4%; top: calc((var(--letter-top) - var(--env-y)) * var(--u)); bottom: calc(12 * var(--e)); clip-path: inset(-60vh -20vw 0 -20vw); }
+.ct-letter { height: 100%; padding: calc(30 * var(--u)) calc(38 * var(--u)) 0; transition: transform 0.95s cubic-bezier(0.25, 0.8, 0.3, 1.08) 0.4s; }
+.ct-form { display: flex; flex-direction: column; gap: max(5px, 9 * var(--u)); height: calc((var(--env-y) - var(--letter-top) - 4) * var(--u)); font-size: max(16px, 19 * var(--u)); font-weight: 500; line-height: 1.35; }
+.ct-form textarea, .ct-form input { width: 100%; font: inherit; color: inherit; background: transparent; border: 0; border-radius: 0; outline: none; resize: none; border-bottom: 2px solid #17352e; padding: 0 2px; }
+/* writing paper: a faint line under every line of words */
+.ct-form textarea { flex: 1; min-height: 0; line-height: 1.6em; background: repeating-linear-gradient(transparent 0 calc(1.6em - 1px), #17352e2e calc(1.6em - 1px) 1.6em) local; }
+.ct-form textarea:focus, .ct-form input:focus { background-color: #fde69155; border-bottom-color: #cf3027; }
+.ct-address { left: 9%; top: 37%; font-size: max(15px, 22 * var(--u)); line-height: 1.3; }
+.ct-address a { display: block; font-size: max(13px, 17 * var(--u)); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.ct-send { right: 7%; top: 31%; width: 25%; aspect-ratio: 158 / 156; color: #fff; font-size: max(16px, 23 * var(--u)); font-weight: 700; background: url('/paint/coffee/seal.webp') center / 100% 100%; transition: transform 0.35s cubic-bezier(0.3, 0.6, 0.3, 1.3); }
+.ct-send:hover:enabled { transform: rotate(-6deg) scale(1.07); }
+.coffee-scene :is(a, button):focus-visible { outline: 3px solid #2a4690; outline-offset: 3px; border-radius: 10px; }
+
+/* ---- Kiwi, sitting on the letter's edge as before */
+.ct-kiwi { position: absolute; left: calc(424 * var(--u)); top: calc(96 * var(--u)); width: calc(212 * var(--u)); z-index: 3; transition: transform 0.95s cubic-bezier(0.25, 0.8, 0.3, 1.08) 0.4s; }
+.ct-kiwi button { display: block; width: 100%; cursor: pointer; }
+.drawing.ct-kiwi-drawing { width: 100%; transform: scaleX(-1); }
+.ct-chirp { position: absolute; right: 97%; top: 8%; width: max-content; max-width: max(170px, 210 * var(--u)); padding: 0.6em 1em; font-size: max(14px, 17 * var(--u)); line-height: 1.35; background: #fffefb; border: 3px solid #17352e; border-radius: 58% 42% 48% 52% / 60% 54% 46% 40%; text-align: center; }
+
+.ct-tea { position: absolute; left: calc(752 * var(--u)); top: calc(606 * var(--u)); width: calc(192 * var(--u)); aspect-ratio: 290 / 216; }
+.ct-tea .ct-cup { width: 100%; left: 0; top: 0; }
+.ct-tea .ct-steam-a, .ct-tea .ct-steam-b { width: 20%; bottom: 78%; left: 26%; animation: ct-steam 4.2s ease-in-out infinite; }
+.ct-tea .ct-steam-b { left: 48%; animation-delay: -2.1s; }
+@keyframes ct-steam {
+  0% { transform: translateY(22%) scaleY(0.7); opacity: 0; }
+  45% { opacity: 0.95; }
+  100% { transform: translateY(-20%) scaleY(1.1) skewX(-5deg); opacity: 0; }
+}
+.ct-sent { position: absolute; left: calc(210 * var(--u)); width: calc(430 * var(--u)); top: calc(330 * var(--u)); text-align: center; }
+.ct-sent strong { display: block; margin-bottom: 0.3em; font-size: calc(60 * var(--u)); font-weight: 400; line-height: 1.1; }
+.ct-foot { position: absolute; right: calc(16 * var(--u)); bottom: calc(6 * var(--u)); font-size: 12px; }
+
+/* ---- folded in, flap down */
+.coffee-scene:not([data-phase='open']) .ct-letter { transform: translateY(calc(var(--letter-in) * var(--u))); }
+.coffee-scene:not([data-phase='open']) .ct-kiwi { transform: translateY(calc(var(--kiwi-in) * var(--u))); }
+.coffee-scene:not([data-phase='open']) .ct-envelope-back { transform: scaleY(0); }
+.coffee-scene:not([data-phase='open']) .ct-envelope-flap { transform: scaleY(1); }
+.coffee-scene[data-phase='sealed'] .ct-address, .coffee-scene:is([data-phase='sealed'], [data-phase='posting']) .ct-send { color: #fff0; }
+.ct-address { transition: opacity 0.2s; }
+.coffee-scene:not([data-phase='open']) .ct-address { opacity: 0; }
+.coffee-scene:not([data-phase='open']) .ct-send { transform: translate(-128%, 34%) rotate(-8deg) scale(0.86); }
+/* posting, in turn: letter in, flap down, wax pressed on, off it goes. Kiwi
+   cannot fly, so it is left behind on the table. */
+[data-phase='posting'] .ct-letter, [data-phase='posting'] .ct-kiwi { transition: transform 0.6s cubic-bezier(0.5, 0, 0.6, 1); }
+[data-phase='posting'] .ct-envelope-back { transition: transform 0.18s ease-in 0.62s; }
+[data-phase='posting'] .ct-envelope-flap { transition: transform 0.2s ease-out 0.78s; }
+[data-phase='posting'] .ct-send { animation: ct-stamp 0.5s cubic-bezier(0.4, 0, 0.5, 1) 0.95s both; }
+[data-phase='posting'] .ct-post { animation: ct-away 0.75s cubic-bezier(0.5, -0.25, 0.8, 0.6) 1.55s forwards; }
+[data-phase='posting'] .ct-kiwi { animation: ct-drop 0.55s cubic-bezier(0.4, 0, 0.7, 1) 1.65s forwards; }
+[data-phase='posted'] .ct-post { visibility: hidden; }
+.coffee-scene.coffee-scene[data-phase='posted'] .ct-kiwi { transform: translateY(calc((var(--kiwi-in) + var(--drop, 140)) * var(--u))); transition: none; }
+@keyframes ct-stamp {
+  0% { transform: none; }
+  55% { transform: translate(-128%, 10%) rotate(-20deg) scale(1.35); }
+  80% { transform: translate(-128%, 34%) rotate(-8deg) scale(0.78); }
+  100% { transform: translate(-128%, 34%) rotate(-8deg) scale(0.86); }
+}
+@keyframes ct-away { to { transform: translate(55vw, -115vh) rotate(24deg) scale(0.5); } }
+@keyframes ct-drop {
+  0% { transform: translateY(calc(var(--kiwi-in) * var(--u))); }
+  60% { transform: translateY(calc((var(--kiwi-in) + var(--drop, 140)) * var(--u))); }
+  78% { transform: translateY(calc((var(--kiwi-in) + var(--drop, 140) - 26) * var(--u))) rotate(-4deg); }
+  100% { transform: translateY(calc((var(--kiwi-in) + var(--drop, 140)) * var(--u))); }
+}
+
+/* ---- upright screens: its own composition, the chair behind the letter */
+@media (max-aspect-ratio: 95/100) {
+  .coffee-scene {
+    --u: min(100vw / 390, max(100svh / 794, 1px));
+    --w: 390; --h: 794; --ground: 312;
+    --env-x: 18; --env-y: 514; --env-w: 354;
+    --letter-top: 268; --letter-in: 284; --kiwi-in: 246; --drop: 100;
+  }
+  .ct-wall { background-image: url('/paint/room/room-tall.webp'); background-size: max(190vw, 98svh) auto; background-position-y: calc(100% + max(190vw, 98svh) * 930 / 800); }
+  .ct-floor { background-image: url('/paint/room/room-tall.webp'); background-size: max(190vw, 98svh) auto; background-position-y: calc(max(190vw, 98svh) * -620 / 800); }
+  .ct-sunlight { left: 2%; top: 22%; width: 60%; height: 74%; }
+  .ct-rug { --iw: 720; --x: -165; --y: 554; }
+  .ct-table { --iw: 580; --x: -95; --y: 586; }
+  .ct-teapot { display: none; }
+  .ct-biscuits { --iw: 98; --x: 42; --y: 706; }
+  .ct-near > .ct-cup-guest { --iw: 74; --x: 158; --y: 716; }
+  .ct-chair { left: calc(152 * var(--u)); top: calc(98 * var(--u)); width: calc(232 * var(--u)); }
+  .ct-title { left: calc(18 * var(--u)); top: calc(76 * var(--u)); width: auto; }
+  .ct-title h1 { font-size: calc(46 * var(--u)); }
+  .ct-invite { left: calc(18 * var(--u)); top: calc(130 * var(--u)); width: calc(140 * var(--u)); font-size: calc(15 * var(--u)); text-align: left; transform: none; }
+  .ct-letter { padding: calc(32 * var(--u)) calc(20 * var(--u)) 0; }
+  .ct-form { gap: calc(4 * var(--u)); height: calc((var(--env-y) - var(--letter-top) - 26) * var(--u)); padding-top: 0; font-size: max(16px, 16 * var(--u)); }
+  .ct-address { font-size: calc(16 * var(--u)); }
+  .ct-address a { font-size: calc(13 * var(--u)); }
+  .ct-send { font-size: calc(18 * var(--u)); }
+  .ct-kiwi { left: calc(24 * var(--u)); top: calc(192 * var(--u)); width: calc(126 * var(--u)); }
+  .ct-chirp { right: auto; left: 90%; top: -10%; max-width: calc(180 * var(--u)); font-size: calc(14 * var(--u)); }
+  .ct-tea { left: calc(258 * var(--u)); top: calc(676 * var(--u)); width: calc(104 * var(--u)); }
+  .ct-sent { left: calc(20 * var(--u)); width: calc(350 * var(--u)); top: calc(396 * var(--u)); }
+  .ct-sent strong { font-size: calc(44 * var(--u)); }
+  .ct-foot { left: 0; right: 0; text-align: center; font-size: 11px; bottom: 2px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coffee-scene *, .coffee-scene *::before { transition: none !important; animation: none !important; }
+}
