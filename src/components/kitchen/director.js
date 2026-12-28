@@ -1171,7 +1171,7 @@ export function createDirector(root) {
     if (!frame) frame = requestAnimationFrame(tick)
   }
   function redraw() {
-    if (shown !== null) render(now)
+    if (line && shown !== null) render(now)
   }
   function onResize() {
     if (!line) return

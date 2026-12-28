@@ -1,0 +1,41 @@
+// Where each piece of the room leads, and where that page shows the piece.
+//
+// The room's camera ends with the piece exactly there, and starts from there
+// on the way back, so the room and the page join up. `wide` and `tall` are the
+// room's two compositions (tall: the view is narrower than 0.95 of its height).
+//   x, y  the middle of the piece, as shares of the visible screen
+//   h     its height as a share of the screen's height, or
+//   w     its width as a share of the screen's width
+//   fx, fy  measure from this point of the picture instead of its middle
+// Without a size it is as large as fits comfortably. Where the page's own
+// layout is less simple, give a function of the screen's width and height (px)
+// that returns the same.
+//
+// `steam: [x, y]`, shares of the piece's picture, lets the steam come out of the
+// piece itself (a cup, say) instead of the pot on the bench.
+//
+// Until a page is ready its `href` stays null: choosing the piece only brings
+// it closer. How a page joins in is in tools/room-painting/README.md.
+export const scenes = {
+  pantry: { href: null, wide: { x: 0.5, y: 0.5 }, tall: { x: 0.5, y: 0.5 } },
+  fridge: { href: null, wide: { x: 0.5, y: 0.5 }, tall: { x: 0.5, y: 0.5 } },
+  recipe: { href: null, wide: { x: 0.5, y: 0.5 }, tall: { x: 0.5, y: 0.5 } },
+  'coffee-table': { href: null, wide: { x: 0.5, y: 0.5 }, tall: { x: 0.5, y: 0.5 } },
+}
+export const modeOf = (width, height) => (width / height < 0.95 ? 'tall' : 'wide')
+
+// How much smaller a page starts, before it grows into its place.
+export const GROW = 0.8
+
+// The home page's counter, by the front edge of its worktop: that line is met
+// by the same line of the room's bench. Its size puts the plants, the pots and
+// the laptop where the home page has its cacti, pots and laptop.
+const EDGE = 0.245 // of the bench's height
+export const benchLanding = (mode, y = 0.9) => ({ x: 0.5, y, fy: EDGE, w: mode === 'tall' ? 1.25 : 1.06 })
+
+export function landingOf(piece, width, height, counter) {
+  const mode = modeOf(width, height)
+  if (piece === 'bench') return benchLanding(mode, counter)
+  const land = scenes[piece]?.[mode]
+  return typeof land === 'function' ? land(width, height) : land
+}

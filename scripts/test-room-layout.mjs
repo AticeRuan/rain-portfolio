@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { layouts, sizes, boxFor, camera, depth, pose, backdropPose, timing, fitRoom, roomMotion, sunlight } from '../src/components/room/roomLayout.js'
+import { layouts, sizes, boxFor, camera, depth, pose, backdropPose, timing, fitRoom, roomMotion, inFocus, sunlight } from '../src/components/room/roomLayout.js'
+import { landingOf, scenes } from '../src/components/room/scenes.js'
 import { billows } from '../src/components/room/steam.js'
 import { roomLightAt } from '../src/components/room/roomLight.js'
 
@@ -120,19 +121,37 @@ test('the window light creeps: no jump, no flicker, always on the wall',()=>{
     assert.ok(x>0&&y>0&&x+w<=layouts[mode].width&&y+h<layouts[mode].ground)
   }
 })
-test('leaving the room, everything keeps moving towards the visitor until it is covered',()=>{
+test('leaving the room, everything keeps moving until it is covered',()=>{
+  const total=roomMotion.lead+roomMotion.cover
   for(const id of Object.keys(depth)){
-    const {duration,delay}=timing(id,'bench',true,roomMotion.cover,true)
-    assert.ok(delay===0&&duration<=roomMotion.cover&&duration>roomMotion.cover*.8,id)
+    const {duration,delay}=timing(id,'bench',true,total,true)
+    assert.ok(delay===0&&duration<=total&&duration>total*.8,id)
+  }
+  assert.equal(timing('bench','bench',true,total,true).duration,total)
+})
+test('the counter meets the home page counter, whatever its height, without an edge showing',()=>{
+  for(const ratio of ratios)for(const y of [undefined,.6,.75,.9]){
+    const l=fitRoom(ratio<.95?layouts.tall:layouts.wide,ratio),land=landingOf('bench',ratio,1,y)
+    const b=boxFor(l,'bench'),p=pose(l,'bench','bench',0,land),wall=backdropPose(l,'bench',land)
+    assert.ok(Math.abs((b.y+b.h*.245)*p.s+p.y-l.height*(y??.9))<1e-6)
+    assert.ok(b.x*p.s+p.x<=0&&(b.x+b.w)*p.s+p.x>=l.width,`${ratio}`)
+    assert.ok(p.s>1.2)
+    assert.ok(wall.x<=1e-9&&wall.y<=1e-9&&wall.x+l.width*wall.s>=l.width-1e-9&&wall.y+l.height*wall.s>=l.height-1e-9)
   }
 })
-test('on the way out the counter grows downwards and ends low, from edge to edge',()=>{
-  for(const ratio of ratios){
+test('a piece ends exactly where its page has it, and the rest is out of view',()=>{
+  for(const ratio of ratios)for(const land of [{x:.5,y:.5},{x:.4,y:.6,h:.9},{x:.55,y:.5,w:.8}]){
     const l=fitRoom(ratio<.95?layouts.tall:layouts.wide,ratio)
-    const b=boxFor(l,'bench'),p=pose(l,'bench','bench',0,true),wall=backdropPose(l,'bench',true)
-    const top=b.y+b.h*.22
-    assert.ok(p.s>=1.9&&top*p.s+p.y>top&&top*p.s+p.y>=l.height*.85,`${ratio}`)
-    assert.ok(b.x*p.s+p.x<=0&&(b.x+b.w)*p.s+p.x>=l.width,`${ratio}`)
-    assert.ok(wall.x<=1e-9&&wall.y<=1e-9&&wall.x+l.width*wall.s>=l.width-1e-9&&wall.y+l.height*wall.s>=l.height-1e-9)
+    for(const target of Object.keys(scenes)){
+      const b=boxFor(l,target),p=pose(l,target,target,0,land)
+      assert.ok(Math.abs((b.x+b.w/2)*p.s+p.x-land.x*l.width)<1e-6&&Math.abs((b.y+b.h/2)*p.s+p.y-land.y*l.height)<1e-6)
+      if(land.h)assert.ok(Math.abs(b.h*p.s-land.h*l.height)<1e-6)
+      if(land.w)assert.ok(Math.abs(b.w*p.s-land.w*l.width)<1e-6)
+      for(const id of Object.keys(sizes)){
+        if(inFocus(id,target))continue
+        const o=boxFor(l,id),q=pose(l,id,target,0,land),x=o.x*q.s+q.x,y=o.y*q.s+q.y
+        assert.ok(!(x<l.width&&x+o.w*q.s>0&&y<l.height&&y+o.h*q.s>0),`${target} ${id}`)
+      }
+    }
   }
 })

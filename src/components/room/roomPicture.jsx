@@ -1,8 +1,9 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import { layouts, fitRoom, boxFor, backdropPose, pose, timing, sunlightFor, propsFor, roomMotion } from './roomLayout'
+import { layouts, fitRoom, boxFor, backdropPose, pose, timing, sunlightFor, propsFor, inFocus, roomMotion } from './roomLayout'
 import { roomLightAt } from './roomLight'
+import { landingOf, modeOf } from './scenes'
 
 export const names = { bench: 'Kitchen Bench', pantry: 'Pantry', fridge: 'Fridge', recipe: 'Recipe Book', 'coffee-table': 'Coffee Table' }
 const ordered = ['window', 'recipe', 'pantry', 'fridge', 'side-table', 'bench', 'rug', 'chair', 'coffee-table']
@@ -55,10 +56,11 @@ function Sunlight({ x, y, w, h }) {
 // The room in layers, each moved by the camera on its own. `width` x `height`
 // is what is certainly visible, and holds the composition; `full` is the
 // height painted, floor running on below, for whatever a phone's bars uncover.
-export default function RoomPicture({ width, height, full, target, instant, away, choose, enabled }) {
-  const mode = width / height < 0.95 ? 'tall' : 'wide'
+export default function RoomPicture({ width, height, full, target, instant, away, counter, choose, enabled }) {
+  const mode = modeOf(width, height)
   const layout = fitRoom(layouts[mode], width / height)
   const unit = width / layout.width
+  const land = landingOf(target, width, height, counter)
   const tail = Math.max(0, full - height) / unit
   // on the way back, pieces return according to what they left
   const lastTarget = useRef(target)
@@ -66,12 +68,16 @@ export default function RoomPicture({ width, height, full, target, instant, away
     if (target) lastTarget.current = target
   }, [target])
 
+  // like a lens settling on the target: the other pieces lose their edges
+  const soft = Math.min(4, Math.max(2, width / 380))
+  const lens = (id) =>
+    instant ? {} : { filter: inFocus(id, target) ? 'blur(0px)' : `blur(${soft}px)` }
   const move = ({ x, y, s }, box, { duration, delay, ease }) => ({
     // each layer grows from its own corner, so allow for where that is
     transform: `translate(${((x + (s - 1) * box.x) * unit).toFixed(2)}px,${((y + (s - 1) * box.y) * unit).toFixed(2)}px) scale(${s.toFixed(4)})`,
-    transition: instant ? 'none' : `transform ${duration}ms ${ease} ${delay}ms`,
+    transition: instant ? 'none' : `transform ${duration}ms ${ease} ${delay}ms, filter ${Math.round(duration * 0.55)}ms ease ${delay}ms`,
   })
-  const time = (id) => timing(id, target ?? lastTarget.current, !!target, away ? roomMotion.cover : enabled ? roomMotion.focus : roomMotion.arrive, away)
+  const time = (id) => timing(id, target ?? lastTarget.current, !!target, away ? roomMotion.lead + roomMotion.cover : enabled ? roomMotion.focus : roomMotion.arrive, away)
   const px = ({ x, y, w, h }) => ({ left: x * unit, top: y * unit, width: w * unit, height: h * unit })
   const sun = sunlightFor(layout, mode)
   const ground = layout.ground * unit
@@ -88,7 +94,7 @@ export default function RoomPicture({ width, height, full, target, instant, away
 
   return (
     <div className="room-picture" role="group" aria-label="A hand-painted kitchen and sitting room">
-      <div className="room-layer room-backdrop" style={move(backdropPose(layout, target, away), { x: 0, y: 0 }, time(target ?? lastTarget.current))}>
+      <div className="room-layer room-backdrop" style={move(backdropPose(layout, target, land), { x: 0, y: 0 }, time(target ?? lastTarget.current))}>
         <div className="room-wall" style={{ height: ground, ...paper(wall, (width - sw * wall) / 2, ground - sg * wall) }}>
           <Sunlight x={sun.x * unit} y={sun.y * unit} w={sun.w * unit} h={sun.h * unit} />
         </div>
@@ -98,7 +104,7 @@ export default function RoomPicture({ width, height, full, target, instant, away
         const box = boxFor(layout, id)
         const canChoose = enabled && !!names[id] && !target
         return (
-          <div key={id} data-room={id} className="room-layer" style={{ ...px(box), ...move(pose(layout, id, target, tail, away), box, time(id)) }}>
+          <div key={id} data-room={id} className="room-layer" style={{ ...px(box), ...move(pose(layout, id, target, tail, land), box, time(id)), ...lens(id) }}>
             {!hanging.includes(id) && (
               <span
                 className="room-shadow"

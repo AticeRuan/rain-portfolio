@@ -41,20 +41,39 @@ the opening scene. Reduced motion skips every animation.
 
 `steam.js` and `enter`/`leave` in `roomExplorer.jsx`:
 
-1. **0 to 0.6s** The kitchen stands still when it is left. The room, when it is
-   left, zooms in on the bench, whose counter grows downwards to the low place
-   it has on the home page (or further towards the piece in front)
-   while the steam spreads. Painted steam pours out of
-   the pot (or, with no pot on the screen, from low in the middle) and covers
-   the whole screen; a white wash behind it closes the last chinks. The room is
-   already in the page, unseen, so its pictures are ready.
-2. **The swap** happens only once everything is covered.
-3. **0.6 to 1.5s** The steam thins out, the middle first, while the camera of
-   the *new* scene moves: out from the bench on the way into the room, closer
-   on the way into the kitchen.
+**Leaving the kitchen** it stands still while painted steam pours out of the
+pot and covers the whole screen. **Leaving the room** the camera closes in
+first (`lead`, 0.35s), the other furniture going out of focus, then the steam
+comes; the zoom is one move and does not stop until everything is covered.
 
-Times are in `roomMotion` in `roomLayout.js`. A future scene can use the same
-steps: `raiseSteam(point)`, `await covered`, swap, `clear()`, `remove()`.
+Behind the steam the scenes are swapped (the next one is already in the page,
+or awaited), then it thins out, the middle first, while the *new* scene's
+camera moves: out into the room, closer into anything else. A white wash
+behind the steam closes its last chinks. Times are in `roomMotion`.
+
+**They join up.** The room's camera ends with the chosen piece exactly where
+its page has it, and starts from there on the way back. For the kitchen that is
+the front edge of the home page's counter, measured when needed. The others are
+in `scenes.js`.
+
+### Connecting a page to its piece
+
+1. In `scenes.js` give the piece its `href`, and say where the page shows it
+   (`wide` and `tall`). While `href` is null, choosing the piece only brings it
+   closer. `steam` sets where the steam comes out; what stays in view beside
+   the piece is `together` in `roomLayout.js`.
+2. On the page put `data-scene-grow` on whatever should come closer as the
+   steam lifts, the piece above all. It starts at `GROW` (0.8) about the place
+   given in step 1. Leave it off the wall and the floor, or edges show. An
+   element that already animates its own `scale` needs a wrapper.
+3. Add `<RoomDoor from="fridge" />` for the way back; `className` and children
+   can be changed. The steam comes from an element marked `data-steam-from`,
+   if there is one.
+
+`TransitionProvider` takes over the steam and leaves out the page's usual wipe.
+Reached any other way, the page opens as before. Reduced motion simply goes
+from page to page.
+
 The home page comes closer by growing from the middle of its bottom edge.
 Its wall does not move, and `data-arriving` lets the counters run on past
 both sides meanwhile, so no edge shows.
