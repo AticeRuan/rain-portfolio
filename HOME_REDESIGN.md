@@ -58,6 +58,11 @@ imagination) are gone.
 The light on the wall changes slowly over the whole page: window, `</>`,
 database, cloud, cat, arrow, atom.
 
+The two cacti on the opening desk speak when clicked, tapped or reached with Tab
+and Enter (`gouache/deskCactus.jsx`; the words are in `deskScene.jsx`). The
+juggler names Rain, so visitors learn early who draws the doodles; the ukulele
+player only hints. They do not wiggle and do not count as hidden doodles.
+
 ## How it works
 
 - `kitchenStory.jsx` renders once. `director.js` reads the scroll position and

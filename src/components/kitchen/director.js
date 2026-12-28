@@ -672,6 +672,7 @@ export function createDirector(root) {
     const camY = L.H * ease(t, cue.turn + 0.2, cue.pasta)
     const on = t < cue.pasta + 0.05
     const strip = root.querySelector('.about-strip')
+    const things = root.querySelector('.desk-things')
     show(els.desk, on)
     show(strip, on && t > 0.1)
     show(els.laptop, on)
@@ -692,6 +693,8 @@ export function createDirector(root) {
       css(els.desk, 'transform', `translate3d(0,${(drop - camY).toFixed(1)}px,0)`)
       css(els.desk, '--roll', `${(-(rolled % 1200)).toFixed(1)}px`)
       css(els.desk, '--pan', `${(-rolled).toFixed(1)}px`)
+      // out of the picture, out of reach of the Tab key
+      show(things, rolled < window.innerWidth)
     }
     ink.setTransform(1, 0, 0, 1, 0, 0)
     if (t > 0.1 && t < 13.1) {
