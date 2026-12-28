@@ -138,3 +138,11 @@ rather than stacking conflicting rules. Publish only with Rain’s approval.
 ## Portfolio pinboard
 
 Project pins use a stable pseudorandom colour derived from each project's ID. The four existing painted magnets are retained, with no positional colour cycle; filtering and sorting keep each project's assigned colour.
+
+
+## Kitchen home (preview branch)
+See [HOME_REDESIGN.md](HOME_REDESIGN.md) for the approved storyboard, copy,
+motion constraints and the five-scene design direction. The new home uses a
+single native document scroll with scoped SVG/CSS scenes. The existing hero is
+retained; the existing portfolio invitation is relocated to Home. No additional
+runtime dependencies are required. Other page designs remain for a later round.

@@ -1,15 +1,12 @@
 'use client'
 import { motion } from 'framer-motion'
 import { useState } from 'react'
-import Link from 'next/link'
-import Circle from '@/components/svg/circle'
 
 import BackToTopButton from '@/components/backToTopButton'
 import { brush, hand } from '@/app/fonts'
 import useRead from '@/hooks/useRead'
 import PortfolioItem from '@/components/PortfolioItem'
 import Drawing from '@/components/gouache/drawing'
-import SkyScene from '@/components/gouache/skyScene'
 import FunFact from '@/components/gouache/funFact'
 import Loader from '@/components/Loader'
 
@@ -114,23 +111,6 @@ const Portfolio = () => {
             </div>
           )}
         </div>
-        {/* last screen */}
-        <div className="portfolio-talk w-full min-h-screen relative flex flex-col gap-16 items-center justify-center text-center">
-          <SkyScene />
-          <h1 className={`portfolio-talk-title relative font-semibold text-4xl mx-10 md:text-7xl  ${brush.className}`}>
-            Let&apos;s talk about your project!
-          </h1>
-          <div className="portfolio-talk-circle relative lg:-my-20">
-            <Circle />
-
-            <Link
-              className="gouache-big-magnet w-32 h-32 md:w-52 md:h-52 lg:w-[42%] lg:h-[42%] lg:text-2xl absolute top-0 left-0 right-0 bottom-0 m-auto font-bold flex items-center justify-center z-30"
-              href="/contact"
-            >
-              <button>Email me</button>
-            </Link>
-          </div>
-        </div>
         <BackToTopButton />{' '}
       </motion.div>
     </>
@@ -138,3 +118,4 @@ const Portfolio = () => {
 }
 
 export default Portfolio
+
