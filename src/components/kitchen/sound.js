@@ -1,8 +1,13 @@
-import { createCues, musicLevel, pencilPush } from './soundCues.js'
+import { createCues, pencilPush } from './soundCues.js'
+import { cue } from './timeline.js'
 
-// The sound switch is shared by the home page and the menu. Nothing is fetched
-// or played until a visitor deliberately turns sound on.
+// The site's sound. One switch, the speaker in the menu, holds for every page.
+// Nothing is fetched or played until a visitor deliberately turns it on. Then
+// the music goes on from page to page without starting again, scenes change
+// with a breath of steam, and the home page's story adds its own short sounds.
 const assets = {
+  music: 'rains-ukulele-strumming',
+  whoosh: 'steam-whoosh',
   pencil: 'kitchen-pencil',
   peel: 'kitchen-peel',
   pop: 'kitchen-pop',
@@ -10,25 +15,37 @@ const assets = {
   sprinkle: 'kitchen-sprinkle',
   motor: 'kitchen-motor',
   simmer: 'kitchen-soup-1.5s',
-  music: 'rains-ukulele-strumming',
+  pour: 'tea-pour',
 }
-const loudness = { pencil: 0.65, peel: 0.68, pop: 0.6, plop: 0.8, sprinkle: 0.7, motor: 0.27, simmer: 0.85, music: 1 }
+const everywhere = ['music', 'whoosh']
+const story = Object.keys(assets).filter((name) => !everywhere.includes(name))
+// Set by measurement, not by ear: the loudest tenth of a second of each short
+// sound comes out equal (about -16 LUFS). What lasts longer is softer: the
+// motor, the pouring and the steam. The music keeps one level throughout.
+const loudness = { music: 0.25, whoosh: 0.8, pencil: 1.26, peel: 0.86, pop: 1, plop: 1.22, sprinkle: 0.84, motor: 0.76, simmer: 2.7, pour: 0.85 }
+const FULL = 0.77 // a browser's limiter adds 2.3 dB of its own; this takes it off again
+const UNDER = 0.7 // the music makes this much room while something else sounds
+const POUR_AGAIN = 20 // seconds between two pourings, for whoever stays at the tea
+const POURS = 4
 let ctx = null
 let master = null
+let tune = null
 let on = false
 let roomPaused = false
+let whooshEnds = 0
 const buffers = {}
 const listeners = new Set()
 const between = (a, b) => a + Math.random() * (b - a)
 const ready = (name) => typeof buffers[name] === 'object'
+const heard = () => on && ctx && !document.hidden
 
 export const isOn = () => on
 // Where another page's sounds go: nowhere while the speaker is off.
 export const output = () => (on && ctx ? { ctx, master } : null)
-// Exploring the room pauses the story without changing the visitor’s sound preference.
+// Exploring the room pauses the story's own sounds; the music goes on.
 export function pauseForRoom(value) {
   roomPaused = value
-  listeners.forEach(listener => listener())
+  listeners.forEach((listener) => listener())
 }
 export function subscribe(listener) {
   listeners.add(listener)
@@ -40,17 +57,30 @@ function start() {
   ctx = new (window.AudioContext || window.webkitAudioContext)()
   master = ctx.createGain()
   master.gain.value = 0
-  master.connect(ctx.destination)
+  // only for the rare moment when two loud sounds meet
+  const limit = ctx.createDynamicsCompressor()
+  limit.threshold.value = -4
+  limit.knee.value = 0
+  limit.ratio.value = 20
+  limit.attack.value = 0.002
+  limit.release.value = 0.15
+  master.connect(limit).connect(ctx.destination)
+  // standing still, the clock and the music keep their place
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) ctx.suspend().catch(() => {})
+    else if (on) ctx.resume().catch(() => {})
+  })
 }
 
-function fetchAll() {
-  Object.entries(assets).forEach(async ([name, path]) => {
+function load(names) {
+  names.forEach(async (name) => {
     if (buffers[name]) return
     buffers[name] = 'coming'
     try {
-      const answer = await fetch(`/sound/${path}.mp3`)
+      const answer = await fetch(`/sound/${assets[name]}.mp3`)
       if (!answer.ok) throw new Error(answer.status)
       buffers[name] = await ctx.decodeAudioData(await answer.arrayBuffer())
+      if (name === 'music') tune ??= sounding('music', { loop: true, fadeIn: 0.7 })
     } catch {
       delete buffers[name]
     }
@@ -62,13 +92,26 @@ export function toggle() {
   if (on) {
     start()
     ctx.resume().catch(() => {})
-    fetchAll()
+    load(everywhere)
   }
-  if (ctx) {
-    master.gain.cancelScheduledValues(ctx.currentTime)
-    master.gain.setTargetAtTime(on ? 1 : 0, ctx.currentTime, 0.04)
-  }
+  master.gain.cancelScheduledValues(ctx.currentTime)
+  master.gain.setTargetAtTime(on ? FULL : 0, ctx.currentTime, 0.04)
+  if (!on) setTimeout(() => on || ctx.suspend().catch(() => {}), 300)
   listeners.forEach((listener) => listener())
+}
+
+// The music steps back at once and returns after `seconds`.
+function makeRoom(seconds) {
+  tune?.level(loudness.music * UNDER, 0.06)
+  if (seconds < Infinity) tune?.level(loudness.music, 0.35, seconds)
+}
+
+// The steam between two scenes: it swells while the steam rises and is loudest
+// when the screen is covered. `low`: on the way back to the whole kitchen.
+export function whoosh({ low = false } = {}) {
+  if (!heard() || !ready('whoosh') || ctx.currentTime < whooshEnds) return
+  whooshEnds = sounding('whoosh', { rate: low ? 0.88 : 1 }).ends
+  makeRoom(whooshEnds - ctx.currentTime - 0.4)
 }
 
 // A source owns its gain and can be stopped only once. Loop offsets include
@@ -78,7 +121,7 @@ function sounding(name, { loop = false, rate = 1, level = 1, fadeIn = 0 } = {}) 
   const gain = ctx.createGain()
   source.buffer = buffers[name]
   source.playbackRate.value = rate
-  let target = loudness[name] * level
+  const target = loudness[name] * level
   let stopped = false
   gain.gain.setValueAtTime(fadeIn ? 0 : target, ctx.currentTime)
   if (fadeIn) gain.gain.linearRampToValueAtTime(target, ctx.currentTime + fadeIn)
@@ -87,11 +130,10 @@ function sounding(name, { loop = false, rate = 1, level = 1, fadeIn = 0 } = {}) 
   source.start()
   return {
     ends: loop ? Infinity : ctx.currentTime + source.buffer.duration / rate,
-    level(value, seconds = 0.18) {
-      if (stopped || Math.abs(value - target) < 0.003) return
-      target = value
-      gain.gain.cancelScheduledValues(ctx.currentTime)
-      gain.gain.setTargetAtTime(target, ctx.currentTime, seconds)
+    level(value, seconds = 0.18, later = 0) {
+      if (stopped) return
+      if (!later) gain.gain.cancelScheduledValues(ctx.currentTime)
+      gain.gain.setTargetAtTime(value, ctx.currentTime + later, seconds)
     },
     stop(time = 0) {
       if (stopped) return
@@ -107,14 +149,15 @@ function sounding(name, { loop = false, rate = 1, level = 1, fadeIn = 0 } = {}) 
 
 export function createSound() {
   const cues = createCues()
-  let music = null
   let motor = null
   let effect = null
   let place = 0
+  let poured = 0
+  let nextPour = 0
   let resting = true
   let lastNativeMotion = -Infinity
   const now = () => performance.now() / 1000
-  const audible = () => on && !roomPaused && !document.hidden && ctx
+  const audible = () => heard() && !roomPaused
   const busy = () => effect && ctx.currentTime < effect.ends
 
   // Do not interrupt, queue or overlap a short sound. Fast scrolls simply
@@ -122,15 +165,29 @@ export function createSound() {
   function one(name, options) {
     if (!audible() || busy() || motor || !ready(name)) return false
     effect = sounding(name, options)
+    makeRoom(effect.ends - ctx.currentTime - 0.1)
     return true
   }
   function stroke() {
     return one('pencil', { rate: between(0.91, 1.09), level: between(0.9, 1) })
   }
 
+  // Hot water into the cups as the last scene appears, and now and then again.
+  function tea() {
+    if (place < cue.smoke) poured = 0
+    if (place < cue.clear - 0.2 || poured >= POURS || ctx.currentTime < nextPour) return
+    if (!one('pour')) return
+    poured += 1
+    nextPour = ctx.currentTime + POUR_AGAIN
+  }
+
   function follow({ play, pencil, motor: wantsMotor }, native = false) {
     if (!audible()) return hush()
-    if (!wantsMotor && motor) { motor.stop(); motor = null }
+    if (!wantsMotor && motor) {
+      motor.stop(0.1)
+      motor = null
+      makeRoom(0)
+    }
     if (play) {
       const name = play.startsWith('pop-') ? 'pop' : play
       one(name, { rate: name === 'peel' ? between(0.95, 1.05) : 1 })
@@ -144,33 +201,29 @@ export function createSound() {
     }
     if (wantsMotor && !motor && !busy() && ready('motor')) {
       motor = sounding('motor', { loop: true, fadeIn: 0.08 })
+      makeRoom(Infinity)
     }
-    if (ready('music')) {
-      const level = musicLevel(place) * (busy() || motor ? 0.6 : 1)
-      if (!music) music = sounding('music', { loop: true, level, fadeIn: 0.7 })
-      else music.level(level)
-    }
+    tea()
   }
   function hush() {
-    if (effect && ctx.currentTime < effect.ends) effect.stop()
+    if (effect && ctx.currentTime < effect.ends) effect.stop(0.15)
     effect = null
-    motor?.stop()
+    if (motor) makeRoom(0)
+    motor?.stop(0.1)
     motor = null
-    music?.stop()
-    music = null
     lastNativeMotion = -Infinity
   }
 
   const stand = () => follow(cues(place, now(), 0, true))
-  // Also update while stationary: the file could arrive late, or the effect
-  // may finish and the background music should recover from ducking.
+  // Also while standing still: a file can arrive late, and the tea is poured again.
   const watch = setInterval(() => { if (on && resting) stand() }, 100)
   const change = () => {
-    if (!audible()) return hush()
-    ctx.resume().catch(() => {})
+    if (on) load(story)
+    if (!audible()) return ctx && hush()
     stand()
   }
   const unsubscribe = subscribe(change)
+  if (on) load(story) // sound was already on when this page came
   document.addEventListener('visibilitychange', change)
 
   return {
@@ -188,7 +241,7 @@ export function createSound() {
       stand()
     },
     destroy() {
-      hush()
+      if (ctx) hush()
       clearInterval(watch)
       unsubscribe()
       document.removeEventListener('visibilitychange', change)

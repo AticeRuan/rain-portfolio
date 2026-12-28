@@ -48,21 +48,8 @@ export function createCues() {
       play,
       pencil: forward && t > -0.25 && t < LINE_ENDS, // the red line is being drawn
       motor: forward && t > 21.8 && t < 23.38,
-
     }
   }
-}
-
-// The same recording stays alive throughout the homepage. Story position only
-// changes its loudness; there is no second music track or restart at Let's Talk.
-export function musicLevel(t) {
-  if (t < cue.about) return 0.15
-  if (t < cue.tools) return 0.10
-  if (t < cue.projects) return 0.08
-  if (t < cue.smoke) return 0.15
-  const progress = Math.min(1, Math.max(0, (t - cue.smoke) / (cue.clear - cue.smoke)))
-  const smooth = progress * progress * (3 - 2 * progress)
-  return 0.15 + 0.25 * smooth
 }
 
 // A desktop push can start before the line appears but must pass through a

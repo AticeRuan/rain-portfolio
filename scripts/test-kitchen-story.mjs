@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { createPushes, nextStop } from '../src/components/kitchen/glide.js'
-import { createCues, effects, musicLevel, pencilPush } from '../src/components/kitchen/soundCues.js'
+import { createCues, effects, pencilPush } from '../src/components/kitchen/soundCues.js'
 import { lightAt } from '../src/components/kitchen/light.js'
 import { COUNT, strand } from '../src/components/kitchen/noodle.js'
 import { cue, holds, length, playAt, scrollAt, scrollFor, stills, stops, storyAt } from '../src/components/kitchen/timeline.js'
@@ -115,21 +115,13 @@ test('the pencil is heard only while the red line grows', () => {
   assert.equal(cues(11.02, 1.016, 0.016).pencil, false)
 })
 
-test('music level follows the scene without a second closing track', () => {
-  assert.equal(musicLevel(0), 0.15)
-  assert.equal(musicLevel(8), 0.10)
-  assert.equal(musicLevel(19), 0.08)
-  assert.equal(musicLevel(cue.smoke), 0.15)
-  assert.ok(musicLevel(cue.smoke + 0.8) > 0.15)
-  assert.equal(musicLevel(cue.clear), 0.40)
-  assert.equal(musicLevel(cue.end), 0.40)
+test('only a push forward through the red line is a pencil stroke', () => {
   assert.equal(pencilPush(1, 2, 1), true)
   assert.equal(pencilPush(2, 1, -1), false)
   assert.equal(pencilPush(12, 14, 1), false)
-  assert.ok(!effects.some(([name]) => name === 'steam'))
 })
 
-test('one pencil per accepted push, no overlapping short effects, one home soundtrack', async () => {
+test('one pencil per accepted push, no overlapping short effects, one soundtrack for the site', async () => {
   const started = []
   const fetched = []
   let clock = 0
@@ -137,6 +129,12 @@ test('one pencil per accepted push, no overlapping short effects, one home sound
     get currentTime() { return clock }
     get destination() { return {} }
     resume() { return Promise.resolve() }
+    suspend() { return Promise.resolve() }
+    createDynamicsCompressor() {
+      const node = { connect: (to) => to }
+      for (const name of ['threshold', 'knee', 'ratio', 'attack', 'release']) node[name] = {}
+      return node
+    }
     createGain() {
       return {
         gain: {
@@ -158,7 +156,7 @@ test('one pencil per accepted push, no overlapping short effects, one home sound
       }
     }
     async decodeAudioData(name) {
-      return { name, duration: name.includes('pencil') ? 0.6 : name.includes('soup') ? 1.5 : 73 }
+      return { name, duration: name.includes('pencil') ? 0.6 : name.includes('soup') ? 1.5 : name.includes('pour') ? 2.7 : name.includes('whoosh') ? 1.5 : 73 }
     }
   }
   const oldFetch = globalThis.fetch
@@ -168,7 +166,7 @@ test('one pencil per accepted push, no overlapping short effects, one home sound
     fetched.push(url)
     return { ok: true, arrayBuffer: async () => url }
   }
-  const { createSound, toggle } = await import('../src/components/kitchen/sound.js')
+  const { createSound, pauseForRoom, toggle, whoosh } = await import('../src/components/kitchen/sound.js')
   const sound = createSound()
   const count = (part) => started.filter((x) => x.buffer.name.includes(part)).length
   try {
@@ -198,12 +196,25 @@ test('one pencil per accepted push, no overlapping short effects, one home sound
     assert.equal(count('soup'), 1)
     clock = 5
     sound.rest(cue.clear)
-    assert.equal(count('ukulele'), 1, 'same background recording; no restart')
-    assert.ok(started[0].gain.gain.targets.includes(0.4))
-    assert.ok(!fetched.some((x) => x.includes('steam')))
+    assert.equal(count('pour'), 1, 'the tea is poured as it appears')
+    clock = 20
+    sound.rest(cue.clear)
+    assert.equal(count('pour'), 1, 'not again so soon')
+    for (clock = 26; clock < 200; clock += 1) sound.rest(cue.clear)
+    assert.equal(count('pour'), 4, 'now and then, three more times')
+    whoosh()
+    whoosh()
+    assert.equal(count('whoosh'), 1, 'two scene changes at once: one sound')
+    pauseForRoom(true)
+    sound.push(1, 2, 1)
+    assert.equal(count('pencil'), 2, 'the story is silent behind the room')
+    sound.destroy()
+    pauseForRoom(false)
+    const music = started.filter((x) => x.buffer.name.includes('ukulele'))
+    assert.equal(music.length, 1, 'same recording; no restart')
+    assert.ok(!music[0].stopped, 'and it goes on after leaving the page')
   } finally {
     toggle()
-    sound.destroy()
     globalThis.fetch = oldFetch
     delete globalThis.window
     delete globalThis.document

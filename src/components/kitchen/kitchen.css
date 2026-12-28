@@ -224,50 +224,6 @@
   font-size: clamp(0.95rem, min(4.4vw, 3svh), 1.55rem);
   line-height: 1.35;
 }
-/* the sound, on or off: in the menu, on this page only */
-.sound-button {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  flex: none;
-  color: #17352e;
-}
-.sound-button svg {
-  width: 32px;
-  height: 32px;
-  overflow: visible;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.sound-button .sound-horn {
-  fill: currentColor;
-  stroke-width: 1.6;
-}
-.sound-button:focus-visible {
-  outline: 3px solid #17352e;
-  outline-offset: 2px;
-  border-radius: 10px;
-}
-.sound-hint {
-  /* under the button: beside it are the other links, or the way to the room */
-  position: absolute;
-  right: -4px;
-  top: 100%;
-  font-size: 1.05rem;
-  white-space: nowrap;
-  transform: rotate(-3deg);
-  opacity: 0;
-  transition: opacity 0.3s;
-}
-.sound-hint[data-shown='true'] {
-  opacity: 1;
-}
-
 /* a speech bubble that pops in from the left */
 .kitchen-words.kitchen-speech {
   inset: calc(4rem + min(1.2svh, 10px)) auto auto 3.5%;

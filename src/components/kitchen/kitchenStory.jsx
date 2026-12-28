@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { brush } from '@/app/fonts'
 import FunFact from '@/components/gouache/funFact'
 import DeskScene from '@/components/gouache/deskScene'
@@ -10,6 +11,7 @@ import Written from './written'
 import PortfolioItem from '@/components/PortfolioItem'
 import useRead from '@/hooks/useRead'
 import { createDirector } from './director'
+import { goToScene, prepareScene } from '../room/journey'
 import './kitchen.css'
 
 // A painted layer. `s` is its name on the stage ("spud#fly1" is one more copy
@@ -131,7 +133,17 @@ const Cup = ({ name, text }) => (
     <span className={brush.className}>{text}</span>
   </div>
 )
-const Tea = ({ onFocus }) => (
+const Tea = ({ onFocus }) => {
+  const router = useRouter()
+  // the steam of the visitor's own cup covers the kitchen and lifts off the
+  // coffee table; a new tab or window opens as with any link
+  const write = (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+    e.preventDefault()
+    const cup = document.querySelector('[data-s="cup-you"] img').getBoundingClientRect()
+    goToScene(router, 'coffee-table', [cup.left + cup.width * 0.45, cup.top + cup.height * 0.2])
+  }
+  return (
   <div className="kitchen-stage kitchen-tea">
     <div data-s="set-tea" className="kitchen-set">
       <Counter />
@@ -141,12 +153,13 @@ const Tea = ({ onFocus }) => (
       <div aria-hidden="true">{paints(26, copies('steam#tea', 6))}</div>
     </div>
     <div data-s="tea-tag" className="tea-tag">
-      <Link className="talk-button" href="/contact" onFocus={onFocus}>
+      <Link className="talk-button" href="/contact" onFocus={onFocus} onClick={write}>
         Email me
       </Link>
     </div>
   </div>
-)
+  )
+}
 
 const Talk = () => (
   <div className="kitchen-talk-hold">
@@ -172,7 +185,17 @@ const KitchenStory = ({ children }) => {
   const relayout = useRef(() => director.current?.layout())
   useEffect(() => {
     director.current = createDirector(root.current)
-    return () => director.current.destroy()
+    // the coffee table's pictures, once the closing screen is near
+    const near = new IntersectionObserver(([talk]) => {
+      if (!talk.isIntersecting) return
+      prepareScene('coffee-table')
+      near.disconnect()
+    }, { rootMargin: '150% 0px' })
+    near.observe(root.current.querySelector('.kitchen-talk-hold'))
+    return () => {
+      near.disconnect()
+      director.current.destroy()
+    }
   }, [])
 
   return (

@@ -27,9 +27,9 @@
 .room-top {
   position:absolute;z-index:2;top:max(12px,env(safe-area-inset-top));
   left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));
-  display:flex;justify-content:flex-end;pointer-events:none;
+  display:flex;justify-content:flex-end;align-items:center;gap:.6rem;pointer-events:none;
 }
-.room-return {pointer-events:auto}
+.room-top > button {pointer-events:auto}
 .room-picture {position:absolute;inset:0;overflow:hidden}
 .room-layer {position:absolute;transform-origin:0 0}
 .room-backdrop {inset:0}

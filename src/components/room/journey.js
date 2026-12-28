@@ -1,6 +1,6 @@
 import { roomMotion } from './roomLayout'
-import { canSteam, raiseSteam } from './steam'
-import { GROW, landingOf } from './scenes'
+import { canSteam, raiseSteam, steamArt } from './steam'
+import { GROW, landingOf, scenes } from './scenes'
 
 // Going from one page of the site to another behind the steam. The steam hangs
 // on the document itself, so it outlives the page that raised it; whichever
@@ -55,10 +55,29 @@ export async function goToRoom(router, piece) {
   }
   if (!canSteam()) return go()
   leaving = true
-  const steam = raiseSteam(potIn('[data-steam-from]'))
+  const steam = raiseSteam(potIn('[data-steam-from]'), { low: true })
   await steam.covered
   leaving = false
   handOn(steam, piece, 'room', go)
+}
+
+// From a page straight to a scene's page, without passing through the room. The
+// steam comes out of `from`, a point on the screen.
+export async function goToScene(router, piece, from) {
+  if (leaving || under) return
+  const go = () => router.push(scenes[piece].href)
+  if (!canSteam()) return go()
+  leaving = true
+  const steam = raiseSteam(from)
+  await steam.covered
+  leaving = false
+  handOn(steam, piece, 'page', go)
+}
+// Its pictures, fetched before they are asked for.
+const ahead = {}
+export function prepareScene(piece) {
+  if (navigator.connection?.saveData) return
+  ahead[piece] ??= [...steamArt, ...scenes[piece].art].map((src) => Object.assign(new Image(), { fetchPriority: 'low', src }))
 }
 
 // A page that was reached through the steam: once its pictures are ready it

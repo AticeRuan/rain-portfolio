@@ -97,22 +97,31 @@ keep their current design. Let's Talk was moved from Portfolio to Home in round 
 - Script time per frame while scrolling on a 390x844 screen: under 2 ms.
 - Not measured: frame rate on a real phone (the test machine has no GPU).
 
-## Sound (29 Dec 2026 revision)
+## Sound (the whole site)
 
-Off until the visitor presses the speaker in the menu (home page only). No audio
-file is fetched until then. Rain's 73-second ukulele recording plays continuously
-throughout the home story at a low volume, with a gradual rise at Let's Talk.
-Sound effects briefly duck the music; the old closing ukulele does not play.
+Off until the visitor presses the speaker in the menu, which is on every page and
+in the room. No audio file is fetched until then. `kitchen/sound.js` holds it all,
+outside the pages, so Rain's 73-second ukulele recording goes on from page to page
+without starting again. It has one steady level, and steps back a little while
+something else sounds.
 
+- Short sounds are matched by measurement: the loudest tenth of a second of each
+  comes out at about -16 LUFS (`loudness` in `sound.js`; the magnets in
+  `fridge/doorThing.jsx`). Longer ones are softer.
+- Scene changes: `raiseSteam` plays one soft breath of steam, fullest when the
+  screen is covered, a little lower on the way back to the whole kitchen. The
+  smoke inside the home story stays silent.
+- The closing scene pours hot water as the tea appears, and again every 20
+  seconds, at most three more times.
 - Each accepted forward mouse wheel or trackpad push through the red line
   triggers one 0.6-second pencil scratch. Quick pushes while a sound is playing
   are ignored, not queued. Native scrolling gets one scratch per separate burst.
-- New short peeling, seasoning, pop and motor clips; the pasta plop is unchanged.
-  The soup bubbles for 1.5 seconds once on entry to the pot scene. The steam
-  transition is visual only. Short effects never overlap each other or the motor.
-- The Fun Fact gives Rain credit for their own illustrations and ukulele performance.
+- The soup bubbles for 1.5 seconds once on entry to the pot scene. Short effects
+  of the story never overlap each other or the motor.
+- "Email me": the steam comes out of the visitor's cup and lifts off the Coffee
+  Table (`goToScene` in `room/journey.js`).
 - Credit: Rain's Ukulele Strumming, performed by Rain Ruan. ℗ 2026 Rain Ruan.
   All rights reserved in this recording. A public web MP3 cannot be protected
   against all downloading or copying; credit and tags assert recording ownership.
-- The previous generated assets remain as backups. New clips are not generated
-  by `tools/kitchen-sounds/make.py`; see `public/sound/README.md`.
+- `steam-whoosh` and `tea-pour` come from `tools/kitchen-sounds/make.py new`; for
+  the other files see `public/sound/README.md`.

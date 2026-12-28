@@ -2,10 +2,11 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { brush } from '@/app/fonts'
 import { isOn, subscribe, toggle } from './sound'
+import './soundButton.css'
 
-// Turns the home page's sounds on and off. Until they are on, and while the
-// opening is on screen, a few handwritten words point it out.
-const SoundButton = () => {
+// Turns the site's sound on and off. With `hint`, until it is on and while the
+// top of the page is on screen, a few handwritten words point it out.
+const SoundButton = ({ hint }) => {
   const on = useSyncExternalStore(subscribe, isOn, () => false)
   const [opening, setOpening] = useState(true)
   useEffect(() => {
@@ -24,7 +25,7 @@ const SoundButton = () => {
           <path d="M22 12.6C24.3 14.8 26.5 17.2 28.7 19.7M28.5 12.4C26.4 14.9 24.2 17.3 21.9 19.6" />
         )}
       </svg>
-      <span className={`sound-hint ${brush.className}`} data-shown={!on && opening} aria-hidden="true">
+      <span className={`sound-hint ${brush.className}`} data-shown={!!hint && !on && opening} aria-hidden="true">
         Sound on?
       </span>
     </button>

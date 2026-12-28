@@ -7,6 +7,7 @@ import RoomPicture, { roomArt } from './roomPicture'
 import { useRouter } from 'next/navigation'
 import { canSteam, raiseSteam, steamArt } from './steam'
 import { pauseForRoom } from '../kitchen/sound'
+import SoundButton from '../kitchen/soundButton'
 import { GROW, scenes } from './scenes'
 import { drawn, handOn, potIn, sleep, takeOver } from './journey'
 import './room.css'
@@ -126,7 +127,7 @@ export default function RoomExplorer() {
     } else {
       // from another page the steam is up already, and that page's piece is
       // where the room opens; from here, it is the counter
-      const steam=journey?.steam??raiseSteam(potIn('.desk-pots,[data-s="pot-front"]'))
+      const steam=journey?.steam??raiseSteam(potIn('.desk-pots,[data-s="pot-front"]'),{low:true})
       try {
         flushSync(()=>{setCounter(homeCounter());setInstant(true);setTarget(journey?.piece??'bench');setStaged(true);setOpen(true)})
         await steam.covered
@@ -282,6 +283,7 @@ export default function RoomExplorer() {
     {open&&createPortal(
       <section ref={overlay} className={staged?"room-overlay room-staged":"room-overlay"} role="dialog" tabIndex={-1} aria-modal="true" aria-label="Explore the kitchen" onKeyDown={onKeyDown}>
         <div className="room-top">
+          <SoundButton />
           <button ref={roomButton} type="button" className="room-return"
             onClick={target&&!busy?()=>{setTarget(null);roomButton.current?.focus()}:closeRoom} disabled={busy}>
             {target&&!busy?'Explore the Kitchen':'Back to Home'}

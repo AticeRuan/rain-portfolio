@@ -1,8 +1,10 @@
+import { whoosh } from '../kitchen/sound.js'
 import { roomMotion } from './roomLayout.js'
 
 // The painted steam between two scenes. It pours out of one point (a pot, when
 // there is one), hides the whole screen, and thins out again from the middle.
-// Nothing is swapped until `covered`, however long that takes.
+// Nothing is swapped until `covered`, however long that takes. It brings its own
+// sound; `low` is for the way back to the whole kitchen.
 export const steamArt = ['a', 'b', 'c'].map((n) => `/paint/kitchen/smoke-${n}.webp`)
 const COUNT = 15
 const ART = [320, 270] // the size the billows are laid out at
@@ -34,7 +36,8 @@ export function billows(W, H, count = COUNT) {
 const done = (animations, ms) =>
   Promise.race([Promise.all(animations.map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, ms + 500))])
 
-export function raiseSteam([fromX, fromY]) {
+export function raiseSteam([fromX, fromY], { low = false } = {}) {
+  whoosh({ low })
   const box = document.createElement('div')
   box.className = 'room-steam'
   box.setAttribute('aria-hidden', 'true')

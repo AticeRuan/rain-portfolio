@@ -59,7 +59,7 @@ export default function DoorThing({ id, className, place, height, x, y, w, h, tu
         el.setAttribute('data-held', '')
         highest += 1
         onLift?.()
-        playMagnet('lift', { rate: rate * (0.95 + Math.random() * 0.1), level: 0.8 })
+        playMagnet('lift', { rate: rate * (0.95 + Math.random() * 0.1), level: 1.55 })
         held.scrape = playMagnet('slide', { loop: true, level: 0, rate })
       }
       const next = { x: spot.x + (m.clientX - from.x) / place.k, y: spot.y + (m.clientY - from.y) / place.k }
@@ -71,7 +71,7 @@ export default function DoorThing({ id, className, place, height, x, y, w, h, tu
       const speed = Math.hypot(m.clientX - last.x, m.clientY - last.y) / ms
       held.lean += (Math.max(-9, Math.min(9, along * 7)) - held.lean) * 0.3
       el.style.setProperty('--lean', `${held.lean.toFixed(1)}deg`)
-      held.scrape?.level(Math.min(0.3, speed * 0.22))
+      held.scrape?.level(Math.min(0.6, speed * 0.4))
       Object.assign(last, { x: m.clientX, y: m.clientY, at: m.timeStamp })
       clearTimeout(held.quiet)
       held.quiet = setTimeout(() => {
@@ -83,7 +83,7 @@ export default function DoorThing({ id, className, place, height, x, y, w, h, tu
       if (u.pointerId !== held.id) return
       letGo()
       if (!carried.current) return
-      playMagnet('stick', { rate: rate * (0.96 + Math.random() * 0.08), level: small ? 0.65 : 0.9 })
+      playMagnet('stick', { rate: rate * (0.96 + Math.random() * 0.08), level: small ? 0.8 : 1 })
       if (!small) swing(box.current)
     }
     hold.current = held
