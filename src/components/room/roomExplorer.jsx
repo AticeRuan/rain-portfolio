@@ -33,23 +33,14 @@ function homeArrives(area){
   const home=area?.querySelector('.kitchen-home')
   if(!home)return null
   home.toggleAttribute('data-arriving',true)
-  // The closing screen clips its plates, so its parts grow one by one instead.
-  const layers=[...home.querySelectorAll('.kitchen-stage,.kitchen-name,.gouache-hero-spot,.talk-heading,.portfolio-talk-circle,.drifter')]
+  const layers=[...home.querySelectorAll('.kitchen-stage,.kitchen-name,.gouache-hero-spot,.talk-heading')]
   const animations=[],origins=[]
   for(const el of layers){
-    let {left,top,width,height}=el.getBoundingClientRect()
+    const {left,top,width,height}=el.getBoundingClientRect()
     if(!width||!height)continue
-    // a plate on its way across: where it is without its drift
-    if(el.matches('.drifter')){
-      const sky=el.offsetParent.getBoundingClientRect()
-      left=sky.left+el.offsetLeft;top=sky.top+el.offsetTop
-    }
-    // One centre for all, or they would drift apart. Only the round button,
-    // whose size the story sets about its own middle, keeps that.
-    if(!el.matches('.portfolio-talk-circle')){
-      origins.push([el,el.style.transformOrigin])
-      el.style.transformOrigin=`${window.innerWidth/2-left}px ${window.innerHeight-top}px`
-    }
+    // one centre for all, or they would drift apart
+    origins.push([el,el.style.transformOrigin])
+    el.style.transformOrigin=`${window.innerWidth/2-left}px ${window.innerHeight-top}px`
     const a=el.animate([{scale:GROW},{scale:1}],{duration:roomMotion.arrive,easing:'cubic-bezier(.45,.05,.3,1)',fill:'both'})
     a.pause()
     animations.push(a)

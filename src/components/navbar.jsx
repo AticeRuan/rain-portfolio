@@ -179,6 +179,7 @@ const Navbar = () => {
 
           <button
             className="w-10 h-8 flex flex-col justify-between  z-50 fixed top-4 right-4 "
+            aria-expanded={open}
             onClick={() => setOpen((prev) => !prev)}
           >
             <motion.div

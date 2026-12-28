@@ -206,9 +206,10 @@
   border-radius: 10px;
 }
 .sound-hint {
+  /* under the button: beside it are the other links, or the way to the room */
   position: absolute;
-  right: 100%;
-  margin-right: 2px;
+  right: -4px;
+  top: 100%;
   font-size: 1.05rem;
   white-space: nowrap;
   transform: rotate(-3deg);
@@ -217,14 +218,6 @@
 }
 .sound-hint[data-shown='true'] {
   opacity: 1;
-}
-@media (min-width: 768px) {
-  /* beside the other links there is no room: under the button instead */
-  .sound-hint {
-    right: -4px;
-    top: 100%;
-    margin: 0;
-  }
 }
 
 /* a speech bubble that pops in from the left */
