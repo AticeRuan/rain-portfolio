@@ -9,7 +9,9 @@ import { arrive, travelling } from './room/journey'
 
 
 const TransitionProvider = ({ children }) => {
-  const pathName = usePathname()
+  const path = usePathname()
+  // the shelves and the projects on them are one page
+  const pathName = path.startsWith('/portfolio/') ? '/portfolio' : path
   // Reached through the room's steam, a page needs no wipe of its own: the
   // steam lifts from it instead. Decided once per page.
   const [entry, setEntry] = useState({ pathName, steamed: false })

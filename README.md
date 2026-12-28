@@ -59,6 +59,7 @@ The application requires:
 | Variable | Purpose |
 | --- | --- |
 | `MONGODB_URI` | Server-side connection string for the MongoDB portfolio database |
+| `PORTFOLIO_KEY` | Optional. Opens adding and changing projects, for the API and for an AI. At least 20 characters, best a random one from a password manager; without it nothing can be changed from outside |
 
 `MONGODB_URI` is intentionally server-only and should not use the `NEXT_PUBLIC_` prefix.
 
@@ -135,10 +136,87 @@ The `next` branch combines the desktop closing-screen, resume page, home footer 
 diagonal contact-letter updates, random portfolio pins and formal PDF resume. Overlapping layout rules use the newer tested implementations
 rather than stacking conflicting rules. Publish only with Rain’s approval.
 
-## Portfolio pinboard
+## Pantry: the portfolio
 
-Project pins use a stable pseudorandom colour derived from each project's ID. The four existing painted magnets are retained, with no positional colour cycle; filtering and sorting keep each project's assigned colour.
+`/portfolio` is a cupboard with a package for every project, and
+`/portfolio/<name>` the same page with that package opened. Development stands
+there as tins, design as snack bags, media as cartons, newest first. Everything
+comes from the database: adding a project needs no code and no drawing.
 
+- The package is painted from the project's picture when it is first shown
+  (`/api/item/<id>/label`), and kept from then on. A media project uses the
+  cover of its YouTube film. Its colour is chosen from the picture.
+- A new shelf appears when the cupboard is full.
+- The page of a project is made of blocks, or, without any, of its picture,
+  description, links and skills.
+
+`src/components/pantry/` is the page: `shelves.js` where things stand,
+`unpack.js` and `opening.js` how a package opens, `projectPage.jsx` the blocks.
+`src/lib/portfolio/` is what lies behind it: `schema.js` the rules, `projects.js`
+reading and saving, `gouache.js` the painting. `written.js` holds the pages of
+the projects from before there were blocks; saving `blocks` for one of them in
+the database replaces its page there. The blank packages and the cupboard are
+painted by `tools/pantry-painting`.
+
+### What a project holds
+
+`title`, `desc`, `category` and `img` are needed; projects with only the fields
+from before work as they are.
+
+| Field | |
+| --- | --- |
+| `title`, `desc` | the full title; the project in a paragraph |
+| `category` | `development`, `design` or `media` |
+| `img` | a picture (see below), or for `media` the address of a YouTube film |
+| `name` | what is printed on the package, at most 24 characters. Made from the title without it |
+| `date` | when it was finished, such as `2024-05-31`. The shelves go by it, or by the day it was added |
+| `hashtag`, `link`, `skills` | as before. `link` is a list of `{ site, url }`, `site` one of `website`, `github`, `figma`, `youtube` |
+| `fill` | the package's colour, to choose it yourself: `red orange yellow green teal blue plum pink navy` |
+| `blocks` | its page, from top to bottom |
+
+| Block | |
+| --- | --- |
+| `{ type: 'picture' }` | the project's own picture or film. `src` and `alt` for another one; `beside: true` puts all that follows next to it |
+| `{ type: 'video', url, title }` | a YouTube film |
+| `{ type: 'lead', text }` | a sentence or two in large letters |
+| `{ type: 'text', title, text }` | a paragraph; an empty line starts a new one |
+| `{ type: 'list', title, items }` | points |
+| `{ type: 'steps', title, items }` | numbered points |
+| `{ type: 'cards', title, cards: [{ title, text }] }` | short pieces side by side |
+| `{ type: 'note', text }` | a remark on a slip of paper |
+| `{ type: 'skills' }`, `{ type: 'links' }` | where the ingredients and the buttons go |
+
+Every `title` is optional, except in a card.
+
+### The API
+
+An admin page needs only this. Reading is open; everything else takes the header
+`Authorization: Bearer <PORTFOLIO_KEY>`.
+
+| | |
+| --- | --- |
+| `GET /api/item`, `GET /api/item/<id>` | all projects, or one |
+| `POST /api/item` | adds one |
+| `PATCH /api/item/<id>` | changes the fields it is given; `null` takes an optional one away |
+| `DELETE /api/item/<id>` | removes one |
+| `POST /api/picture` | takes a picture as the body, up to 4 MB, and answers with its `src` for `img` or a block |
+
+What does not fit is refused as a whole with status 422 and a list in `errors`
+saying what and where. Changes show on the site within a minute. Keep the key out
+of the browser: an admin page should ask for it, or hold it on its server.
+
+### Connecting an AI
+
+`https://<the site>/api/mcp` is an MCP server. Set `PORTFOLIO_KEY`, add the
+address as a custom connector in the AI's settings, and type the key on the page
+that opens. The AI can then list, read, add and change projects, and make a link
+for adding a picture; it cannot delete. A connection lasts until it has not been
+used for 60 days. A new `PORTFOLIO_KEY` ends all of them at once.
+
+Preview deployments use the same database as the live site if they have the same
+`MONGODB_URI`: what is saved there is saved for real.
+
+`npm run test:portfolio` checks the rules and the painting.
 
 ## Kitchen home (preview branch)
 

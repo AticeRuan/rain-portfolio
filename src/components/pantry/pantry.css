@@ -1,0 +1,119 @@
+.pantry{overflow-x:clip;--ink:#17352e;--paper:#fffdf2;--red:#b3231f;position:relative;color:var(--ink);line-height:1.6}
+.pantry img{max-width:none}
+.pantry-scene{position:relative}
+.pantry-top{display:flex;justify-content:space-between;align-items:center;gap:8px 24px;margin:auto;padding-right:190px}
+.pantry-top h1{font-size:44px;line-height:1.08}
+.pantry-top p{font-size:15px;line-height:1.3;font-weight:500}
+.pantry-kinds{display:flex;gap:8px}
+.pantry-kinds button{display:flex;align-items:center;gap:6px;min-height:44px;padding:4px 14px;background:var(--paper);border-radius:14px 11px 15px 10px;font-weight:600;font-size:15px;white-space:nowrap;box-shadow:2px 3px 0 #17352e30}
+.pantry-kinds button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.pantry-kinds img{width:27px;height:32px;margin-left:-4px;object-fit:contain}
+.pantry-plain{min-height:44px;padding:6px 16px;background:var(--paper);border:1.5px solid var(--ink);border-radius:13px 10px 12px 9px;font-weight:600;font-size:15px;box-shadow:2px 3px 0 #17352e35;white-space:nowrap}
+.pantry-plain:hover{background:#b5dfce}
+.pantry-empty{min-height:60vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:0 20px}
+.pantry-empty h1{font-size:34px}
+
+/* the cupboard */
+.pantry-stand{position:relative;padding-top:10px}
+.pantry-cupboard{position:relative;margin:auto}
+.pantry-cupboard::before{content:"";position:absolute;left:1%;right:-3%;bottom:-1.2%;height:26px;border-radius:50%;background:#6b4526;opacity:.4;filter:blur(7px)}
+.pantry-wood{position:absolute;inset:0;pointer-events:none}
+.pantry-wood div{position:absolute;left:0;width:100%}
+
+/* a package, and its parts */
+.pack{position:absolute;left:0;top:0;transform-origin:50% 100%;transition:transform .6s cubic-bezier(.4,.05,.3,1),opacity .35s;-webkit-user-drag:none}
+.pack>img,.printed{position:absolute;inset:0;width:100%;height:100%;user-select:none}
+.printed text{fill:var(--ink);text-anchor:middle}
+.pack.out{opacity:0;pointer-events:none}
+.pack>*{transition:translate .25s cubic-bezier(.3,1.6,.5,1),rotate .25s}
+@media(hover:hover){.pantry-cupboard .pack:hover>*{translate:0 -4%;rotate:-1.5deg}}
+.pack.in-hand{transition:none;transform-origin:50% 50%}
+.in-hand>*{transition:none}
+.pack .back{z-index:0;opacity:0}
+.pack .slip{z-index:2}
+.in-hand>.body,.in-hand>.face{z-index:3}
+.in-hand>.printed{z-index:4}
+.pack .lid,.pack .strip{z-index:5}
+.can .lid{transform-origin:50% 3.2%}
+.box .lid{transform-origin:50% 4.7%}
+.in-hand.bag>.body{clip-path:polygon(0 15.6%,5% 17.6%,12% 15.4%,19% 17.8%,27% 15.6%,35% 18.2%,43% 16.2%,51% 18.4%,59% 16.2%,67% 18%,75% 15.6%,83% 17.6%,91% 15.4%,100% 17.2%,100% 100%,0 100%)}
+.pack .strip{transform-origin:94% 14%;clip-path:polygon(0 0,100% 0,100% 17.4%,91% 15.6%,83% 17.8%,75% 15.8%,67% 18.2%,59% 16.4%,51% 18.6%,43% 16.4%,35% 18.4%,27% 15.8%,19% 18%,12% 15.6%,5% 17.8%,0 15.8%)}
+.pack .slip{position:absolute;left:14%;top:22%;width:70%;height:58%;background:var(--paper);padding:4%;visibility:hidden}
+.pack.box .slip{left:12%}
+.slip img{width:100%;height:100%;object-fit:cover}
+
+/* over the shelves, under the menu bar */
+.pantry-dim{position:fixed;inset:0;z-index:56;background:#3a2212;opacity:0;pointer-events:none}
+.pantry-flight{position:fixed;inset:0;z-index:58;pointer-events:none}
+.pantry-leaf{position:absolute;left:0;top:0;transform-origin:0 0;background:var(--paper)}
+.pantry-detail{position:fixed;inset:0;z-index:57;overflow:hidden auto;overscroll-behavior:contain;background:var(--tint)}
+.pantry-detail:focus{outline:0}
+.pantry-detail::before{content:"";position:fixed;inset:0;background:url(/paint/pantry/paper.webp) center/cover;mix-blend-mode:multiply;opacity:.75;pointer-events:none}
+body:has(.pantry-detail) .room-entry{visibility:hidden}
+/* a little taller than the screen, so that it is always what scrolls */
+.pantry-spread{position:relative;display:grid;grid-template-columns:minmax(250px,31%) minmax(0,1fr);max-width:1320px;min-height:calc(100% + 1px);margin:auto;padding-right:32px}
+.pantry-spread aside{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding-top:15vh}
+.pantry-dish{position:relative;width:min(78%,300px);aspect-ratio:260/325}
+.pantry-dish .pack{width:100%}
+
+/* the project's own page */
+.pantry-sheet{background:var(--paper);padding:clamp(24px,4.4vw,60px);padding-bottom:80px;margin-top:104px;font-weight:500}
+.pantry-sheet h2{font-size:clamp(30px,3.6vw,48px);line-height:1.08;text-wrap:balance}
+.pantry-sheet h3{font-size:25px;line-height:1.08;margin:34px 0 8px;text-wrap:balance}
+.pantry-sheet p,.pantry-sheet li{max-width:66ch;margin:0 0 .7em;text-wrap:pretty;overflow-wrap:anywhere}
+.pantry-sheet ul{padding-left:1.2em;list-style:disc}
+.pantry-sheet li::marker{color:var(--red)}
+.pantry-sheet .meta{display:flex;flex-wrap:wrap;gap:4px 18px;margin:10px 0 24px;font-weight:600}
+.meta b{color:var(--red);font-weight:600}
+.pantry-sheet .shot{width:100%;height:auto;max-height:62vh;object-fit:contain;object-position:left;border-radius:4px;background:left/contain no-repeat}
+.pantry-sheet .film{width:100%;aspect-ratio:16/9;border:0;border-radius:4px;background:var(--tint)}
+.pantry-sheet .lead{font-size:clamp(20px,2vw,25px);line-height:1.4;font-weight:600;max-width:34em;margin:0 0 1em}
+.block-picture+.block,.block-video+.block{margin-top:1.6em}
+.block+.block-picture,.block+.block-video{margin-top:1.6em}
+.pantry-sheet .facts{border:3px solid var(--ink);padding:16px 20px 18px;margin-top:36px;max-width:640px;border-radius:3px 5px 4px 6px}
+.pantry-sheet .facts h3{margin:0 0 6px;padding-bottom:8px;border-bottom:8px solid var(--ink)}
+.pantry-sheet .facts p{margin:10px 0 0}
+.pantry-sheet .links{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.links a{display:flex;align-items:center;min-height:48px;padding:6px 22px;background:var(--red);color:#fff;font-weight:700;border-radius:14px 11px 15px 10px}
+.links a+a{background:var(--ink)}
+.pantry-sheet ol{list-style:none;counter-reset:s}
+.pantry-sheet ol li{counter-increment:s;position:relative;padding:4px 0 4px 52px;min-height:44px;margin-bottom:10px}
+.pantry-sheet ol li::before{content:counter(s);position:absolute;left:0;top:0;width:38px;height:38px;display:grid;place-items:center;background:var(--tint);border-radius:50% 46% 52% 48%;font:22px/1 var(--brush)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px;margin-top:12px}
+.cards section{background:var(--tint);padding:16px 18px;border-radius:5px 8px 4px 7px}
+.cards h4{font-size:20px;line-height:1.15}
+.pantry-sheet .cards p{margin:8px 0 0}
+.pantry-sheet .note{width:fit-content;margin:34px 0 0;padding:14px 20px;background:var(--tint);border-radius:4px 7px 5px 8px;font-weight:600}
+.beside{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
+
+@media(min-width:1081px){.pantry-top p{white-space:nowrap}}
+@media(min-width:1081px) and (max-width:1300px){.pantry-top{padding-right:120px;gap:8px 12px}.pantry-top p{font-size:14px}.pantry-kinds{gap:6px}.pantry-kinds button{padding:4px 10px;font-size:14px}}
+@media(max-width:1080px){
+  .pantry-top{flex-wrap:wrap;padding:0 16px;width:100%!important}
+  .pantry-top>div:first-child{padding-right:190px;width:100%}
+}
+@media(max-width:900px){.beside{grid-template-columns:minmax(0,1fr);gap:8px}}
+@media(max-width:767px){
+  .pantry-top{padding:0 14px;gap:10px;margin-top:-22px}
+  .pantry-top>div:first-child{padding-right:0}
+  .pantry-top h1{font-size:38px}
+  .pantry-top p{font-size:14px}
+  .pantry-kinds{gap:6px;justify-content:space-between;width:100%}
+  .pantry-kinds button{padding:4px 9px;font-size:13px;gap:3px}
+  .pantry-kinds img{width:19px;height:25px;margin-left:-3px}
+  .pantry-spread{display:block;padding:0}
+  .pantry-spread aside{position:relative;height:auto;padding:94px 0 20px;gap:0}
+  .pantry-dish{width:min(38vw,170px)}
+  .pantry-detail .pantry-plain{position:fixed;z-index:3;left:50%;translate:-50%;bottom:max(18px,env(safe-area-inset-bottom));min-height:48px}
+  .pantry-sheet{margin:0 10px;padding:26px 20px 90px}
+  .pantry-sheet h3{font-size:23px}
+}
+@media(prefers-reduced-motion:reduce){.pack,.pack>*{transition:none}}
+
+/* The room's floor: the cupboard stands on it, and it goes on under the foot of
+   the page. --w is how wide the painting is drawn; its floor starts at .3924. */
+.area:has(.pantry) .gouache-floor{
+  --w:max(1700px,100vw);margin-top:-52px;z-index:-1;
+  background:#d9b27c url(/paint/room/room-wide.webp) center calc(var(--w)*-.3924)/var(--w) auto no-repeat;
+}
+@media(max-width:767px){.area:has(.pantry) .gouache-floor{--w:1500px;min-height:230px;margin-top:-40px;padding-bottom:40px;align-items:flex-end}}

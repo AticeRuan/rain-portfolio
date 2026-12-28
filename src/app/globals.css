@@ -332,18 +332,7 @@ body {
   background: linear-gradient(#fffefb, #fffefb) 6px 6px / calc(100% - 26px)
     calc(100% - 24px) no-repeat;
 }
-.gouache-door {
-  border: 14px solid transparent;
-  border-radius: 46px;
-  background: #b5dfce url('/paint/mintx.webp') 0 0 / 380px;
-  background-clip: padding-box;
-  border-image: url('/paint/fmint.webp') 112 / 56px round;
-  padding: 2.5rem 1rem 4rem;
-}
 @media (min-width: 768px) {
-  .gouache-door {
-    padding: 3rem 3.5rem 5rem;
-  }
 }
 .gouache-chip,
 .gouache-button {
@@ -418,12 +407,6 @@ body {
   left: calc(50% - 20px);
   width: 40px;
   height: 40px;
-}
-.gouache-pinboard > :nth-child(odd) {
-  transform: rotate(-1.2deg);
-}
-.gouache-pinboard > :nth-child(3n + 2) {
-  transform: rotate(1.4deg);
 }
 .gouache-big-magnet {
   color: #fff;
@@ -628,25 +611,6 @@ body:has(.letter-kiwi) .floor-kiwi {
   background: #b5dfce url('/paint/mintx.webp') 0 0 / 380px;
   z-index: -1;
 }
-/* parked on top of the fridge */
-.door-top {
-  position: absolute;
-  right: 6%;
-  bottom: calc(100% + 4px);
-  display: flex;
-  align-items: flex-end;
-  gap: 0.5rem;
-  pointer-events: none;
-}
-.top-van {
-  width: 215px;
-}
-.top-cactus {
-  width: 150px;
-}
-body:has(.door-top) .floor-campervan {
-  display: none;
-}
 
 /* the "Fun fact" bubble beside the page title */
 .fun-fact {
@@ -708,15 +672,6 @@ body:has(.door-top) .floor-campervan {
   }
 }
 @media (max-width: 1279px) {
-  .gouache-door {
-    margin-top: 7rem;
-  }
-  .top-van {
-    width: 165px;
-  }
-  .top-cactus {
-    width: 112px;
-  }
   .floor-sombrero,
   .floor-campervan {
     display: none;
@@ -1282,15 +1237,6 @@ body:has(.door-top) .floor-campervan {
   }
 }
 
-/* Keep the projects, invitation and footer in the document's single scroll
-   flow. overflow-x:hidden would implicitly compute overflow-y:auto and create
-   an inner scroll container; the root already clips horizontal overflow. */
-.portfolio-page {
-  height: auto;
-  /* Clip drifting artwork horizontally without creating a vertical scroller. */
-  overflow-x: clip;
-  overflow-y: visible;
-}
 
 /* Keep each desktop closing scene and the shared footer within one viewport.
    Allow ordinary scrolling in extremely short windows instead of clipping. */

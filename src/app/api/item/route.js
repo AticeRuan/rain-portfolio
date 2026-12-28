@@ -1,40 +1,22 @@
-import dbConnect from '@/lib/dbConnect'
-import PortfolioItem from '@/models/item'
 import { NextResponse } from 'next/server'
+import { turnAway } from '@/lib/portfolio/access'
+import { answer, refuse } from '@/lib/portfolio/answers'
+import { addProject, readProjects } from '@/lib/portfolio/projects'
 
-// export async function POST(req) {
-//   try {
-//     await dbConnect()
-//     const body = await req.json()
-//     const itemData = body
-
-//     const portfolioItem = await PortfolioItem.create(itemData)
-
-//     return NextResponse.json(
-//       {
-//         success: true,
-//         data: portfolioItem,
-//         message: 'Portfolio item created successfully',
-//       },
-//       { status: 201 },
-//     )
-//   } catch (error) {
-//     console.error('Error creating portfolio item:', error)
-//     return NextResponse.json(
-//       {
-//         success: false,
-//         message: 'Failed to create portfolio item',
-//         error: error.message,
-//       },
-//       { status: 500 },
-//     )
-//   }
-// }
+// Adds a project. What it may contain is in lib/portfolio/schema.js.
+export async function POST(req) {
+  const no = turnAway(req)
+  if (no) return no
+  return answer(async () => {
+    const { project, errors } = await addProject(await req.json().catch(() => null))
+    if (errors) return refuse(errors)
+    return NextResponse.json({ success: true, data: project, message: 'Portfolio item created successfully' }, { status: 201 })
+  })
+}
 
 export async function GET() {
   try {
-    await dbConnect()
-    const portfolioItems = await PortfolioItem.find().select('-__v')
+    const portfolioItems = await readProjects()
 
     return NextResponse.json(
       {
