@@ -11,12 +11,18 @@ imagination) are gone.
   fonts, the yellow wall, the mint and blue counter, and a lot of empty space.
   No slogan, no real window, no shelves.
 - One vertical scrollbar. Everything new follows the scroll position, so it can
-  be stopped and run backwards. One exception, asked for by Rain: while "Create
-  out of curiosity" is held, the pot boils and lifts its lid by itself. Existing
+  be stopped and run backwards. Two exceptions, asked for by Rain: while "Create
+  out of curiosity" is held, the pot boils and lifts its lid by itself; and all
+  words write themselves on the clock once their scene stands still. Existing
   character animations and Let's Talk keep their own.
-- Rain's campervan is their own artwork and belongs to Portfolio, not in a scene
-  here. (The site footer, on every page, still has it.)
-- Words over the wall have a thick cream outline.
+- Rain's campervan is their own artwork: on this page it is only on a plate in
+  Let's Talk. (The site footer, on every page, has it too.)
+- Only Rain's original drawings go on the blue plates, and the "Fun fact" claims
+  only those. The clouds are studies after others' work: never on a plate.
+- The words in "A little bit about me" and Let's Talk have a thick cream
+  outline and stay in front of the red line; the later titles have none.
+- With a mouse a beat is shorter (`--beat` in `kitchen.css`), so a scene takes
+  about five notches of the wheel; by touch the pace is the original one.
 - All new art is painted by the List-to-Share program (`tools/kitchen-painting`).
   Words are always real text. Never commit unmarked source artwork or its key.
 - No new dependencies, WebGL or video.

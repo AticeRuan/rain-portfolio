@@ -85,6 +85,18 @@ def plate():
 art("plate", 600, 260, plate(), 6, 0.6)
 
 
+def dish():  # flat and blue, seen from low down: it carries the drawings
+    cx, cy = 330, 62
+    o = e(cx, cy + 12, 312, 48, COB_D) + e(cx, cy, 314, 50, COB)
+    o += e(cx, cy + 3, 262, 36, COB_D) + e(cx, cy + 6, 258, 34, "#4f7fd0")
+    o += f'<ellipse cx="{cx}" cy="{cy}" rx="292" ry="44" fill="none" stroke="{PAPER}" stroke-width="5"/>'
+    o += p(f"M{cx - 236} {cy + 2}Q{cx - 150} {cy - 24} {cx - 30} {cy - 24}Q{cx - 140} {cy - 14} {cx - 208} {cy + 12}Z", "#7ba3e4")
+    return o
+
+
+art("dish", 660, 134, dish(), 41, 0.5)
+
+
 # -------------------------------------------------------------- garnish
 def tomato_sauce():
     o = p("M30 64C24 42 48 30 70 32C84 14 126 10 142 26C168 24 196 38 190 60C204 74 188 92 170 88C160 102 150 100 142 92C128 100 118 118 108 116C98 114 102 98 88 94C74 100 62 96 56 86C40 88 30 78 30 64Z", RED)

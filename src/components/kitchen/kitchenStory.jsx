@@ -6,7 +6,8 @@ import Link from 'next/link'
 import { brush } from '@/app/fonts'
 import Circle from '@/components/svg/circle'
 import DeskScene from '@/components/gouache/deskScene'
-import SkyScene from '@/components/gouache/skyScene'
+import TalkScene from './talkScene'
+import Written from './written'
 import PortfolioItem from '@/components/PortfolioItem'
 import useRead from '@/hooks/useRead'
 import { createDirector } from './director'
@@ -30,10 +31,8 @@ const Counter = () => (
 
 const Words = ({ id, title, sub }) => (
   <div className="kitchen-words">
-    <h2 data-s={id} className={brush.className}>
-      {title}
-    </h2>
-    {sub && <p data-s={`${id}-sub`}>{sub}</p>}
+    <Written as="h2" s={id} text={title} brush className={brush.className} />
+    {sub && <Written s={`${id}-sub`} text={sub} />}
   </div>
 )
 
@@ -130,11 +129,11 @@ const Talk = () => (
       id="lets-talk"
       className="portfolio-talk kitchen-talk w-full min-h-screen flex flex-col gap-16 items-center justify-center text-center"
     >
-      <SkyScene />
+      <TalkScene />
       <h1 className={`portfolio-talk-title relative font-semibold text-4xl mx-10 md:text-7xl ${brush.className}`}>
         Let&apos;s talk about your project!
       </h1>
-      <div className="portfolio-talk-circle relative lg:-my-20">
+      <div data-s="email" className="portfolio-talk-circle relative lg:-my-20">
         <Circle />
         <Link
           className="gouache-big-magnet w-32 h-32 md:w-52 md:h-52 lg:w-[42%] lg:h-[42%] lg:text-2xl absolute top-0 left-0 right-0 bottom-0 m-auto font-bold flex items-center justify-center z-30"
@@ -192,11 +191,6 @@ const KitchenStory = ({ children }) => {
             {paints(0, ['boots', 'cooking', 'leaf-b', 'leaf-a', 'leaf-a#2', 'leaf-b#2', 'leaf-a#3', 'flower-pot'])}
             {paints(3, ['guitar', 'ukulele', 'keys', ...copies('note#', 5), 'polaroid', 'polaroid#2', 'camera', 'hills', 'tent'])}
           </div>
-          {about.map((text) => (
-            <p key={text} className="about-copy">
-              {text}
-            </p>
-          ))}
         </div>
 
         {/* make things simpler; problem first */}
@@ -209,9 +203,9 @@ const KitchenStory = ({ children }) => {
         </div>
         <canvas data-s="ink" className="kitchen-ink" aria-hidden="true"></canvas>
         <div data-s="set-pasta-front" className="kitchen-set">
-          <div aria-hidden="true">{paints(10, ['nest', 'sauce', 'basil', 'gloss', 'oil'])}</div>
+          <div data-s="food" className="kitchen-food" aria-hidden="true">{paints(10, ['nest', 'sauce', 'basil', 'gloss', 'oil'])}</div>
           <Bottle name="jug" text={tools[6][1]} />
-          <Words id="simpler" title="Make things simpler." sub={<>Complex doesn&apos;t have to be complicated.</>} />
+          <Words id="simpler" title="Make things simpler." sub="Complex doesn't have to be complicated." />
           <Words id="problem" title="Problem first. Tool second." sub="Use technology with purpose." />
         </div>
 
@@ -251,11 +245,13 @@ const KitchenStory = ({ children }) => {
           <Words id="curious" title="Create out of curiosity." sub="Sometimes, just because I want to." />
         </div>
 
-        <div className="kitchen-words">
-          <h2 data-s="about-title" className={brush.className}>
-            A little bit about me.
-          </h2>
+        {/* over the red line, so nothing crosses the words */}
+        <div className="kitchen-words about-words">
+          <Written as="h2" s="about-title" text="A little bit about me." brush edge className={brush.className} />
         </div>
+        {about.map((text, i) => (
+          <Written key={text} s={`about-${i}`} text={text} edge className="about-copy" />
+        ))}
       </div>
 
       {children}

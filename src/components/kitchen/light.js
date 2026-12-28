@@ -78,7 +78,7 @@ const smile = (from, to) => {
   return piece(p)
 }
 
-// window, code, database, cloud, cat, smile, atom
+// window, code, database, atom, cat, smile, cloud
 export const lights = [
   { pieces: [pane(0, 0), pane(50, 0), pane(0, 50), pane(50, 50)], blur: 0.6, alpha: 0.86 },
   {
@@ -92,7 +92,7 @@ export const lights = [
     alpha: 0.66,
   },
   { pieces: [piece(oval(50, 14, 36, 10)), band(22, 41), band(46, 65), band(70, 89)], blur: 1.4, alpha: 0.6 },
-  { pieces: [piece(oval(26, 60, 25, 19)), piece(oval(47, 43, 25, 27)), piece(oval(74, 57, 24, 22)), piece([[20, 60], [80, 60], [80, 79], [20, 79]])], blur: 1.8, alpha: 0.6 },
+  { pieces: [ring(49, 19, 4.6, 0), ring(49, 19, 4.6, TAU / 6), ring(49, 19, 4.6, -TAU / 6), piece(oval(50, 50, 7.5, 7.5))], blur: 1.4, alpha: 0.62 },
   {
     // a cat looking back at you: head with ears, body, legs, curled tail
     pieces: [
@@ -105,7 +105,7 @@ export const lights = [
     alpha: 0.62,
   },
   { pieces: [smile(0, 0.52), smile(0.5, 1), piece([[84, 26], [104, 19], [101, 41], [94, 38], [96, 28], [86, 31]]), piece([[80, 40], [87, 35], [98, 24], [102, 28], [92, 40], [86, 45]])], blur: 1.6, alpha: 0.6 },
-  { pieces: [ring(49, 19, 4.6, 0), ring(49, 19, 4.6, TAU / 6), ring(49, 19, 4.6, -TAU / 6), piece(oval(50, 50, 7.5, 7.5))], blur: 1.4, alpha: 0.62 },
+  { pieces: [piece(oval(26, 60, 25, 19)), piece(oval(47, 43, 25, 27)), piece(oval(74, 57, 24, 22)), piece([[20, 60], [80, 60], [80, 79], [20, 79]])], blur: 1.8, alpha: 0.6 },
 ]
 
 // Where the light is in its slow change, for a story position from 0 to 1.

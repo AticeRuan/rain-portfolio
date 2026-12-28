@@ -10,6 +10,7 @@ That program is imported from its own folder, unchanged.
 | --- | --- |
 | `drafts_kitchen.py` | the drafts, in the site's palette, one per moving layer |
 | `nest.mjs` | the draft of the plated pasta, from the same strand as `noodle.js` |
+| `trace_letters.py` | traces the title font into brush strokes for `strokes.js` |
 | `paint.py` | renders the drafts, paints them, writes the WebP files |
 
 ```bash

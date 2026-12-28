@@ -655,67 +655,6 @@ body:has(.door-top) .floor-campervan {
   overflow: hidden;
   pointer-events: none;
 }
-.drifter {
-  position: absolute;
-  left: 0;
-  animation: sky-drift var(--time) linear var(--delay) infinite;
-}
-/* narrow screens keep a wider track, so neighbours stay apart */
-@keyframes sky-drift {
-  from {
-    transform: translateX(-110%);
-  }
-  to {
-    transform: translateX(max(102vw, 720px));
-  }
-}
-.sky-cloud {
-  width: clamp(120px, 15vw, 220px);
-}
-/* the lanes run below the heading, so nothing passes behind the words */
-.sky-top {
-  top: 26%;
-}
-.sky-middle {
-  top: 47%;
-}
-.sky-bottom {
-  bottom: 3%;
-}
-.sky-shelf {
-  padding-bottom: 20px;
-}
-.sky-shelf::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 0;
-  height: 30px;
-  border: 0 solid transparent;
-  border-image: url('/paint/chip_mint.webp') 45 fill / 14px stretch;
-  z-index: -1;
-}
-.sky-shelf-items {
-  display: flex;
-  align-items: flex-end;
-  gap: 0.75rem;
-  padding: 0 1.75rem;
-}
-.sky-shelf-items > div {
-  width: calc(var(--w) * var(--k, 1));
-}
-
-@media (max-height: 760px) and (min-width: 768px) {
-  .sky-shelf-items {
-    --k: 0.72;
-  }
-  .sky-cloud {
-    width: 130px;
-  }
-  .sky-top {
-    top: 28%;
-  }
-}
-
 /* the "Fun fact" bubble beside the page title */
 .fun-fact {
   position: absolute;
@@ -808,12 +747,6 @@ body:has(.door-top) .floor-campervan {
     right: 0;
     transform-origin: 80% 0;
   }
-  .sky-top {
-    top: 35%;
-  }
-  .sky-middle {
-    top: 49%;
-  }
   .drawing.letter-kiwi {
     width: 200px;
     bottom: calc(100% - 64px);
@@ -829,12 +762,6 @@ body:has(.door-top) .floor-campervan {
   }
 }
 @media (max-width: 767px) {
-  .sky-shelf-items {
-    --k: 0.72;
-  }
-  .sky-top {
-    top: 30%;
-  }
   .gouache-floor {
     align-items: flex-start;
     min-height: 178px;
@@ -1228,12 +1155,8 @@ body:has(.door-top) .floor-campervan {
 }
 @media (prefers-reduced-motion: reduce) {
   .drawing > span,
-  .fun-bubble,
-  .drifter {
+  .fun-bubble {
     animation: none !important;
-  }
-  .drifter {
-    left: calc(var(--start) * 100% - 60px);
   }
 }
 /*
@@ -1455,9 +1378,6 @@ body:has(.door-top) .floor-campervan {
     width: max(220px, min(540px, 57svh, calc(var(--ending-main-height) - 100px)));
     height: auto;
     aspect-ratio: 1;
-  }
-  .portfolio-talk .sky-shelf-items {
-    --k: 0.72;
   }
 
   .contact-page .contact-layout {

@@ -53,7 +53,10 @@ const Homepage = () => {
                     className={`${brush.className} gouache-letters gouache-hero-title font-semibold`}
                   >
                     Designer
-                  </h1>{' '}
+                  </h1>
+                  <p className={`${signature.className} hero-kitchen gouache-hero-title`}>
+                    <span>&apos;s kitchen</span>
+                  </p>
                 </motion.div>
                 <motion.div
                   className="absolute inset-0 flex items-center justify-center  "

@@ -1,9 +1,10 @@
 // The story's running order, in beats of scroll (one beat is --beat in
 // kitchen.css). Position 0 is the end of the opening screen's own height.
 export const PANEL = 0.95 // beats per picture in "A little bit about me"
+export const DRAWN = 0.2 // of a panel past the middle, a picture is finished
 export const cue = {
   about: 1.2, // first picture centred; the rest follow every PANEL beats
-  turn: 7.05, // the camera leaves the last picture...
+  turn: 7.2, // the camera leaves the last picture...
   pasta: 8.5, // ...and has come down to the counter
   tools: 13.9,
   automate: 18.0,
@@ -19,7 +20,7 @@ export const cue = {
 // With reduced motion the page steps between these still pictures instead.
 export const stills = [
   [-9, -0.3],
-  ...Array.from({ length: 7 }, (_, i) => [cue.about - 0.6 + i * PANEL, cue.about + i * PANEL]),
+  ...Array.from({ length: 7 }, (_, i) => [cue.about - 0.6 + i * PANEL, cue.about + (i + DRAWN) * PANEL]),
   [cue.turn + 0.6, 13.6],
   [cue.tools + 0.2, 17.7],
   [cue.automate + 0.4, 20.6],
@@ -31,11 +32,15 @@ export const stills = [
 // Where the story lingers: [from, to, extra beats of scroll, name]. With
 // `from` equal to `to` the story stands still while the page scrolls on.
 export const holds = [
-  [-0.25, 1.05, 0.7, 'name'],
-  [1.05, 7.05, 2.2, 'about'],
+  [-0.25, 1.05, 0.5, 'name'],
+  // every picture about me, once it stands in the middle and is drawn
+  ...Array.from({ length: 7 }, (_, i) => {
+    const at = cue.about + (i + DRAWN) * PANEL
+    return [at, at, 0.8, `about-${i}`]
+  }),
   [13.4, 13.72, 1.1, 'pasta'],
   [15.66, 15.66, 1.7, 'tool'],
-  [17.6, 17.82, 1.1, 'seasoned'],
+  [17.6, 17.7, 1.4, 'seasoned'],
   [19.4, 21.0, 0.5, 'by-hand'],
   [22.72, 23.9, 1.4, 'by-machine'],
   [26.2, 28.6, 1, 'projects'],
