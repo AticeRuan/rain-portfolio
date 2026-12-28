@@ -5,6 +5,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { brush } from '@/app/fonts'
 import Circle from '@/components/svg/circle'
+import FunFact from '@/components/gouache/funFact'
 import DeskScene from '@/components/gouache/deskScene'
 import TalkScene from './talkScene'
 import Written from './written'
@@ -130,9 +131,10 @@ const Talk = () => (
       className="portfolio-talk kitchen-talk w-full min-h-screen flex flex-col gap-16 items-center justify-center text-center"
     >
       <TalkScene />
-      <h1 className={`portfolio-talk-title relative font-semibold text-4xl mx-10 md:text-7xl ${brush.className}`}>
-        Let&apos;s talk about your project!
-      </h1>
+      <div className="talk-heading">
+        <h1 className={`portfolio-talk-title font-semibold ${brush.className}`}>Let&apos;s talk about your project!</h1>
+        <FunFact>Everything served on these plates is my own work. I painted every doodle by hand.</FunFact>
+      </div>
       <div data-s="email" className="portfolio-talk-circle relative lg:-my-20">
         <Circle />
         <Link
@@ -225,10 +227,10 @@ const KitchenStory = ({ children }) => {
             {paints(17, copies('bubble#', 7))}
             {paints(17, copies('spud-peeled#done', 3))}
             {paints(17, copies('spud-peeled#out', 5))}
+            {paints(17, copies('steam#', 3))}
           </div>
           <LatestProjects onFocus={() => director.current?.showProjects()} onChange={relayout.current} />
           <div aria-hidden="true">
-            {paints(17, copies('steam#', 3))}
             {paints(17, ['pot-front', 'lid'])}
           </div>
           <div data-s="peel-group-2" aria-hidden="true">

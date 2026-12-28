@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
+import { createPushes, nextStop } from '../src/components/kitchen/glide.js'
 import { lightAt } from '../src/components/kitchen/light.js'
 import { COUNT, strand } from '../src/components/kitchen/noodle.js'
-import { cue, holds, length, scrollAt, stills, storyAt } from '../src/components/kitchen/timeline.js'
+import { cue, holds, length, playAt, scrollAt, scrollFor, stills, stops, storyAt } from '../src/components/kitchen/timeline.js'
 
 const pose = (gather, untangle, coil) =>
   strand({ gather, untangle, coil, half: 480, from: [0, -900], to: [0, -112] })
@@ -59,4 +60,21 @@ test('the running order matches the lengths in kitchen.css', () => {
     assert.ok(i === 0 || from > stills[i - 1][0])
     assert.ok(pose < cue.covered)
   })
+})
+
+test('a glide knows its stops and tells one push from the next', () => {
+  assert.deepEqual(stops, [...stops].sort((a, b) => a - b))
+  stops.forEach((stop, i) => {
+    assert.ok(Math.abs(playAt(scrollFor(stop)) - stop) < 1e-6)
+    assert.equal(nextStop(stops, stop, 1), stops[i + 1] ?? null)
+    assert.equal(nextStop(stops, stop, -1), stops[i - 1] ?? null)
+  })
+  const count = (events) => {
+    const push = createPushes()
+    return events.map(([delta, time]) => push(delta, time)).filter(Boolean)
+  }
+  const swipe = (from) => Array.from({ length: 70 }, (_, i) => [i < 8 ? 6 + 9 * i : 70 * 0.94 ** (i - 7), from + i * 12])
+  assert.deepEqual(count(swipe(0)), [1], 'the tail of a swipe is not another push')
+  assert.deepEqual(count([...swipe(0).slice(0, 50), ...swipe(600)]), [1, 1], 'a second swipe during the tail is')
+  assert.deepEqual(count([[100, 0], [100, 300], [-100, 350]]), [1, 1, -1])
 })

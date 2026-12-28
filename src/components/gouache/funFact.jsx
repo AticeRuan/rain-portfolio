@@ -3,7 +3,7 @@ import React, { useState, useEffect, useRef } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 
 // A small speech bubble that opens a note about the drawings.
-const FunFact = () => {
+const FunFact = ({ children }) => {
   const [open, setOpen] = useState(false)
   const boxRef = useRef()
   const buttonRef = useRef()
@@ -60,8 +60,7 @@ const FunFact = () => {
             >
               ×
             </button>
-            The little doodles you see around this site are all hand-drawn by
-            me!
+            {children}
           </motion.div>
         )}
       </AnimatePresence>

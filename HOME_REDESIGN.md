@@ -11,18 +11,26 @@ imagination) are gone.
   fonts, the yellow wall, the mint and blue counter, and a lot of empty space.
   No slogan, no real window, no shelves.
 - One vertical scrollbar. Everything new follows the scroll position, so it can
-  be stopped and run backwards. Two exceptions, asked for by Rain: while "Create
-  out of curiosity" is held, the pot boils and lifts its lid by itself; and all
-  words write themselves on the clock once their scene stands still. Existing
-  character animations and Let's Talk keep their own.
+  be stopped and run backwards. Exceptions, asked for by Rain: the pot steams all
+  the time, and while "Create out of curiosity" is held it lifts its lid by
+  itself; "View all projects" floats; all words write themselves on the clock
+  once their scene stands still. Existing character animations and Let's Talk
+  keep their own.
+- With a mouse or a trackpad, one push glides on to the next place to stop
+  (`stops` in `timeline.js`, `glide.js`): once per picture in "A little bit
+  about me", just before the red line leaves the screen, and one to three times
+  in the later scenes. A push the other way turns it round, more pushes carry
+  it further, and a click, a key or a touch lets go of it. Touch, keys, the
+  scrollbar and reduced motion scroll as the browser does.
 - Rain's campervan is their own artwork: on this page it is only on a plate in
   Let's Talk. (The site footer, on every page, has it too.)
 - Only Rain's original drawings go on the blue plates, and the "Fun fact" claims
-  only those. The clouds are studies after others' work: never on a plate.
-- The words in "A little bit about me" and Let's Talk have a thick cream
-  outline and stay in front of the red line; the later titles have none.
-- With a mouse a beat is shorter (`--beat` in `kitchen.css`), so a scene takes
-  about five notches of the wheel; by touch the pace is the original one.
+  only those. It is a bubble that opens and closes. The clouds are studies after others' work: never on a plate.
+- The words in "A little bit about me", "Rain Ruan" and the words round "Email
+  me" have a thick cream outline; Developer, Designer and the other titles have
+  none. "'s kitchen" stays small, on the same line as Designer.
+- With a mouse a beat is shorter (`--beat` in `kitchen.css`); by touch the pace
+  is the original one.
 - All new art is painted by the List-to-Share program (`tools/kitchen-painting`).
   Words are always real text. Never commit unmarked source artwork or its key.
 - No new dependencies, WebGL or video.
@@ -39,7 +47,7 @@ imagination) are gone.
 | 18 to 24.6 | Automate the boring stuff: three potatoes by hand, five by machine. |
 | 24.7 to 29.8 | Fresh out of the kitchen: the three newest projects by `createdAt`. |
 | 29.9 to 32 | Create out of curiosity: the same pot, its lid, a rattle. |
-| 32.1 to 35.7 | Smoke fills the screen; Let's Talk takes its place behind it; the smoke clears. |
+| 32.1 to 35.7 | Smoke fills the screen; only then does Let's Talk show, behind it; the smoke clears. |
 
 The light on the wall changes slowly over the whole page: window, `</>`,
 database, cloud, cat, arrow, atom.
@@ -68,6 +76,9 @@ keep their current design. Let's Talk was moved from Portfolio to Home in round 
 - Chromium at 1920x950, 1440x900, 1366x650, 1280x600, 820x1180, 390x844,
   393x645, 320x568 and 844x390: every scene looked at, no sideways or second scrollbar.
 - Fifteen positions give the same picture scrolling forwards and backwards.
+- One push of the wheel or one trackpad swipe moves one stop, down and up
+  alike; turning round, spinning fast and keys work in the middle of a glide.
+  Simulated input only: not yet felt with a real mouse or trackpad.
 - Smoke covers every pixel from beat 33.5 until it clears, at six window sizes.
 - Three newest projects, details window, View all, Email me, keyboard order,
   error with retry, empty list, reduced motion, arriving from another page.

@@ -46,7 +46,9 @@ const Portfolio = () => {
             >
               Portfolio
             </h1>
-            <FunFact />
+            <FunFact>
+              The little doodles you see around this site are all hand-drawn by me!
+            </FunFact>
           </div>
           <p
             className={`${hand.className} text-lg md:text-xl font-semibold w-10/12 xl:w-3/5 md:ml-10 `}

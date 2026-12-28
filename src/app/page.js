@@ -37,26 +37,19 @@ const Homepage = () => {
                   className="absolute inset-0 flex items-center justify-center flex-col font-black"
                   style={{ scale }}
                 >
-                  <div
-                    className={`${brush.className} absolute inset-0 flex items-center justify-center flex-col font-semibold`}
-                    aria-hidden="true"
-                  >
-                    <span className="hero-edge gouache-hero-title">Developer</span>
-                    <span className="hero-edge gouache-hero-title">Designer</span>
-                  </div>
                   <h1
                     className={`${brush.className} gouache-letters gouache-hero-title font-semibold`}
                   >
                     Developer
                   </h1>
-                  <h1
-                    className={`${brush.className} gouache-letters gouache-hero-title font-semibold`}
-                  >
-                    Designer
-                  </h1>
-                  <p className={`${signature.className} hero-kitchen gouache-hero-title`}>
-                    <span>&apos;s kitchen</span>
-                  </p>
+                  <div className="hero-row">
+                    <h1
+                      className={`${brush.className} gouache-letters gouache-hero-title font-semibold`}
+                    >
+                      Designer
+                    </h1>
+                    <p className={`${signature.className} hero-kitchen`}>&apos;s kitchen</p>
+                  </div>
                 </motion.div>
                 <motion.div
                   className="absolute inset-0 flex items-center justify-center  "

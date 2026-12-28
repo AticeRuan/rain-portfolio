@@ -1,7 +1,8 @@
 // The story's running order, in beats of scroll (one beat is --beat in
 // kitchen.css). Position 0 is the end of the opening screen's own height.
 export const PANEL = 0.95 // beats per picture in "A little bit about me"
-export const DRAWN = 0.2 // of a panel past the middle, a picture is finished
+export const DONE = 0.14 // of a panel past the middle, a picture is finished...
+export const DRAWN = 0.24 // ...and its line is about to leave the screen: the hold
 export const cue = {
   about: 1.2, // first picture centred; the rest follow every PANEL beats
   turn: 7.2, // the camera leaves the last picture...
@@ -78,3 +79,33 @@ export function held(scroll, name) {
   }
   return 0
 }
+
+// What a glide plays through, at an even pace: the story without its pauses,
+// but with the moment in which the right tool comes forward.
+const TOOL = 15.66
+const COMES = 0.4 // of the tool's hold
+const toolHold = holds.find((h) => h[3] === 'tool')[2]
+export function playAt(scroll) {
+  const story = storyAt(scroll)
+  if (story < TOOL) return story
+  return story === TOOL ? TOOL + Math.min(COMES, held(scroll, 'tool')) : story + COMES
+}
+export function scrollFor(play) {
+  if (play <= TOOL) return scrollAt(play)
+  if (play <= TOOL + COMES) return scrollAt(TOOL) + (play - TOOL) * toolHold
+  return scrollAt(play - COMES)
+}
+// Where a glide comes to rest: once per picture about me, two or three times
+// in each of the scenes after that. The top and the bottom are added to these.
+export const stops = [
+  ...Array.from({ length: 7 }, (_, i) => cue.about + (i + DRAWN) * PANEL),
+  9.8, // the line is a tangle
+  11.25, // and then one strand
+  13.6, // on its plate
+  TOOL + COMES, // the right tool, forward
+  17.65 + COMES, // the pasta seasoned
+  20.32 + COMES, // by hand
+  23.4 + COMES, // by machine
+  27 + COMES, // the projects
+  31.6 + COMES, // the pot
+]

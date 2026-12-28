@@ -3,10 +3,12 @@ import { COUNT, nestTone, strand } from './noodle.js'
 import { lightAt } from './light.js'
 import { NAME, dot, traceName } from './name.js'
 import { sizes } from './sizes.js'
-import { DRAWN, PANEL, cue, held, length, scrollAt, stills, storyAt } from './timeline.js'
+import { createPushes, glideEase, glideTime, nextStop } from './glide.js'
+import { DONE, DRAWN, PANEL, cue, held, length, playAt, scrollAt, scrollFor, stills, stops, storyAt } from './timeline.js'
 import { createWriting } from './write.js'
 
 const PI = Math.PI
+const EDGE = 0.465 // of the screen's width from its middle: as far as the line goes
 const NEST = 1.25 // the painted nest and the live strand share this scale
 
 // The point of each painting that sits at the position it is given, and that
@@ -279,6 +281,12 @@ export function createDirector(root) {
     // reach[i]: how far right the line has been by point i
     line.reach = []
     line.points.forEach(([x], i) => line.reach.push(Math.max(x, line.reach[i - 1] ?? x)))
+    // edge[i]: where it is about to leave the screen, seen from picture i
+    line.edge = line.done.map((done, i) => {
+      let n = done
+      while (n < line.points.length - 1 && line.reach[n + 1] <= i * pitch + (EDGE * W) / u) n++
+      return n
+    })
     // the name in the title, and where the page opens
     const box = nameText.getBoundingClientRect()
     L.name = { x: box.left, y: box.top + box.height / 2, em: parseFloat(getComputedStyle(nameText).fontSize) }
@@ -482,23 +490,23 @@ export function createDirector(root) {
   function inkLine(t, camX, camY, laptop) {
     // The pen draws each picture as it arrives and while it is looked at, then
     // travels on with the camera; it never runs ahead off the screen.
-    const pos = (t - cue.about) / PANEL
     let tip = 0
     const drawTo = (from, to, k) => {
       if (k <= 0) return
       const want = mix(line.length[from], line.length[to], k)
       while (tip < to && line.length[tip] < want) tip++
     }
-    line.ends.forEach((end, i) => {
-      const before = i ? line.ends[i - 1] : 0
-      if (i === 7) return drawTo(before, end - 1, range(t, cue.turn, cue.turn + 0.45))
-      // the first one carries straight on from the name, at the same pace
-      if (i) drawTo(before, line.done[i], range(pos, i - 0.42, i + DRAWN))
-      else drawTo(0, line.done[0], 1 - (1 - range(t, ARRIVE, cue.about + DRAWN * PANEL)) ** 1.5)
-      drawTo(line.done[i], end - 1, range(pos, i + DRAWN, i < 6 ? i + 0.58 : 6.31))
+    const at = (i, part) => cue.about + (i + part) * PANEL
+    // the first one carries straight on from the name, at the same pace
+    drawTo(0, line.done[0], 1 - (1 - range(t, ARRIVE, at(0, DONE))) ** 1.5)
+    line.done.forEach((done, i) => {
+      // the last picture's line is already on its way down
+      if (i) drawTo(line.edge[i - 1], done, range(t, at(i - 1, DRAWN), at(i, DONE)))
+      drawTo(done, line.edge[i], range(t, at(i, DONE), at(i, DRAWN)))
     })
+    drawTo(line.edge[6], line.ends[7] - 1, range(t, cue.turn, cue.turn + 0.45))
     if (t < cue.turn) {
-      const edge = Math.max(0, camX) + (L.tall ? 0.47 : 0.36) * (L.W / L.u)
+      const edge = Math.max(0, camX) + (EDGE * L.W) / L.u
       while (tip > 0 && line.reach[tip] > edge) tip--
     }
     if (tip < 1) return
@@ -739,6 +747,8 @@ export function createDirector(root) {
   const HAND = 0.7 // beats to peel one
   const BY_MACHINE = 5
   let boil = 0 // seconds the pot has been boiling by itself
+  let steam = 0 // seconds it has been steaming, whatever the wheel does
+  const steaming = (t) => !reduced.matches && t > 21.3 && t < 32.2
   const livelyAt = (t) => (reduced.matches ? 0 : pulse(t, 30.6, 30.95, 31.66, 31.76))
   function peeling(t) {
     const { tall } = L
@@ -835,16 +845,15 @@ export function createDirector(root) {
     for (const name of ['pot-back', 'soup', 'pot-front']) put(name, px, py, { s: ps, r: sway, o })
     const heat = pulse(t, 24.0, 24.7, 31.8, 32.2)
     for (let i = 0; i < 7; i++) {
-      // the bubbles come and go with the scroll, unless the pot is lively
-      const turn = (t * 2.6 + i * 0.37 + boil * 0.8) % 1
+      const turn = (steam * 0.8 + i * 0.37) % 1
       const [bx, by] = inPot(118 + ((i * 97) % 224), 100 + ((i * 41) % 26))
       put(`bubble#${i}`, bx, by - 5 * turn, { s: ps * (0.45 + 0.5 * ((i * 5) % 3) / 2) * Math.sin(PI * turn) * heat, o: heat > 0.05 ? 1 : 0 })
     }
     for (let i = 0; i < 3; i++) {
-      const turn = (t * 1.1 + i / 3 + boil * 0.55) % 1
+      const turn = (steam * 0.45 + i / 3) % 1
       const [sx, sy] = inPot(150 + i * 80, 84)
       const lidOff = 1 - pulse(t, 30.2, 30.4, 31.75, 32.0)
-      put(`steam#${i}`, sx + Math.sin(t * 3 + i * 2) * 8, sy - turn * 70 * ps, { s: ps * (0.6 + 0.5 * turn), o: 0.75 * Math.sin(PI * turn) * heat * Math.max(lidOff, pop) * (1 - 0.7 * shrink) })
+      put(`steam#${i}`, sx + Math.sin(steam * 1.4 + i * 2) * 14 * ps, sy - turn * mix(70, 110, shrink) * ps, { s: ps * (0.6 + 0.5 * turn) * mix(1, 1.35, shrink), o: 0.75 * Math.sin(PI * turn) * heat * Math.max(lidOff, pop)})
     }
 
     // ---- by hand, then by machine
@@ -1024,6 +1033,10 @@ export function createDirector(root) {
       kitchen(t)
     } else show(els.name, false)
     smoke(t)
+    // the closing screen waits until the smoke hides everything, however far
+    // it has already been scrolled in
+    css(talk, 'opacity', t < cue.covered ? '0' : '1')
+    css(talk, 'pointerEvents', t < cue.covered ? 'none' : '')
     for (const [w, from, to] of writing) w.turn(t >= from && t < to)
     // the button grows into its place as the closing screen is scrolled in
     css(els.email, 'transform', `scale(${reduced.matches ? 1 : mix(0.34, 1, ease(t, cue.clear + 0.1, cue.end - 0.35)).toFixed(4)})`)
@@ -1035,6 +1048,37 @@ export function createDirector(root) {
   let now = null
   const position = () => length + 1 - (talk.parentElement.getBoundingClientRect().top - L.menu) / L.beat
   let last = 0
+  let glide = null
+  const bounds = () => [0, doc.scrollHeight - window.innerHeight].map((y) => playAt(position() + (y - window.scrollY) / L.beat))
+  // One push of the wheel carries the page on to the next place to stop. It
+  // can be turned round, or pushed on further, at any moment on the way.
+  function push(way) {
+    const [top, bottom] = bounds()
+    const at = playAt(now)
+    const on = glide && glide.way === way
+    const to = nextStop([top, ...stops.filter((s) => s > top && s < bottom - 0.3), bottom], on ? glide.to : at, way)
+    if (to === null) return
+    glide = { from: at, to, way, time: glideTime(to - at) * (on ? 0.7 : 1), start: null }
+    if (!frame) frame = requestAnimationFrame(tick)
+  }
+  const pushes = createPushes()
+  function onWheel(e) {
+    if (!line || !wheel.matches || reduced.matches || e.defaultPrevented || e.ctrlKey || e.shiftKey) return
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || document.querySelector('[role="dialog"]')) return
+    e.preventDefault()
+    const way = pushes(e.deltaY * [1, 33, 800][e.deltaMode], e.timeStamp)
+    if (way) push(way)
+  }
+  const letGo = () => {
+    glide = null
+  }
+  function step(time) {
+    glide.start ??= time
+    const p = Math.min(1, (time - glide.start) / 1000 / glide.time)
+    now = target = scrollFor(mix(glide.from, glide.to, glideEase(p)))
+    window.scrollTo({ top: window.scrollY + (now - position()) * L.beat, behavior: 'instant' })
+    if (p === 1) glide = null
+  }
   function tick(time) {
     frame = 0
     // follow the wheel closely, but take the corners off its steps: the same
@@ -1042,12 +1086,14 @@ export function createDirector(root) {
     const follow = 1 - Math.exp(-Math.min(100, last ? time - last : 16) / (wheel.matches ? 105 : 46))
     const dt = last && !document.hidden ? Math.min(60, time - last) / 1000 : 0
     boil += dt * livelyAt(shown ?? 0)
+    if (steaming(shown)) steam += dt
     last = time
+    if (glide) step(time)
     const gap = target - now
     now = Math.abs(gap) < 0.002 || Math.abs(gap) > (wheel.matches ? 7 : 2.5) || reduced.matches ? target : now + gap * follow
     render(now)
     const busy = writing.filter(([w]) => w.play(dt)).length
-    if (busy || now !== target || livelyAt(shown)) frame = requestAnimationFrame(tick)
+    if (busy || glide || now !== target || livelyAt(shown) || steaming(shown)) frame = requestAnimationFrame(tick)
     else last = 0
   }
   function onScroll() {
@@ -1070,6 +1116,7 @@ export function createDirector(root) {
     // coming from another page, the styles can arrive after the page itself;
     // until then there is nothing to measure
     if (!els.probe.offsetHeight || !run.offsetHeight) return
+    letGo()
     measure()
     L.menu = parseFloat(getComputedStyle(talk).top) || 0
     target = now = position()
@@ -1080,6 +1127,9 @@ export function createDirector(root) {
   root.toggleAttribute('data-ready', true)
   loadTiles()
   window.addEventListener('scroll', onScroll, { passive: true })
+  window.addEventListener('wheel', onWheel, { passive: false })
+  const takeOver = ['pointerdown', 'keydown', 'touchstart']
+  takeOver.forEach((name) => window.addEventListener(name, letGo, { passive: true }))
   window.addEventListener('resize', onResize)
   reduced.addEventListener('change', layout)
   document.fonts?.ready.then(() => line && layout())
@@ -1101,6 +1151,8 @@ export function createDirector(root) {
       cancelAnimationFrame(frame)
       line = null
       window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('wheel', onWheel)
+      takeOver.forEach((name) => window.removeEventListener(name, letGo))
       window.removeEventListener('resize', onResize)
       reduced.removeEventListener('change', layout)
       watch.disconnect()
