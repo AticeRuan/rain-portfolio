@@ -65,7 +65,7 @@ export function boxFor(layout,id){
 export const depth={window:.77,recipe:.8,pantry:.92,fridge:.92,'side-table':.94,bench:1,rug:1.1,chair:1.12,'coffee-table':1.18}
 const WALL=.7
 // what belongs with a piece and stays in view beside it
-const together={'coffee-table':['rug']}
+const together={'coffee-table':['rug','chair']}
 const rest={x:0,y:0,s:1}
 
 // The camera in on `target`, as seen by something at `near`: in room units,

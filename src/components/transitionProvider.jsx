@@ -19,7 +19,7 @@ const TransitionProvider = ({ children }) => {
   }, [pathName])
   const scene = (
     <div key={pathName} className="w-full h-auto area">
-      {/* Contact's paper unroll is its entrance animation. Do not cover
+      {/* On Contact the letter coming up is the entrance. Do not cover
           it with the site wipe or delay it while the page hydrates. */}
       {pathName !== '/contact' && !entry.steamed && (
         <>

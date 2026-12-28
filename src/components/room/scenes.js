@@ -19,11 +19,26 @@
 //
 // Until a page is ready its `href` stays null: choosing the piece only brings
 // it closer. How a page joins in is in tools/room-painting/README.md.
+// The coffee table of the contact page, in the units of its coffee.css: how
+// large one is, how high the painting, and where the table's top lies in it.
+const coffeeTable = (W, H, u, high, middle, wide) => ({
+  x: 0.5, y: (Math.max(H, high * u) - (high - middle) * u) / H, fy: 0.37, w: (wide * u * 1.02) / W,
+})
+
 export const scenes = {
   pantry: { href: null, wide: { x: 0.5, y: 0.5 }, tall: { x: 0.5, y: 0.5 } },
   fridge: { href: null, wide: { x: 0.5, y: 0.5 }, tall: { x: 0.5, y: 0.5 } },
   recipe: { href: null, wide: { x: 0.5, y: 0.5 }, tall: { x: 0.5, y: 0.5 } },
-  'coffee-table': { href: null, wide: { x: 0.5, y: 0.5 }, tall: { x: 0.5, y: 0.5 } },
+  'coffee-table': {
+    href: '/contact',
+    steam: [0.6, 0.15],
+    art: [
+      ...['chair-back', 'chair-front', 'cup-rain', 'cup-you', 'envelope-back', 'envelope-flap', 'envelope-front', 'frame', 'frame-back', 'milk-jug', 'rug', 'seal', 'steam-a', 'steam-b', 'table', 'tea', 'tea-milk', 'teapot'].map((n) => `/paint/coffee/${n}.webp`),
+      ...['sheep-base', 'sheep-bubble', 'letter-kiwi-body', 'letter-kiwi-legs'].map((n) => `/paint/rain/${n}.webp`),
+    ],
+    wide: (W, H) => coffeeTable(W, H, Math.min(W / 1440, Math.max(H / 860, 0.75)), 860, 630, 1235),
+    tall: (W, H) => coffeeTable(W, H, Math.min(W / 390, Math.max(H / 794, 1)), 794, 675, 580),
+  },
 }
 export const modeOf = (width, height) => (width / height < 0.95 ? 'tall' : 'wide')
 

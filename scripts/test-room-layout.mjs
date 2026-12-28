@@ -57,7 +57,7 @@ test('closing in, everything but the target leaves the view, floor below include
       const p=pose(l,id,target,tail),b=boxFor(l,id)
       const x=b.x*p.s+p.x,y=b.y*p.s+p.y,w=b.w*p.s,h=b.h*p.s
       const seen=x<l.width&&x+w>0&&y<l.height+tail&&y+h>0
-      const stays=id===target||(target==='coffee-table'&&id==='rug')
+      const stays=id===target||(target==='coffee-table'&&['rug','chair'].includes(id))
       assert.equal(seen,stays,`${ratio} ${target} ${id}`)
     }
   }
