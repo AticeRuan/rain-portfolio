@@ -131,8 +131,8 @@ function drawAbout(pitch, k, turnX, turnR) {
   p.through(at(3, [[-400, rest + 6], [-300, rest + 2], [-172, -166]]), true)
   for (const q of at(3, [[-172, -200]])) p.to(...q)
   p.through(at(3, [[-206, -206], [-226, -238], [-220, -276], [-196, -294], [-172, -290]]))
-  for (const q of at(3, [[-172, -200], [-172, -290], [-86, -290], [-82, -172], [-83, -204], [-31, -290], [-46, -330], [2, -300], [-31, -290], [-22, -315]])) p.to(...q)
-  p.through(at(3, [[8, -378], [48, -430], [108, -452], [172, -430], [220, -356], [258, -252], [320, -182], [420, rest]]))
+  for (const q of at(3, [[-172, -200], [-172, -290], [-86, -290], [-82, -172], [-83, -204], [-31, -290], [-50, -326], [6, -304]])) p.to(...q)
+  p.through(at(3, [[24, -370], [58, -430], [112, -452], [172, -430], [220, -356], [258, -252], [320, -182], [420, rest]]))
   ends.push(p.points.length)
   // music: five lines of a stave, drawn without lifting the pen
   const stave = [[-430, rest - 10], [-350, -250], [-318, -424]]
@@ -147,14 +147,11 @@ function drawAbout(pitch, k, turnX, turnR) {
   }
   p.through(at(4, [...stave, [350, -300], [420, rest]]), true)
   ends.push(p.points.length)
-  // photographs: round the outside of the camera, with half a flash over it
-  const burst = Array.from({ length: 9 }, (_, n) => {
-    const a = (-88 + n * 22) * (PI / 180)
-    const far = n % 2 ? 122 : 62
-    return [2 + far * Math.sin(a), -272 - far * Math.cos(a)]
-  })
+  // photographs: round the outside of the camera, with three flashes over the
+  // little window of its flash
+  const flash = [[88, -224], [82, -292], [118, -243], [147, -294], [142, -234], [199, -254], [154, -210]]
   p.through(at(5, [[-420, rest], [-300, rest + 30], [-190, -20], [-174, -60]]), true)
-  for (const q of at(5, [[-172, -212], [-70, -222], [-52, -262], ...burst, [56, -264], [74, -222], [172, -214], [176, -40]])) p.to(...q)
+  for (const q of at(5, [[-172, -212], [-66, -214], [-50, -258], [48, -260], [64, -214], ...flash, [174, -206], [176, -40]])) p.to(...q)
   p.through(at(5, [[214, rest + 40], [310, rest + 6], [420, rest]]))
   ends.push(p.points.length)
   // travel: a road over the hills
