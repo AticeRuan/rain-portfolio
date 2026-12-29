@@ -33,7 +33,10 @@
 }
 @media (max-aspect-ratio: 95/100) {
   .area:has(.fridge-scene) .gouache-floor {
-    padding-inline: 8px 60px;
+    /* on one line between the two corner discs (room/signs.css) */
+    padding-inline: 58px;
+    font-size: min(0.7rem, 2.5vw);
+    white-space: nowrap;
   }
 }
 .area:has(.fridge-scene) .gouache-floor .drawing {

@@ -13,7 +13,7 @@ export default function RoomDoor({ from }) {
   useEffect(() => router.prefetch('/'), [router])
   return (
     <button type="button" className="room-entry" aria-label="Explore the Kitchen" onClick={() => goToRoom(router, from)}>
-      <Disc picture="room">Explore the Kitchen</Disc>
+      <Disc picture="room" say="See the whole kitchen">Explore the Kitchen</Disc>
     </button>
   )
 }
