@@ -233,3 +233,13 @@ test('the acts follow one another, and each dot shows a picture of its own act',
     if (i === 1) assert.ok(at < 9.75 && nextStop(stops, playAt(scrollAt(at)), 1) === 10.85)
   })
 })
+
+test('every sound that is asked for has its file', async () => {
+  const { readdirSync, existsSync } = await import('node:fs')
+  const src = new URL('../src/', import.meta.url)
+  const code = readdirSync(src, { recursive: true }).filter((f) => /\.jsx?$/.test(f)).map((f) => readFileSync(new URL(f, src), 'utf8')).join('\n')
+  const listed = [...readFileSync(new URL('components/kitchen/effects.js', src), 'utf8').split(']')[0].matchAll(/'([a-z-]+)',/g)].map((m) => m[1])
+  assert.ok(listed.length > 20)
+  for (const name of listed) assert.ok(existsSync(new URL(`../public/sound/page-${name}.mp3`, import.meta.url)), name)
+  for (const [, name] of code.matchAll(/(?:\bplay\(|\bentrance\(|data-sound=)['"]([a-z-]+)['"]/g)) assert.ok(listed.includes(name), name)
+})

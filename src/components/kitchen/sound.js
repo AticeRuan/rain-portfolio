@@ -37,7 +37,7 @@ const buffers = {}
 const listeners = new Set()
 const between = (a, b) => a + Math.random() * (b - a)
 const ready = (name) => typeof buffers[name] === 'object'
-const heard = () => on && ctx && !document.hidden
+export const heard = () => on && ctx && !document.hidden
 
 export const isOn = () => on
 // Where another page's sounds go: nowhere while the speaker is off.
@@ -109,10 +109,13 @@ export function restartMusic() {
 }
 
 // The music steps back at once and returns after `seconds`.
-function makeRoom(seconds) {
+export function makeRoom(seconds) {
   tune?.level(loudness.music * UNDER, 0.06)
   if (seconds < Infinity) tune?.level(loudness.music, 0.35, seconds)
 }
+
+// seconds until the breath of steam is over
+export const whooshOver = () => (ctx ? Math.max(0, whooshEnds - ctx.currentTime) : 0)
 
 // The steam between two scenes: it swells while the steam rises and is loudest
 // when the screen is covered. `low`: on the way back to the whole kitchen.

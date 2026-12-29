@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import RoomDoor from '../room/roomDoor'
 import WallLight, { pageSeconds } from '../room/wallLight'
+import { entrance } from '../kitchen/effects'
 import { subscribe } from '../kitchen/sound'
 import DoorThing, { swing } from './doorThing'
 import { fridgeAt, fridges, lettersOn, links } from './fridgeLayout'
@@ -28,7 +29,7 @@ function Note({ link, onSay, ...hang }) {
         </span>
       </a>
       {magnet.says ? (
-        <button type="button" className="fridge-magnet" style={box} aria-label={magnet.name} onClick={(e) => onSay(e.currentTarget, magnet.says)}>
+        <button type="button" className="fridge-magnet" data-sound="say" style={box} aria-label={magnet.name} onClick={(e) => onSay(e.currentTarget, magnet.says)}>
           <Paint src={magnet.src} />
         </button>
       ) : (
@@ -92,6 +93,7 @@ export default function FridgeScene() {
     return () => timers.forEach(clearTimeout)
   }, [])
 
+  useEffect(() => entrance('enter-fridge'), [])
   useEffect(() => {
     loadMagnetSounds()
     // a listener of its own: a second copy of the page, leaving, must not take it along

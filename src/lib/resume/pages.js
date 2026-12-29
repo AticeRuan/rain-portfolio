@@ -49,7 +49,7 @@ const name = `<h1>${esc(resume.name)}</h1><p class="role">${esc(resume.title)}</
 const profile = resume.page.profile.map((t) => `<p>${esc(t)}</p>`)
 const mark = `<p class="mark"><span>${esc(resume.page.profileHighlight)}</span></p>`
 
-const line = ([id, title, note]) => `<li><button type="button" data-go="${id}"><b>${title}</b><i></i><span>{${id}}</span><small>${note}</small></button></li>`
+const line = ([id, title, note]) => `<li><button type="button" data-sound="" data-go="${id}"><b>${title}</b><i></i><span>{${id}}</span><small>${note}</small></button></li>`
 const lines = [['work', 'Work experience', 'Main dishes'], ['skills', 'Technical skills', 'Ingredients'], ['education', 'Education', 'Cooking school'], ['away', 'Full resume', 'To take away, as a PDF']].map(line)
 const contents = (list) => `<ol class="contents">${list.join('')}</ol>`
 

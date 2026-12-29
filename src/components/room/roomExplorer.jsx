@@ -6,6 +6,7 @@ import { awayEase, benchProps, roomMotion } from './roomLayout'
 import RoomPicture, { roomArt } from './roomPicture'
 import { useRouter } from 'next/navigation'
 import { canSteam, raiseSteam, steamArt } from './steam'
+import { entrance } from '../kitchen/effects'
 import { pauseForRoom } from '../kitchen/sound'
 import SoundButton from '../kitchen/soundButton'
 import HomeName from '../homeName'
@@ -137,11 +138,13 @@ export default function RoomExplorer() {
     const journey=takeOver('room')
     if(!journey&&(direct||!canSteam())){
       flushSync(()=>{setTarget(null);setInstant(true);show()})
+      entrance('enter-room')
       await drawn()
     } else {
       // from another page the steam is up already, and that page's piece is
       // where the room opens; from here, it is the counter
       const steam=journey?.steam??raiseSteam(from??potIn('.desk-pots,[data-s="pot-front"]'),{low:true})
+      if(!onward)entrance('enter-room')
       try {
         flushSync(()=>{setCounter(homeCounter());setInstant(true);setTarget(journey?.piece??'bench');setStaged(true);setOpen(true)})
         await steam.covered
@@ -184,6 +187,7 @@ export default function RoomExplorer() {
       flushSync(hide)
       // the browser may bring back its own idea of the place only now
       if(toTop){await drawn();window.scrollTo({top:0,behavior:'instant'})}
+      entrance('enter-home')
       if(steam){
         home=homeArrives(homeButton.current?.closest('.area'))
         await drawn()
@@ -205,6 +209,7 @@ export default function RoomExplorer() {
       else leave()
     }
     if(location.hash==='#room')enter(true)
+    const quiet=location.hash==='#room'?null:entrance('enter-home')
     // have the room ready before it is asked for, once the page has settled
     const early=navigator.connection?.saveData?0:setTimeout(loadArt,4000)
     const withdraw=offerPassage((id,from)=>enter(false,id,from))
@@ -213,6 +218,7 @@ export default function RoomExplorer() {
     return ()=>{
       mounted.current=false
       clearTimeout(early)
+      quiet?.()
       withdraw()
       window.removeEventListener('popstate',sync)
       window.removeEventListener('hashchange',sync)

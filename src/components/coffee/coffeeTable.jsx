@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { brush } from '@/app/fonts'
+import { entrance, play } from '@/components/kitchen/effects'
 import Drawing from '@/components/gouache/drawing'
 import { LightOnWall } from '@/components/room/wallLight'
 import { checkLetter, LONGEST } from '@/lib/letters/check'
@@ -69,6 +70,7 @@ export default function CoffeeTable() {
   const scene = useRef(null)
   useWriting(scene)
   const timer = useRef(0)
+  useEffect(() => entrance('enter-coffee'), [])
 
   useEffect(() => {
     let opening = 0
@@ -98,11 +100,15 @@ export default function CoffeeTable() {
     const letter = same ? posted.current : { id: crypto.randomUUID(), message, email }
     const { error } = checkLetter(letter)
     setTrouble(error)
+    if (error) play('tap')
     if (error) return e.currentTarget.elements[error]?.focus({ preventScroll: true })
     posted.current = letter
     document.activeElement?.blur()
     const delivering = deliver({ ...letter, fold })
     setPhase('posting')
+    // as coffee.css has it: in, sealed, off, and Kiwi comes down
+    if (still()) play('seal')
+    else [['letter-in', 0], ['seal', 1.33], ['letter-off', 1.6], ['kiwi-drop', 1.97]].forEach(([name, after]) => play(name, { after }))
     await new Promise((done) => (timer.current = setTimeout(done, still() ? 0 : POSTING)))
     setWaiting(true)
     const problem = await delivering
@@ -113,6 +119,7 @@ export default function CoffeeTable() {
     setPhase(problem ? 'returning' : 'sent')
   }
   useEffect(() => {
+    if (phase === 'open') play('letter-out', { after: still() ? 0 : 0.35 })
     if (phase === 'sent') note.current?.focus({ preventScroll: true })
     if (phase !== 'returning') return
     const opening = setTimeout(() => setPhase('open'), still() ? 0 : 450)
@@ -166,7 +173,7 @@ export default function CoffeeTable() {
             <Layer name="envelope-back" />
             <div className="ct-slot">
               <div className="ct-letter gouache-paper" inert={locked}>
-                <form id="letter" className="ct-form" noValidate onSubmit={handleSubmit}>
+                <form id="letter" className="ct-form" noValidate onSubmit={handleSubmit} onInput={() => play('scribble', { gap: 0.34, rate: 0.85 + Math.random() * 0.3 })}>
                   <label htmlFor="letter-message">Dear Rain,</label>
                   <textarea id="letter-message" name="message" maxLength={LONGEST} value={message} onChange={(e) => setMessage(e.target.value)} />
                   <label htmlFor="letter-email">My email address is:</label>
@@ -185,7 +192,7 @@ export default function CoffeeTable() {
             </div>
             <Layer name="envelope-front" />
             <Layer name="envelope-flap" />
-            <button type="submit" form="letter" className="ct-send" disabled={locked}>
+            <button type="submit" form="letter" className="ct-send" data-sound="" disabled={locked}>
               Send
             </button>
             <p className="ct-address">
@@ -194,7 +201,7 @@ export default function CoffeeTable() {
             </p>
           </div>
           <div className="ct-kiwi">
-            <button type="button" aria-expanded={chirp} aria-label="Kiwi" onClick={() => setChirp((v) => !v)} onBlur={() => setChirp(false)}>
+            <button type="button" data-sound="chirp" aria-expanded={chirp} aria-label="Kiwi" onClick={() => setChirp((v) => !v)} onBlur={() => setChirp(false)}>
               <Drawing name="letter-kiwi" className="ct-kiwi-drawing" />
             </button>
             <p role="status" className="ct-chirp" hidden={!chirp}>

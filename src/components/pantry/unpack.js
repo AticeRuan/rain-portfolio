@@ -1,5 +1,6 @@
 import { canvas } from './shelves'
 import { opening, rising } from './opening'
+import { play } from '../kitchen/effects'
 
 // A package comes off the shelf to the middle of the screen, opens, and what
 // comes out of it unfolds into the project's page. Putting it away is the same
@@ -67,6 +68,7 @@ export async function takeOut(held, parts, atOnce) {
     for (const a of [...lids, up]) a.finish()
     slip.style.opacity = 0
     home.style.visibility = 'hidden'
+    if (!atOnce) play(`open-${project.kind}`)
     return settle(held, parts)
   }
   await Promise.race([Promise.all([...el.querySelectorAll('img')].map((img) => img.decode().catch(() => {}))), sleep(900)])
@@ -82,6 +84,7 @@ export async function takeOut(held, parts, atOnce) {
   ]
   await done(el.animate([{ transform: from(start, mid) }, { transform: 'translateY(-14px) scale(1.03)', offset: 0.8 }, { transform: 'none' }], { duration: 640, easing: soft }))
   lids.forEach((a) => a.play())
+  play(`open-${project.kind}`)
   await sleep(430)
   up.play()
   await done(lids, up)
@@ -137,8 +140,10 @@ export async function putAway(held, parts, atOnce) {
     const end = boxOf(home)
     if (zoom) zoom.currentTime = now
     behind.forEach((a) => a.reverse())
+    play('put-back', { after: 0.5 })
     await done(el.animate([{ transform: 'none' }, { transform: from(end, mid) }], { duration: 560, easing: soft, fill: 'both' }))
   }
+  else if (!atOnce) play('put-back')
   behind.forEach((a) => a.cancel())
   home.style.visibility = ''
   scene.inert = false

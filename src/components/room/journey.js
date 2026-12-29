@@ -1,4 +1,5 @@
 import { flushSync } from 'react-dom'
+import { entrance } from '../kitchen/effects'
 import { beginAgain } from './beginning'
 import { awayEase, roomMotion } from './roomLayout'
 import { canSteam, raiseSteam, steamArt } from './steam'
@@ -170,6 +171,7 @@ export function startOver(router, isHome) {
   return turnTo(router, 'bench', null, () => {
     window.scrollTo({ top: 0, behavior: 'instant' })
     flushSync(beginAgain)
+    entrance('enter-home')
     arrive()
   })
 }

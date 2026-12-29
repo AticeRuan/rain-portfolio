@@ -50,6 +50,7 @@ const DeskCactus = ({ name, label, says, lean = 'right', className = '' }) => {
     <div ref={box} className={`desk-cactus ${className}`}>
       <button
         type="button"
+        data-sound="say"
         aria-label={label}
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}

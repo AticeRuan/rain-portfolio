@@ -137,17 +137,16 @@ def whoosh():
     return fade(y * swell * breath, 0.02, 0.35)
 
 
-def pour():
+def pour(d=2.7):
     """Hot water into a cup: the stream, the bubbles it drags under, and the
     hollow of the cup, whose note climbs as it fills. Hot water sounds low."""
-    d = 2.7
     n = int(d * SR)
     t = secs(d)[:n]
     flow = np.clip(t / 0.16, 0, 1) ** 1.5 * np.clip((d - 0.3 - t) / 0.35, 0, 1)
     wobble = 1 + 0.22 * np.interp(t, np.linspace(0, d, 34), rng.normal(size=34))
     y = (0.5 * noise(d, 420, 1900, 0.5)[:n] + 0.13 * noise(d, 2000, 6000, 0.5)[:n]) * wobble
     bubbles = np.zeros(n)
-    for _ in range(620):
+    for _ in range(round(620 * d / 2.7)):
         at = rng.uniform(0.05, d - 0.35)
         f = np.exp(rng.normal(np.log(620 + 330 * at / d), 0.42))
         b = blob(f, f * rng.uniform(1.05, 1.5), rng.uniform(0.02, 0.075)) * rng.exponential(0.32)

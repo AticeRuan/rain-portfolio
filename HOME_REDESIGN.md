@@ -134,5 +134,13 @@ something else sounds.
 - Credit: Rain's Ukulele Strumming, performed by Rain Ruan. ℗ 2026 Rain Ruan.
   All rights reserved in this recording. A public web MP3 cannot be protected
   against all downloading or copying; credit and tags assert recording ownership.
+- The other pages (`kitchen/effects.js`): each scene has a sound of its own on
+  coming in (`entrance`), which waits until the steam lifts and its breath fades;
+  then its things sound when used (`play`): packages, pages, letter, cups. Every
+  link and button taps like paper by itself; `data-sound="say"` gives it another
+  sound, `data-sound=""` none. The same sound pressed quickly takes its own place
+  instead of piling up, and no more than five sound together.
+- `page-*.mp3` come from `tools/page-sounds/make.py`, where each one's loudness is
+  set by measurement: from about -16 LUFS down to -23.5 for what is heard all the time.
 - `steam-whoosh` and `tea-pour` come from `tools/kitchen-sounds/make.py new`; for
   the other files see `public/sound/README.md`.

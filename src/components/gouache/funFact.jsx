@@ -32,6 +32,7 @@ const FunFact = ({ children }) => {
         ref={buttonRef}
         type="button"
         className="fun-bubble"
+        data-sound="say"
         aria-expanded={open}
         aria-controls="fun-fact-note"
         onClick={() => setOpen((prev) => !prev)}
