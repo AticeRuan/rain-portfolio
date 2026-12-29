@@ -162,13 +162,14 @@ header :is(a, button) { pointer-events: auto; }
 
 /* the coffee table's painting is laid out from the bottom, in its own unit */
 [data-at='coffee-table'] {
-  --u: min(100vw / 1440, max(100svh / 860, 0.75px)); --h: 860; --w: 1440;
-  --foot: max(100svh, var(--h) * var(--u));
+  --u: min(100vw / 1440, 100dvh / 860); --h: 860; --w: 1440;
+  --foot: 100dvh;
 }
 [data-at='coffee-table'] .sign { left: calc(50% + (var(--x) - var(--w) / 2) * var(--u)); top: calc(var(--foot) - (var(--h) - var(--y)) * var(--u)); }
 [data-at='coffee-table'] .sign-fridge { left: 56px; --y: 300; }
 [data-at='coffee-table'] .sign-bench { --x: 300; --y: 74; }
 [data-at='coffee-table'] .sign-recipe { --x: 800; --y: 48; }
+@media (min-aspect-ratio: 95/100) { [data-at='coffee-table'] .sign-recipe { top: max(40px, calc(var(--foot) - (var(--h) - var(--y)) * var(--u))); } } /* never over the top edge */
 [data-at='coffee-table'] .sign-pantry { left: calc(100% - 56px); --y: 175; }
 
 /* ---- a phone: smaller, without names. Two in the bar at the top, or fewer,
@@ -212,7 +213,7 @@ header :is(a, button) { pointer-events: auto; }
   [data-at='pantry'] .sign-recipe { --x: 47%; --y: var(--bar); }
   [data-at='pantry'] .sign-coffee-table { --x: calc(20px + var(--d) * 1.5); --y: calc(100svh - 10px - var(--d) / 2); }
 
-  [data-at='coffee-table'] { --u: min(100vw / 390, max(100svh / 794, 1px)); --h: 794; --w: 390; }
+  [data-at='coffee-table'] { --u: min(100vw / 390, 100dvh / 794); --h: 794; --w: 390; }
   [data-at='coffee-table'] .sign-bench { --x: 124; --y: 34; }
   [data-at='coffee-table'] .sign-recipe { --x: 212; --y: 34; }
   [data-at='coffee-table'] .sign-fridge { left: 32px; --y: 200; }
@@ -221,6 +222,13 @@ header :is(a, button) { pointer-events: auto; }
   .area:has(form :focus) .room-entry { visibility: hidden; }
   /* the letter gone, its place on the wall goes to the note */
   .area:has([data-phase='sent']) .sign-pantry { --y: 344; }
+}
+/* the coffee table's painting on a low upright screen, as in coffee.css */
+@media (min-aspect-ratio: 52/100) and (max-aspect-ratio: 95/100) and (max-height: 760px) {
+  [data-at='coffee-table'] { --u: min(100vw / 390, 100dvh / 684); --h: 684; }
+  [data-at='coffee-table'] .sign-fridge { --y: 112; }
+  [data-at='coffee-table'] .sign-pantry { --y: 104; }
+  .area:has([data-phase='sent']) .sign-pantry { --y: 290; }
 }
 @media (min-aspect-ratio: 95/100) and (max-width: 1199px) {
   .signs, .room-entry { --d: 56px; }

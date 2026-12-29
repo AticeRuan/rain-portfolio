@@ -65,8 +65,9 @@ function settle(m, name, [dx, dy], post) {
   }
   hold()
   if (post && x > m.post.left - w / 2 && x < m.post.right + w / 2 && y < m.post.bottom + 26) {
-    if (m.post.right + w < m.wide) x = m.post.right + w / 2
-    else y = m.post.bottom + 26
+    // to the nearer side of it, or on a phone below it
+    if (m.post.right - m.post.left > m.wide * 0.8) y = m.post.bottom + 26
+    else x = x < (m.post.left + m.post.right) / 2 ? m.post.left - w / 2 : m.post.right + w / 2
     hold()
   }
   return [x - x0, y - y0]
@@ -95,8 +96,8 @@ function reach(m, moved, jug, cup) {
 const Paint = ({ name, className }) => <img src={art(name)} alt="" draggable={false} className={className} />
 
 // Tea for two: the cups (and the pot and the jug) move about the table, and
-// the pot and the jug pour. `post`: the envelope is on the table, and all but
-// the visitor's cup are out of reach behind it.
+// the pot and the jug pour. `post`: the envelope is on the table; on a phone
+// the pot and Rain's cup are then out of reach behind it.
 export default function TeaThings({ post }) {
   const root = useRef(null)
   const size = useRef(null)
@@ -104,6 +105,7 @@ export default function TeaThings({ post }) {
   const dragged = useRef(false)
   const timers = useRef([])
   const next = useRef('cup-you')
+  const [upright, setUpright] = useState(false)
   const [moved, setMoved] = useState(HOME)
   const [cups, setCups] = useState(FIRST)
   const [held, setHeld] = useState(null)
@@ -113,7 +115,9 @@ export default function TeaThings({ post }) {
   useEffect(() => {
     read()
     const upright = window.matchMedia('(max-aspect-ratio: 95/100)')
+    setUpright(upright.matches)
     const turned = () => {
+      setUpright(upright.matches)
       read()
       setMoved(HOME)
     }
@@ -204,7 +208,7 @@ export default function TeaThings({ post }) {
             data-pour={mine ? mine.step : undefined}
             data-steam-from={name === 'cup-you' ? '' : undefined}
             aria-label={thing.label}
-            inert={post && name !== 'cup-you'}
+            inert={post && upright && (name === 'teapot' || name === 'cup-rain')}
             style={{ '--dx': dx, '--dy': dy, '--depth': depthOf(size.current, dy) }}
             onPointerDown={down(name)}
             onPointerMove={drift}

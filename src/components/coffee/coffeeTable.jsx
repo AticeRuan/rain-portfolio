@@ -7,6 +7,8 @@ import Drawing from '@/components/gouache/drawing'
 import { LightOnWall } from '@/components/room/wallLight'
 import { checkLetter, LONGEST } from '@/lib/letters/check'
 import TeaThings from './teaThings'
+import { coffeeUnit } from './unit'
+import useWriting from './useWriting'
 import './coffee.css'
 
 const art = (name) => `/paint/coffee/${name}.webp`
@@ -19,12 +21,14 @@ const Layer = ({ name, className = '' }) => (
   <img src={art(name)} alt="" draggable={false} className={`ct-${name} ${className}`} />
 )
 
-// The room's light on this wall. Its drawn shapes fall between the letter and
-// the portrait, or on a phone beside the portrait.
-const lightPlace = (W, H) =>
-  W < H * 1.6
-    ? { x: W * 0.02, y: H * 0.22, w: W * 0.6, h: H * 0.74, spot: { x: W * 0.74, y: H * 0.42, side: Math.min(W * 0.36, H * 0.5) } }
-    : { x: W * 0.04, y: H * 0.06, w: W * 0.48, h: H * 0.84, spot: { x: W * 0.6, y: H * 0.55, side: H * 0.62 } }
+// The room's light on this wall. As in the room, it falls where the portrait
+// hangs (Rain's wish), so it goes by the painting's units, from the middle of
+// the wall's foot. The drawn shapes come out a little to the portrait's right.
+const lightPlace = (W, H) => {
+  const { tall, u, cut } = coffeeUnit(window.innerWidth, window.innerHeight)
+  if (!tall) return { x: W / 2 - 660 * u, y: H - 392 * u, w: 640 * u, h: 368 * u, spot: { x: W / 2 - 370 * u, y: H - 190 * u, side: 330 * u } }
+  return { x: W / 2 - 170 * u, y: H - (cut ? 196 : 250) * u, w: 250 * u, h: (cut ? 190 : 236) * u, spot: { x: W / 2 + 20 * u, y: H - 105 * u, side: 170 * u } }
+}
 
 const TROUBLE = {
   message: 'There is nothing in the letter yet.',
@@ -62,6 +66,8 @@ export default function CoffeeTable() {
   const [chirp, setChirp] = useState(false)
   const posted = useRef({}) // the last letter tried, so that it is kept only once
   const note = useRef(null)
+  const scene = useRef(null)
+  useWriting(scene)
   const timer = useRef(0)
 
   useEffect(() => {
@@ -115,9 +121,20 @@ export default function CoffeeTable() {
   const locked = phase !== 'open'
 
   return (
-    <div className="coffee-scene" data-phase={phase}>
+    <div ref={scene} className="coffee-scene" data-phase={phase}>
       <div className="ct-wall">
         <LightOnWall place={lightPlace} />
+        {/* the sheep's portrait; its words reach out of the frame */}
+        <div className="ct-portrait">
+          <Layer name="frame-back" />
+          <Drawing name="sheep" className="ct-sheep" />
+          <Layer name="frame" />
+          <Drawing name="sheep" className="ct-sheep ct-sheep-words" />
+        </div>
+        {/* the same light, over the portrait */}
+        <div className="ct-lit">
+          <LightOnWall place={lightPlace} />
+        </div>
       </div>
       <div className="ct-floor" />
       <div className="ct-stage">
@@ -126,13 +143,6 @@ export default function CoffeeTable() {
           <div className="ct-chair">
             <Layer name="chair-back" />
             <Layer name="chair-front" />
-          </div>
-          {/* the sheep's portrait; its words reach out of the frame */}
-          <div className="ct-portrait">
-            <Layer name="frame-back" />
-            <Drawing name="sheep" className="ct-sheep" />
-            <Layer name="frame" />
-            <Drawing name="sheep" className="ct-sheep ct-sheep-words" />
           </div>
           <div className="ct-title">
             <h1 aria-label="Say Hello!">
