@@ -57,21 +57,21 @@
 .room-word {
   position:absolute;width:max-content;translate:-50% -50%;pointer-events:none;
   text-align:center;line-height:1.02;white-space:nowrap;color:var(--tone);mix-blend-mode:multiply;
-  transition:color .2s,text-shadow .2s;
+  opacity:.62;transition:color .2s,opacity .2s,text-shadow .2s;
 }
 .room-word-fridge {--tone:#5f9fa8;--edge:#0e5f66;width:min-content;white-space:normal;rotate:-3deg}
 .room-word-bench {--tone:#5a9b94;--edge:#246a5f}
 .room-word-pantry {--tone:#a07a62;--edge:#6b3f1c}
 .room-word-coffee-table {--tone:#a07a62;--edge:#6b3f1c;transform:skewX(-14deg) scaleY(.74)}
 .room-word[data-lit='true'] {
-  color:#fffef4;mix-blend-mode:normal;
-  text-shadow:0 0 .06em var(--edge),0 0 .1em var(--edge),0 .04em .1em var(--edge),0 0 .45em #fff6c0,0 0 .8em #fff6c0;
+  color:#fff;opacity:1;mix-blend-mode:normal;
+  text-shadow:0 0 .07em var(--edge),0 .04em .1em var(--edge),0 0 .3em #fffbe0,0 0 .6em #fff3a8,0 0 1em #fff3a8,0 0 1.6em #ffe98a;
 }
-.room-pointer {color:#80500f;transition:color .2s,filter .2s}
+.room-pointer {color:#80500f;opacity:.7;transition:color .2s,opacity .2s,filter .2s}
 .room-pointer > span {position:absolute;translate:-100% -50%;line-height:1.1;padding:.3em 0}
 .room-pointer svg {position:absolute;left:0;top:0;overflow:visible}
 .room-pointer path {fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
-.room-pointer[data-lit='true'] {color:#fffef4;filter:drop-shadow(0 0 1px #6b3f0a) drop-shadow(0 0 1px #6b3f0a) drop-shadow(0 1px 1.5px #6b3f0a) drop-shadow(0 0 5px #fff6c0)}
+.room-pointer[data-lit='true'] {color:#fff;opacity:1;filter:drop-shadow(0 0 1px #6b3f0a) drop-shadow(0 1px 1px #6b3f0a) drop-shadow(0 0 4px #fffbe0) drop-shadow(0 0 9px #fff3a8)}
 @media(prefers-reduced-motion:reduce){.room-layer{transition:none!important}.room-button:hover{transform:none}}
 
 /* Over both scenes, and taking every touch while one is swapped for the other.

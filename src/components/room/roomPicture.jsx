@@ -13,10 +13,10 @@ export const pages = { bench: 'Home page', pantry: 'Portfolio', fridge: 'Social 
 // Where that is painted on the piece: the middle of the words in shares of the
 // piece's box, and their size in shares of its width.
 const words = {
-  fridge: { at: [0.44, 0.735], size: 0.205 },
-  bench: { at: [0.475, 0.69], size: 0.088 },
+  fridge: { at: [0.44, 0.735], size: 0.15 },
+  bench: { at: [0.475, 0.69], size: 0.056 },
   pantry: { at: [0.45, 0.042], size: 0.13 },
-  'coffee-table': { at: [0.29, 0.36], size: 0.105 },
+  'coffee-table': { at: [0.31, 0.36], size: 0.076 },
 }
 // The book is too small for that: its word stands on the wall, and an arrow with
 // a loop in it points at the book. In the room's units, from the book's corner;
@@ -143,7 +143,7 @@ export default function RoomPicture({ width, height, full, target, instant, away
                   <svg style={{ width: unit, height: unit }} viewBox="0 0 1 1" aria-hidden="true">
                     <path d={pointer[mode].arrow} style={{ strokeWidth: Math.max(4, 2 / unit) }} />
                   </svg>
-                  <span style={{ left: pointer[mode].at[0] * unit, top: pointer[mode].at[1] * unit, fontSize: Math.max(16, 24 * unit) }}>{pages[id]}</span>
+                  <span style={{ left: pointer[mode].at[0] * unit, top: pointer[mode].at[1] * unit, fontSize: Math.max(15, 20 * unit) }}>{pages[id]}</span>
                 </span>
               )}
               {words[id] && (
