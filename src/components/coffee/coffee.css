@@ -214,10 +214,10 @@ html:has(.coffee-scene) { overflow: hidden; overscroll-behavior: none; }
   .ct-thing-cup-you { --iw: 108; --x: 92; --y: 752; }
   .ct-thing-milk-jug { --iw: 56; --x: 188; --y: 746; }
   .ct-thing-cup-rain { --iw: 96; --x: 290; --y: 616; }
-  .ct-sent { left: calc(196 * var(--u)); width: calc(184 * var(--u)); top: calc(92 * var(--u)); font-size: calc(14.5 * var(--u)); }
+  .ct-sent { left: calc(196 * var(--u)); width: calc(184 * var(--u)); top: calc(106 * var(--u)); font-size: calc(14.5 * var(--u)); }
   .ct-sent strong { font-size: calc(32 * var(--u)); }
   .ct-sent { left: calc(208 * var(--u)); width: calc(174 * var(--u)); }
-  .ct-foot { left: 0; right: 0; padding: 0 66px 0 8px; text-align: center; white-space: nowrap; font-size: min(11px, 2.7vw); bottom: 2px; }
+  .ct-foot { left: 0; right: 0; padding: 0 82px 0 8px; text-align: center; white-space: nowrap; font-size: min(11px, 2.7vw); bottom: 2px; }
 }
 
 /* ---- low windows: the letter begins higher up, so there is room to write */
@@ -235,9 +235,9 @@ html:has(.coffee-scene) { overflow: hidden; overscroll-behavior: none; }
 /* low upright ones (a phone with its browser's bars): the top of the painting
    is cut off, and what hangs on the wall moves together */
 @media (min-aspect-ratio: 52/100) and (max-aspect-ratio: 95/100) and (max-height: 760px) {
-  .coffee-scene { --u: min(100vw / 390, 100dvh / 684); --h: 684; --cut: 110; --ground: 202; --letter-top: 268; --letter-in: 284; --kiwi-in: 246; --drop: 200; --px: 62; --py: 173; --pw: 102; }
-  .ct-kiwi { left: calc(214 * var(--u)); top: calc(200 * var(--u)); width: calc(112 * var(--u)); }
-  .ct-sent { left: calc(176 * var(--u)); width: calc(206 * var(--u)); top: calc(186 * var(--u)); font-size: max(13px, 14.5 * var(--u)); }
+  .coffee-scene { --u: min(100vw / 390, 100dvh / 684); --h: 684; --cut: 110; --ground: 202; --letter-top: 268; --letter-in: 284; --kiwi-in: 246; --drop: 200; --px: 62; --py: 180; --pw: 94; }
+  .ct-kiwi { left: calc(202 * var(--u)); top: calc(200 * var(--u)); width: calc(112 * var(--u)); }
+  .ct-sent { left: calc(176 * var(--u)); width: calc(206 * var(--u)); top: calc(234 * var(--u)); font-size: max(13px, 14.5 * var(--u)); }
   .ct-sent strong { font-size: calc(28 * var(--u)); }
   .ct-sent p { margin: 0.2em auto 0.5em; }
 }

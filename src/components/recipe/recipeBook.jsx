@@ -307,7 +307,11 @@ export default function RecipeBook() {
           ))}
         </nav>
       </div>
-      <a className="recipe-pdf room-button" href="/resume/download" download="Rain_Ruan_Resume.pdf">Download PDF</a>
+      <a className="recipe-pdf room-button" href="/resume/download" download="Rain_Ruan_Resume.pdf" aria-label="Download PDF">
+        {/* on a phone the word is an arrow */}
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.6C10.2 6.4 9.9 9.6 10 12.9M5.6 8.9C7 10.2 8.6 11.6 10 13.1C11.5 11.6 12.9 10.3 14.4 8.8M3.2 13.6C3.1 15 3.2 16.2 3.3 17.2C7.8 17.4 12.3 17.4 16.7 17.1C16.9 16 16.9 14.8 16.8 13.6" /></svg>
+        <span>Download </span>PDF
+      </a>
     </main>
       {/* outside the page's own layers: on phones it lies over the menu bar */}
       <RoomDoor from="recipe" />

@@ -168,5 +168,5 @@ body:has(.pantry-detail) :is(.room-entry,.signs){visibility:hidden}
 /* a drawing of Rain's, on the floor before the drawers, clear of the shelf's
    packages and of the buttons in the middle */
 .pantry-stand .pantry-doodle{position:absolute;z-index:50;left:var(--edge);bottom:calc(var(--before)*-1);height:max(52px,calc((var(--base) + var(--before))*1.02));aspect-ratio:520/724}
-/* on a phone larger, on the floor between the buttons */
-.pantry-stand .pantry-doodle[data-tall]{left:calc(50% + 62px);bottom:-42px;width:min(78px,50vw - 126px);height:auto}
+/* on a phone larger, on the floor at the left of the buttons */
+.pantry-stand .pantry-doodle[data-tall]{left:14px;bottom:-42px;width:min(72px,19vw);height:auto}

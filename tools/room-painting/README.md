@@ -98,9 +98,10 @@ that were in the menu are on the fridge.
 
 They stand in one line, always in the same order (Rain's wish; the tails show the
 way, so the places need not). On a wide screen that is a row at the top, at the
-same place on every page. On a phone: at the top at home, up the right side on
-the fridge and beside the letter on the coffee table, at the bottom under the
-book and the cupboard. On the home page, once the story begins, the row
+same place on every page. On a phone it is
+the bar, between the logo and the speaker, again on every page; the doodles'
+pouch hangs under the speaker there, and the way to the whole kitchen stays low
+at the right, off the corner. On the home page, once the story begins, the row
 draws back half over the top edge, half see-through, and a disc comes out for a
 pointer, the keyboard or a first tap; on a computer a puff of smoke comes from
 one of them now and then (`data-aside`, `data-out` in `signs.jsx`). On the other

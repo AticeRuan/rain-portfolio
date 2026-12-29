@@ -27,6 +27,12 @@ body:has(.recipe) {
   text-decoration: none;
 }
 
+.recipe-pdf svg { display: none; }
+@media (max-aspect-ratio: 95/100) {
+  .recipe-pdf span { display: none; }
+  .recipe-pdf svg { display: inline-block; width: 1.15em; height: 1.15em; margin: -0.2em 0.3em 0 0; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+}
+
 /* the wall behind the book */
 .recipe-wall {
   position: absolute;
@@ -636,11 +642,12 @@ body:has(.recipe) {
 .recipe.single .tabs {
   position: absolute;
   display: flex;
-  /* over the discs at the bottom (room/signs.css) */
+  /* on a line with the disc at the right (room/signs.css) */
+  --disc: 82px;
   gap: 6px;
   left: var(--bx);
-  width: var(--PW);
-  top: calc(100svh - 109px);
+  width: calc(100% - var(--bx) - max(var(--bx), var(--disc)));
+  top: calc(100svh - 70px);
 }
 .recipe.single .tab {
   position: static;
@@ -649,7 +656,7 @@ body:has(.recipe) {
   width: auto;
   height: 44px;
   font-size: 14px;
-  padding: 0 6px;
+  padding: 0 1px;
 }
 @media (prefers-reduced-motion: reduce) { .recipe *, .recipe .shade::before { transition: none !important; } }
 /* short, wide screens: the picture beside the words */
@@ -671,20 +678,21 @@ body:has(.recipe) {
 .recipe.short .copy {
   line-height: 1.42;
 }
-/* a phone: in the bar */
+/* a phone: small, under the logo */
 @media (max-aspect-ratio: 95/100) {
   .recipe .recipe-pdf {
-    top: 0.95rem;
-    left: calc(5rem + env(safe-area-inset-left));
+    top: 60px;
+    left: calc(13px + env(safe-area-inset-left));
   }
 }
 @media (max-aspect-ratio: 95/100) and (min-width: 768px) {
   .recipe .recipe-pdf {
-    top: 1.3rem;
-    left: calc(11rem + env(safe-area-inset-left));
+    top: 74px;
+    left: calc(2.4rem + env(safe-area-inset-left));
   }
   .recipe.single .tabs {
-    top: calc(100svh - 119px);
+    --disc: 100px;
+    top: calc(100svh - 80px);
   }
 }
 /* a phone's page is just tall enough for its words */

@@ -143,48 +143,27 @@ header :is(a, button) { pointer-events: auto; }
 @media (min-aspect-ratio: 95/100) and (max-height: 760px) { :is(.signs, .room-entry) { --d: 50px; --row: 36px; } }
 @media (min-aspect-ratio: 95/100) and (max-width: 899px) and (max-height: 760px) { :is(.signs, .room-entry) { --d: 46px; } }
 
-/* ---- a phone: smaller, without names, in one line where the page's picture
-   leaves room for it */
+/* ---- a phone: smaller, without names, in the bar between the logo and the
+   speaker, at the same place on every page (Rain's wish) */
 @media (max-aspect-ratio: 95/100) {
-  .signs.signs { --d: 46px; }
-  /* in the corner, a little larger than the others (Rain's wish) */
-  .room-entry.room-entry { --d: 56px; }
+  .signs.signs { --d: 46px; --row: 32px; --step: max(14vw, 47px); }
+  .signs .sign { --x: calc(48vw + (var(--n) - 1.5) * var(--step)); --way: var(--tall); }
   .sign-words, .sign-say { display: none; }
-  .sign { --way: var(--tall); }
-  .signs { --edge: calc(10px + var(--d) / 2); --step: calc(var(--d) + 9px); }
-  /* the copyright line ends before the disc in the corner, and at home
-     begins after the button back to the top */
-  .area .gouache-floor { padding-left: 8px; padding-right: 68px; }
+  /* the way to the whole kitchen: low at the right but off the corner, a little
+     larger, and lifted off the painting it lies on */
+  .room-entry.room-entry { --d: 56px; --off: 18px; right: calc(var(--off) + env(safe-area-inset-right)); top: calc(100svh - var(--off) - 2px - var(--d)); }
+  .room-entry .sign-cut { filter: drop-shadow(0 0 1px #17352eb0) drop-shadow(1px 4px 5px #3c260c80); }
+  .area:has([data-aside='true']) .room-entry:not(:focus-visible) { translate: calc(var(--off) + var(--d) * .45) 0; }
+  /* the copyright line ends before it, and at home begins after the button
+     back to the top */
+  .area .gouache-floor { padding-left: 8px; padding-right: 82px; }
   .area:has([data-at='bench']) .gouache-floor { padding-left: 60px; }
-
-  /* home: between the logo and the speaker */
-  [data-at='bench'] { --row: 32px; --step: max(14vw, 47px); }
-  [data-at='bench'] .sign { --x: calc(48vw + (var(--n) - 1.5) * var(--step)); }
-  .area:has([data-aside='true']) .room-entry:not(:focus-visible) { translate: calc(8px + var(--d) * .45) 0; }
-
-  /* the book and the cupboard: a row at the bottom, from the left */
-  :is([data-at='recipe'], [data-at='pantry']) .sign { --x: calc(var(--edge) + var(--n) * (var(--d) + 6px)); --y: calc(100svh - var(--edge)); }
-
-  /* the fridge: up its side from the disc in the corner */
-  [data-at='fridge'] .sign { --x: calc(100% - var(--edge)); --y: calc(100svh - var(--edge) - (4 - var(--n)) * var(--step)); }
-
-  /* the coffee table: down the letter's side. The painting is laid out from the
-     bottom, in the unit of coffee.css. */
-  [data-at='coffee-table'] { --u: min(100vw / 390, 100dvh / 794); --mid: 422; }
-  [data-at='coffee-table'] .sign { --x: calc(100% - var(--edge) + 1px); --y: calc(100dvh - var(--mid) * var(--u) + (var(--n) - 1.5) * var(--step)); }
-  /* the letter gone, further down: clear of the note */
-  .area:has([data-phase='sent']) .signs { --mid: 320; }
   /* it would lie on the letter when the keyboard is up */
   .area:has(form :focus) .room-entry { visibility: hidden; }
 }
-/* the coffee table's painting on a low upright screen, as in coffee.css */
-@media (min-aspect-ratio: 52/100) and (max-aspect-ratio: 95/100) and (max-height: 760px) {
-  [data-at='coffee-table'] { --u: min(100vw / 390, 100dvh / 684); }
-}
 @media (max-aspect-ratio: 95/100) and (min-width: 768px) {
-  .signs.signs { --d: 58px; }
-  .room-entry.room-entry { --d: 66px; }
-  [data-at='bench'] { --row: 41px; --step: 84px; }
+  .signs.signs { --d: 58px; --row: 41px; --step: 84px; }
+  .room-entry.room-entry { --d: 66px; --off: 23px; }
 }
 /* a phone on its side: only the way to the whole kitchen */
 @media (max-height: 480px) and (min-aspect-ratio: 95/100) { .signs, .sign-words, .sign-say { display: none; } .room-entry { --d: 46px; } }

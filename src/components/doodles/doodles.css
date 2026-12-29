@@ -113,14 +113,13 @@ body:has(.room-overlay:not(.room-staged)) .doodle-bag { z-index: 152; }
   .bag-plus { top: calc(100% - 4px); right: auto; left: 10px; }
   .bag-bar { height: 6px; }
 }
-@media (max-aspect-ratio: 95/100) {
-  /* the home page's row of discs fills the top: just under it, and under the
-     speaker once the story begins, clear of its titles */
-  body:has([data-aside='true']) .doodle-bag { top: 50px; right: 8px; }
+/* on a phone the row of discs fills the top: the bag hangs under the speaker,
+   and during the home page's opening, where "Sound on?" is, under the discs */
+@media (max-aspect-ratio: 95/100) and (max-width: 767px) {
+  .doodle-bag.doodle-bag { top: 55px; right: calc(8px + env(safe-area-inset-right)); }
   body:has([data-at='bench']):not(:has([data-aside='true'])) .doodle-bag { top: 62px; right: calc(50vw - 47px); }
-}
-@media (max-aspect-ratio: 95/100) and (min-width: 768px) {
-  body:has([data-at='bench']):not(:has([data-aside='true'])) .doodle-bag { top: 80px; }
+  .doodle-bag .doodle-album { top: 108px; max-height: calc(100svh - 124px); }
+  body:has(.doodle-bag:not([data-hidden])):not(:has([data-at='bench'])) .sound-hint { display: none; }
 }
 /* the narrowest phones */
 @media (max-width: 379px) {
