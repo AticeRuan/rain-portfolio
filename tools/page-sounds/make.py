@@ -99,6 +99,25 @@ def collect(notes=(360, 470, 610), step=0.075):
     return fade(lay(end + 0.24, *[(i * step, 0.75 + 0.25 * i / len(notes), blob(f, f * 1.5, 0.15)) for i, f in enumerate(notes)], (end, 0.75, cloth)))
 
 
+def star_chime():
+    """Everything is found: a wind chime swept upwards, then stars that go on
+    twinkling. In C and a little flat, like the song that starts with it."""
+    r = np.random.default_rng(8)
+    scale = [0, 2, 4, 7, 9]  # C D E G A: no two of them quarrel
+    c6 = 440 * 2 ** ((15 - 0.15) / 12)
+
+    def star(step, long=1.0):
+        f = c6 * 2 ** ((step // 5 * 12 + scale[step % 5]) / 12)
+        beat = f + 1.6  # two thin bars never agree quite: that is the shimmer
+        tau = long * 0.62 * (c6 / f) ** 0.45
+        return ring(2.4, [(f, 0.6, tau), (beat, 0.4, tau * 0.9), (f * 2.76, 0.16, tau * 0.3), (f * 5.4, 0.05, tau * 0.1)], 0.001)
+
+    sweep = [(0.055 * i + 0.012 * r.random(), 0.45 + 0.04 * i, star(i)) for i in range(11)]
+    late = [(0.75 + 0.155 * i + 0.09 * r.random(), 0.5 * 0.86 ** i * (0.6 + 0.4 * r.random()), star(int(r.integers(5, 14)))) for i in range(12)]
+    last = [(0.62, 0.8, star(10, 1.5)), (0.62, 0.5, star(7, 1.5))]
+    return fade(lay(3.9, *sweep, *last, *late), 0.001, 0.9)
+
+
 # ---- coming in --------------------------------------------------------------
 def enter_home():
     """A wooden spoon, knocked off twice on the rim of the pot."""
@@ -300,7 +319,7 @@ def loudest(y):
 # long: softer.
 SOUNDS = {
     'tap': (tap, -20.5), 'say': (say, -17.5), 'collect': (collect, -15.5),
-    'all-found': (lambda: collect((300, 360, 430, 520, 620, 750), 0.1), -15.5),
+    'all-found': (star_chime, -16.5),
     'enter-home': (enter_home, -16.5), 'enter-room': (enter_room, -18.5), 'enter-fridge': (enter_fridge, -15.5),
     'enter-pantry': (enter_pantry, -16), 'enter-coffee': (enter_coffee, -16.5),
     'book-open': (book_open, -15.5), 'page-turn': (page_turn, -16.5), 'page-riffle': (page_riffle, -17.5),

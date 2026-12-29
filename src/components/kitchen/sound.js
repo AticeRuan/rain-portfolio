@@ -7,6 +7,7 @@ import { cue } from './timeline.js'
 // with a breath of steam, and the home page's story adds its own short sounds.
 const assets = {
   music: 'rains-ukulele-strumming',
+  'music-found': 'brainstorming', // once every doodle is in the bag
   whoosh: 'steam-whoosh',
   pencil: 'kitchen-pencil',
   peel: 'kitchen-peel',
@@ -17,12 +18,12 @@ const assets = {
   simmer: 'kitchen-soup-1.5s',
   pour: 'tea-pour',
 }
-const everywhere = ['music', 'whoosh']
+const everywhere = ['music', 'music-found', 'whoosh']
 const story = Object.keys(assets).filter((name) => !everywhere.includes(name))
 // Set by measurement, not by ear: the loudest tenth of a second of each short
 // sound comes out equal (about -16 LUFS). What lasts longer is softer: the
 // motor, the pouring and the steam. The music keeps one level throughout.
-const loudness = { music: 0.25, whoosh: 0.8, pencil: 1.26, peel: 0.86, pop: 1, plop: 1.22, sprinkle: 0.84, motor: 0.76, simmer: 2.7, pour: 0.85 }
+const loudness = { music: 0.25, 'music-found': 0.33, whoosh: 0.8, pencil: 1.26, peel: 0.86, pop: 1, plop: 1.22, sprinkle: 0.84, motor: 0.76, simmer: 2.7, pour: 0.85 }
 const FULL = 0.77 // a browser's limiter adds 2.3 dB of its own; this takes it off again
 const UNDER = 0.7 // the music makes this much room while something else sounds
 const POUR_AGAIN = 20 // seconds between two pourings, for whoever stays at the tea
@@ -31,6 +32,7 @@ let ctx = null
 let master = null
 let tune = null
 let song = 'music'
+let next = null // a song that may be wanted soon
 let on = false
 let roomPaused = false
 let whooshEnds = 0
@@ -93,7 +95,7 @@ export function toggle() {
   if (on) {
     start()
     ctx.resume().catch(() => {})
-    load([song, 'whoosh'])
+    load([song, 'whoosh', ...(next ? [next] : [])])
   }
   master.gain.cancelScheduledValues(ctx.currentTime)
   master.gain.setTargetAtTime(on ? FULL : 0, ctx.currentTime, 0.04)
@@ -109,15 +111,21 @@ export function restartMusic() {
   tune = sounding(song, { loop: true, fadeIn: 0.7 })
 }
 
-// Another tune from here on, on every page; the one before fades out under it.
-// Until that one's recording is among the assets, nothing changes.
+// Fetches a song ahead, so that it can start the moment it is wanted.
+export function prepareMusic(name) {
+  next = name
+  if (on) load([name])
+}
+
+// Another tune from here on, on every page. It starts at once, while the one
+// before fades out.
 export function setMusic(name) {
-  if (!assets[name] || name === song) return
+  if (name === song) return
   song = name
   if (!ctx) return
-  tune?.stop(1.5)
+  tune?.stop(0.9)
   tune = null
-  if (ready(song)) tune = sounding(song, { loop: true, fadeIn: 1.5 })
+  if (ready(song)) tune = sounding(song, { loop: true, fadeIn: 0.1 })
   else if (on) load([song])
 }
 

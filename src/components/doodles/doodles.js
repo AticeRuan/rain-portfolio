@@ -5,7 +5,7 @@ export const doodles = [
   // the kitchen (home)
   { id: 'cactus-juggler', name: 'Juggling cactus', says: 'Rain doodled me. The juggling was my idea.' }, // the opening
   { id: 'cactus-guitar', name: 'Cactus with a ukulele', says: 'The kitchen owner doodled me mid-song. I never stopped.' }, // the opening
-  { id: 'mask-framed', name: 'Painted mask', says: 'Painted by Rain and her son. Now I get to watch over their little corner of the internet.' }, // on the wall at home
+  { id: 'mask-framed', name: 'Painted mask', says: 'Painted by Rain with her boy. Now I get to watch over their little corner of the internet.' }, // on the wall at home
   { id: 'strawberry', name: 'Strawberries', says: 'Berry pleased to meet you! I grew from the kitchen owner’s pen.' }, // under the watering can
   { id: 'cactus-sombrero', name: 'Cactus in a sombrero', says: 'A little prickly, but excellent company. The boss around here doodled me.' }, // in the band
   { id: 'campervan', name: 'Campervan', says: 'Rain doodled me because she loves travelling. I’m always ready for the next adventure, even if I’ve never left this website.' }, // in the hills

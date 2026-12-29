@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExter
 import { usePathname } from 'next/navigation'
 import { brush } from '@/app/fonts'
 import { play } from '../kitchen/effects'
-import { setMusic } from '../kitchen/sound'
+import { prepareMusic, setMusic } from '../kitchen/sound'
 import Drawing from '../gouache/drawing'
 import { byId, doodles } from './doodles'
 import { stickers } from './stickers'
@@ -133,7 +133,9 @@ export default function DoodleBag() {
   const count = found.length
   const full = count === total
 
-  // once everything is found the site plays another tune
+  // once everything is found the site plays another tune, at once
+  const nearly = count >= total - 3
+  useEffect(() => { if (nearly) prepareMusic('music-found') }, [nearly])
   useEffect(() => setMusic(full ? 'music-found' : 'music'), [full])
 
   const hush = useCallback(() => setSaid(null), [])
@@ -198,7 +200,8 @@ export default function DoodleBag() {
         await wait(480)
       }
       keep()
-      play(special === 'all' ? 'all-found' : 'collect')
+      if (special === 'all') play('all-found', { over: true })
+      else play('collect')
       setLanding(null)
       setPlus((n) => n + 1)
       if (!special) return

@@ -37,8 +37,9 @@ function load() {
 }
 
 // `after`: seconds from now. `gap`: how soon the same sound may come again; it
-// then takes the place of the one before, so nothing piles up.
-export function play(name, { rate = 1, level = 1, after = 0, gap } = {}) {
+// then takes the place of the one before, so nothing piles up. `over`: it sounds
+// together with the music, in tune with it and without making it step back.
+export function play(name, { rate = 1, level = 1, after = 0, gap, over = false } = {}) {
   const buffer = buffers[name]
   if (!heard() || typeof buffer !== 'object') return null
   gap ??= Math.min(0.3, buffer.duration * 0.6)
@@ -55,7 +56,7 @@ export function play(name, { rate = 1, level = 1, after = 0, gap } = {}) {
   const gain = ctx.createGain()
   source.buffer = buffer
   // never exactly the same twice
-  source.playbackRate.value = rate * (0.97 + Math.random() * 0.06)
+  source.playbackRate.value = rate * (over ? 1 : 0.97 + Math.random() * 0.06)
   gain.gain.value = level
   source.connect(gain).connect(master)
   source.start(start)
@@ -70,7 +71,7 @@ export function play(name, { rate = 1, level = 1, after = 0, gap } = {}) {
     },
   }
   sounding.push(one)
-  if (!after && buffer.duration > 0.45) makeRoom(buffer.duration - 0.1)
+  if (!after && !over && buffer.duration > 0.45) makeRoom(buffer.duration - 0.1)
   return one
 }
 
