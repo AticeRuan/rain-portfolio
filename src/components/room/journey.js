@@ -107,6 +107,7 @@ const reach = ([x, y], share) => {
 }
 const TURN = 0.34
 const LEAD = 200 // ms it moves before the steam shows
+const COVER = 480 // ms for the steam to cover: a turn is a quicker thing than a visit to the room
 const EARLY = 40 // ms before all is covered: no page is ever up sooner than that
 const LIFT = 620 // ms for the steam to lift, quicker than from the room
 
@@ -142,11 +143,11 @@ export async function turnTo(router, to, disc) {
   home?.toggleAttribute('data-arriving', true)
   const [dx, dy] = reach([-turn[0], -turn[1]], TURN)
   const sliding = things.map((el) =>
-    el.animate([{ translate: '0 0' }, { translate: `${dx}px ${dy}px` }], { duration: LEAD + roomMotion.cover, easing: awayEase, fill: 'forwards' })
+    el.animate([{ translate: '0 0' }, { translate: `${dx}px ${dy}px` }], { duration: LEAD + COVER, easing: awayEase, fill: 'forwards' })
   )
   await sleep(LEAD)
-  const steam = raiseSteam(at)
-  await Promise.race([steam.covered, sleep(roomMotion.cover - EARLY)])
+  const steam = raiseSteam(at, { cover: COVER })
+  await Promise.race([steam.covered, sleep(COVER - EARLY)])
   leaving = false
   root.toggleAttribute('data-turning', false)
   // still there only if the next page never comes

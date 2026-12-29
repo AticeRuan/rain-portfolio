@@ -36,7 +36,7 @@ export function billows(W, H, count = COUNT) {
 const done = (animations, ms) =>
   Promise.race([Promise.all(animations.map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, ms + 500))])
 
-export function raiseSteam([fromX, fromY], { low = false } = {}) {
+export function raiseSteam([fromX, fromY], { low = false, cover = roomMotion.cover } = {}) {
   whoosh({ low })
   const box = document.createElement('div')
   box.className = 'room-steam'
@@ -50,7 +50,6 @@ export function raiseSteam([fromX, fromY], { low = false } = {}) {
   const W = box.offsetWidth
   const H = box.offsetHeight
   const at = (x, y, spin, size) => `translate(${x - ART[0] / 2}px,${y - ART[1] / 2}px) rotate(${spin}deg) scale(${size})`
-  const { cover } = roomMotion
   const puffs = billows(W, H).map((puff, i) => {
     const el = document.createElement('img')
     el.src = steamArt[i % 3]
