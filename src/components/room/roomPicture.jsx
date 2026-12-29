@@ -10,13 +10,14 @@ import { landingOf, modeOf } from './scenes'
 export const names = { bench: 'Kitchen Bench', pantry: 'Pantry', fridge: 'Fridge', recipe: 'Recipe Book', 'coffee-table': 'Coffee Table' }
 // what each of them really is
 export const pages = { bench: 'Home page', pantry: 'Portfolio', fridge: 'Social links', recipe: 'Resume', 'coffee-table': 'Contact' }
-// Where that is painted on the piece: the middle of the words in shares of the
-// piece's box, and their size in shares of its width.
+// Where that is painted on the piece, towards its left (Rain's wish): where the
+// words start and their middle line, in shares of the piece's box, and their size
+// in shares of its width.
 const words = {
-  fridge: { at: [0.44, 0.735], size: 0.15 },
-  bench: { at: [0.475, 0.69], size: 0.056 },
-  pantry: { at: [0.45, 0.042], size: 0.13 },
-  'coffee-table': { at: [0.31, 0.36], size: 0.076 },
+  fridge: { at: [0.12, 0.735], size: 0.15 },
+  bench: { at: [0.06, 0.69], size: 0.056 },
+  pantry: { at: [0.09, 0.042], size: 0.13 },
+  'coffee-table': { at: [0.18, 0.36], size: 0.076 },
 }
 // The book is too small for that: its word stands on the wall, and an arrow with
 // a loop in it points at the book. In the room's units, from the book's corner;
