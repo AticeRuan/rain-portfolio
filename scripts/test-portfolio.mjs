@@ -3,6 +3,7 @@ import test from 'node:test'
 import { fillFor } from '../src/lib/portfolio/fills.js'
 import { labelSize, mainHue, paintLabel } from '../src/lib/portfolio/gouache.js'
 import { cleanProject, filmId, isPicture } from '../src/lib/portfolio/schema.js'
+import { cupboardLanding, fitCupboard, placeOf } from '../src/components/pantry/shelves.js'
 import { written } from '../src/lib/portfolio/written.js'
 
 const least = { title: 'A thing', desc: 'What it is.', category: 'development', img: '/assets/projects/hupcast.jpg' }
@@ -43,4 +44,22 @@ test('a label is painted, and the same picture always gives the same one', () =>
   }
   assert.equal(fillFor(null), 'navy')
   assert.notEqual(fillFor(212, ['blue', 'navy']), 'blue')
+})
+test('the shelves fit one screen, however many projects there are', () => {
+  for (const [W, H] of [[320, 568], [375, 667], [390, 664], [430, 932], [844, 390], [820, 1180], [1024, 768], [1280, 640], [1440, 900], [2560, 1300]]) {
+    for (const count of [1, 5, 21, 22, 60, 200]) {
+      const fit = fitCupboard(W, H, count)
+      const where = `${W}x${H}, ${count}`
+      assert.ok(fit.left >= 0 && fit.left + fit.width <= W + 1 && fit.top >= 60 && fit.top + fit.height <= H, where)
+      const seen = new Set()
+      for (let i = 0; i < count; i++) for (const kind of ['can', 'bag', 'box']) {
+        const { screen, x, y, width } = placeOf(fit, kind, i, count)
+        const left = x - screen * fit.step
+        assert.ok(width > 55 && left > 0 && left + width < fit.width && y > 0 && y < fit.height, where)
+        if (kind === 'can') seen.add(`${Math.round(x)} ${Math.round(y)}`)
+      }
+      assert.equal(seen.size, count, where)
+    }
+    assert.ok(cupboardLanding(W, H).y < 1)
+  }
 })

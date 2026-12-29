@@ -5,8 +5,8 @@ import { createPortal, flushSync } from 'react-dom'
 import { usePathname, useRouter } from 'next/navigation'
 import { brush } from '@/app/fonts'
 import RoomDoor from '@/components/room/roomDoor'
-import { PackageParts, canvas, slipSrc } from './package'
-import { fitCupboard, placeOf } from './shelves'
+import { PackageParts, slipSrc } from './package'
+import { canvas, fitCupboard, placeOf } from './shelves'
 import { putAway, takeOut } from './unpack'
 import ProjectPage from './projectPage'
 import { fills } from '@/lib/portfolio/fills'
@@ -50,21 +50,22 @@ function Shelves({ projects }) {
   const at = useCallback((name) => (el) => { parts.current[name] = el }, [])
   const list = useMemo(() => projects.filter((p) => only === 'all' || p.kind === only), [projects, only])
 
-  // ---- the cupboard, as large as the window allows
+  // ---- the cupboards, as large as one screen allows
   useBeforePaint(() => {
-    const { root, top } = parts.current
-    let width = 0
-    const measure = () => {
-      // a phone's bars sliding away change only the height
-      if (root.clientWidth === width && window.innerWidth < 768) return
-      width = root.clientWidth
-      const above = root.getBoundingClientRect().top + window.scrollY + top.offsetHeight
-      setFit(fitCupboard(width, window.innerHeight - above - 34, projects.length))
-    }
+    const { scene } = parts.current
+    const measure = () => setFit(fitCupboard(scene.clientWidth, scene.clientHeight, projects.length))
     measure()
-    window.addEventListener('resize', measure)
-    return () => window.removeEventListener('resize', measure)
+    const watch = new ResizeObserver(measure)
+    watch.observe(scene)
+    return () => watch.disconnect()
   }, [projects.length])
+  const screens = fit ? Math.max(1, Math.ceil(list.length / fit.per)) : 1
+  const [screen, setScreen] = useState(0)
+  const turn = (to, behavior) => parts.current.rail.scrollTo({ left: to * fit.step, behavior })
+  const show = (kind) => {
+    setOnly(kind)
+    turn(0, 'instant')
+  }
 
   // ---- out of the package and back in, following the address
   const state = useRef({ busy: false, held: null, wanted })
@@ -90,6 +91,11 @@ function Shelves({ projects }) {
         el.style.aspectRatio = canvas[project.kind].join('/')
         flushSync(() => { setShown(project); setHand(el) })
         s.held = { project, el, home: parts.current[`p-${project.id}`] }
+        // opened by its address, it may belong in a cupboard further on
+        if (s.first) {
+          const { rail } = parts.current
+          rail.scrollLeft = Number(s.held.home.dataset.screen) * rail.dataset.step
+        }
         await takeOut(s.held, parts.current, s.first)
       }
     } finally {
@@ -134,23 +140,35 @@ function Shelves({ projects }) {
   return (
     <div className="pantry" ref={at('root')} style={{ '--brush': brush.style.fontFamily }}>
       <div ref={at('scene')} className="pantry-scene">
-        <div ref={at('top')} className="pantry-top" data-scene-slide style={fit && !fit.tall ? { width: fit.width } : undefined}>
+        <div ref={at('top')} className="pantry-top" data-scene-slide style={fit ? { '--wide': `${fit.width}px` } : undefined}>
           <div>
             <h1 className={brush.className}>Pantry</h1>
             <p>Everything I&apos;ve made, kept on the shelf. Open one.</p>
           </div>
           <div className="pantry-kinds" role="group" aria-label="Show">
             {filters.map(({ kind, text, art }) => (
-              <button key={kind} type="button" aria-pressed={only === kind} onClick={() => setOnly(kind)}>
+              <button key={kind} type="button" aria-pressed={only === kind} onClick={() => show(kind)}>
                 {art && <img src={`/paint/pantry/${art}.webp`} alt="" />}
                 {text}
               </button>
             ))}
           </div>
         </div>
-        <div className="pantry-stand" data-scene-grow>
-          <div ref={at('cupboard')} className="pantry-cupboard" style={fit ? { width: fit.width, height: fit.height, left: fit.shift } : { visibility: 'hidden' }}>
-            <div className="pantry-wood" aria-hidden="true">{fit?.wood.map((style, i) => <div key={i} style={style} />)}</div>
+        <div className="pantry-ground" aria-hidden="true" style={fit ? { top: fit.top + fit.height - 24 } : undefined} />
+        <div className="pantry-stand" data-scene-grow style={fit ? { top: fit.top, height: fit.height, '--left': `${fit.left}px` } : { visibility: 'hidden' }}>
+          <div
+            ref={at('rail')}
+            className="pantry-rail"
+            data-step={fit?.step}
+            style={screens > 1 ? undefined : { overflow: 'visible' }}
+            onScroll={(e) => setScreen(Math.min(screens - 1, Math.round(e.currentTarget.scrollLeft / fit.step)))}
+          >
+          <div className="pantry-cupboard" style={fit ? { width: screens * fit.step - (fit.step - fit.width), height: fit.height } : undefined}>
+            {fit && Array.from({ length: screens }, (_, n) => (
+              <div key={n} className="pantry-wood" aria-hidden="true" style={{ width: fit.width, left: n * fit.step }}>
+                {fit.wood.map((style, i) => <div key={i} style={style} />)}
+              </div>
+            ))}
             {projects.map((project) => {
               const i = list.indexOf(project)
               const place = fit && i >= 0 ? placeOf(fit, project.kind, i, list.length) : null
@@ -164,6 +182,7 @@ function Shelves({ projects }) {
                   tabIndex={i < 0 ? -1 : undefined}
                   aria-hidden={i < 0 || undefined}
                   draggable={false}
+                  data-screen={place?.screen ?? 0}
                   style={{
                     aspectRatio: canvas[project.kind].join('/'),
                     ...(place && { width: place.width, transform: `translate(${place.x}px,${place.y}px)`, zIndex: i + 1 }),
@@ -179,6 +198,14 @@ function Shelves({ projects }) {
               )
             })}
           </div>
+          </div>
+          {screens > 1 && (
+            <div className="pantry-turn" role="group" aria-label="Cupboards" style={{ bottom: fit.base / 2 }}>
+              <button type="button" aria-label="Previous cupboard" disabled={screen === 0} onClick={() => turn(screen - 1, 'smooth')}>‹</button>
+              <span aria-live="polite">{screen + 1} / {screens}</span>
+              <button type="button" aria-label="Next cupboard" disabled={screen >= screens - 1} onClick={() => turn(screen + 1, 'smooth')}>›</button>
+            </div>
+          )}
         </div>
       </div>
       <RoomDoor from="pantry" />

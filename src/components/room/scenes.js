@@ -1,4 +1,5 @@
 import { closedBook } from '../recipe/place.js'
+import { cupboardLanding } from '../pantry/shelves.js'
 import { fridgeArt, fridgeLanding } from '../fridge/fridgeLayout.js'
 
 // Where each piece of the room leads, and where that page shows the piece.
@@ -38,8 +39,8 @@ const hungBook = (W, H) => {
 export const scenes = {
   pantry: {
     href: '/portfolio',
-    wide: { x: 0.5, y: 0.58, h: 0.78 },
-    tall: { x: 0.5, y: 0.62, w: 0.9 },
+    wide: cupboardLanding,
+    tall: cupboardLanding,
     art: ['cupboard-wide', 'cupboard-tall', 'can-lid', ...['red', 'orange', 'yellow', 'green', 'teal', 'blue', 'plum', 'pink', 'navy'].flatMap((colour) => [`can-fill-${colour}`, `bag-fill-${colour}`, `box-fill-${colour}`])].map((name) => `/paint/pantry/${name}.webp`),
   },
   fridge: {

@@ -208,8 +208,8 @@ header :is(a, button) { pointer-events: auto; }
   [data-at='recipe'] .sign-coffee-table { --x: calc(50% + 34px); --y: calc(100svh - 10px - var(--d) / 2); }
 
   [data-at='pantry'] .sign-bench { --x: calc(10px + var(--d) / 2); --y: calc(100svh - 10px - var(--d) / 2); }
-  [data-at='pantry'] .sign-recipe { --x: 30%; --y: var(--bar); }
-  [data-at='pantry'] .sign-fridge { --x: 36px; --y: 104px; }
+  [data-at='pantry'] .sign-fridge { --x: 29%; --y: var(--bar); }
+  [data-at='pantry'] .sign-recipe { --x: 47%; --y: var(--bar); }
   [data-at='pantry'] .sign-coffee-table { --x: calc(20px + var(--d) * 1.5); --y: calc(100svh - 10px - var(--d) / 2); }
 
   [data-at='coffee-table'] { --u: min(100vw / 390, max(100svh / 794, 1px)); --h: 794; --w: 390; }

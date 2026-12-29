@@ -1,10 +1,10 @@
 import { useId } from 'react'
 import { getImageProps } from 'next/image'
 import { brush } from '@/app/fonts'
+import { canvas } from './shelves'
 
 // One package, built from painted parts that share a canvas. On the shelf only
 // the outside is there; in the hand it also has an inside and its contents.
-export const canvas = { can: [260, 310], bag: [260, 340], box: [270, 340] }
 
 // the baseline of a name at height y, following the front it is printed on
 const line = {
