@@ -7,7 +7,8 @@ import { wayTo } from './roomLayout'
 import { names } from './roomPicture'
 import './signs.css'
 
-const order = ['fridge', 'bench', 'recipe', 'pantry', 'coffee-table']
+// from left to right as they stand in the room
+const order = ['fridge', 'bench', 'recipe', 'coffee-table', 'pantry']
 // what each of them really is, for the bubble
 const pages = { bench: 'Home', pantry: 'Portfolio', fridge: 'Social links', recipe: 'Resume', 'coffee-table': 'Contact' }
 const pictures = { bench: 'kitchen' }
@@ -49,10 +50,10 @@ const degrees = (from, to, mode) => {
 }
 const tails = (from, to) => ({ '--wide': degrees(from, to, 'wide'), '--tall': degrees(from, to, 'tall') })
 
-// Small paper bubbles that lead to the other scenes, each roughly on the side
-// where that place stands in the Room, its tail pointing there, and apart from
-// each other. A press turns the eye the way the tail points, straight to the other scene (turnTo in journey.js). Every scene has its own
-// arrangement in signs.css. On a phone their names are only read out.
+// Small paper bubbles that lead to the other scenes, in one line, each with its
+// tail pointing to where that place stands in the Room. A press turns the eye the
+// way the tail points, straight to the other scene (turnTo in journey.js). Where
+// the line is on each page: signs.css. On a phone their names are only read out.
 export default function Signs({ path }) {
   const router = useRouter()
   const here = sceneOf[path]
@@ -65,25 +66,17 @@ export default function Signs({ path }) {
     return () => clearTimeout(later)
   }, [router, here])
   const nav = useRef(null)
-  // On the home page the discs leave the row at the top once the story begins,
-  // and lie half behind the screen's edges.
+  // On the home page the row draws back over the top edge once the story begins.
   useEffect(() => {
     if (here !== 'bench') return
     const set = nav.current.dataset
-    let still
     const move = () => {
       set.aside = window.scrollY > window.innerHeight * 0.12
-      set.moving = true
       delete set.out
-      clearTimeout(still)
-      still = setTimeout(() => (set.moving = false), 260)
     }
     move()
     window.addEventListener('scroll', move, { passive: true })
-    return () => {
-      clearTimeout(still)
-      window.removeEventListener('scroll', move)
-    }
+    return () => window.removeEventListener('scroll', move)
   }, [here])
   if (!here) return null
   const go = (id, disc) => {

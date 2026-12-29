@@ -109,8 +109,14 @@ body:has(.pantry-detail) :is(.room-entry,.signs){visibility:hidden}
 
 @media(max-width:1300px){.pantry-kinds{gap:6px}.pantry-kinds button{padding:4px 10px;font-size:14px}}
 @media(max-width:900px){.pantry-top p{display:none}}
-/* a low window: all in one line with the logo */
-@media(min-aspect-ratio:95/100) and (max-height:480px),(min-aspect-ratio:95/100) and (min-width:1200px) and (max-height:760px){
+/* a low window: title and buttons on one line, close under the row of discs;
+   on a phone on its side all in one line with the logo */
+@media(min-aspect-ratio:95/100) and (min-width:1200px) and (min-height:481px) and (max-height:760px){
+  .pantry-top{top:70px;height:56px;padding:0;align-items:center}
+  .pantry-top p{display:none}
+  .pantry-top h1{font-size:36px}
+}
+@media(min-aspect-ratio:95/100) and (max-height:480px){
   .pantry-top{height:72px;width:auto;margin:0;left:172px;right:104px;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);align-items:center}
   .pantry-top p{display:none}
   .pantry-top h1{font-size:36px}
@@ -163,4 +169,4 @@ body:has(.pantry-detail) :is(.room-entry,.signs){visibility:hidden}
    packages and of the buttons in the middle */
 .pantry-stand .pantry-doodle{position:absolute;z-index:50;left:var(--edge);bottom:calc(var(--before)*-1);height:max(52px,calc((var(--base) + var(--before))*1.02));aspect-ratio:520/724}
 /* on a phone larger, on the floor between the buttons */
-.pantry-stand .pantry-doodle[data-tall]{left:calc(50% + 68px);bottom:-42px;width:min(78px,50vw - 126px);height:auto}
+.pantry-stand .pantry-doodle[data-tall]{left:calc(50% + 62px);bottom:-42px;width:min(78px,50vw - 126px);height:auto}

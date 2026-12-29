@@ -22,12 +22,12 @@ export function placeBook(W, H, open) {
   const short = !single && H < 760
   // a phone on its side: the book rises between the name and the speaker
   const between = !single && H <= 480 && W >= 768
-  const top = between ? 36 : menu(W) + (single ? 52 : discs(W, H) ? 46 : 26)
-  // The discs that lead elsewhere (signs.css) take their room first: two of them
-  // stand side by side, beside the book's foot on a wide screen, else under it.
-  const under = single ? (W < 768 ? 116 : 120) : discs(W, H) && W < 1200 ? 92 : Math.max(16, H * 0.035)
+  const top = between ? 36 : menu(W) + (single ? 36 : discs(W, H) ? 46 : 26)
+  // The discs that lead elsewhere (signs.css) take their room first: on an
+  // upright screen they stand under the book's tabs, else in a row over the book.
+  const under = single ? (W < 768 ? 116 : 124) : Math.max(16, H * 0.035)
   let PH = H - top - under
-  const beside = between ? 166 : !discs(W, H) ? 48 : W < 1200 ? 112 : 142
+  const beside = between ? 166 : !discs(W, H) ? 48 : W < 1200 ? 64 : 142
   let PW = single ? Math.min(W * 0.94, PH * (W < 600 ? 0.92 : 0.8)) : Math.min(W / 2 - beside, PH * (short ? 1.18 : 0.829))
   if (single) PH = Math.min(PH, PW * 1.8)
   else PH = Math.min(PH, PW / 0.829)

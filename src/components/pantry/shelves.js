@@ -20,7 +20,7 @@ const GAP = 16 // between two cupboards, at least
 function roomIn(W, H) {
   if (W / H < 0.95) return { top: H >= 740 ? 204 : 164, bottom: 66 }
   if (H <= 480) return { top: 70, bottom: 8 }
-  if (H <= 760 && W >= 1200) return { top: 88, bottom: 30 }
+  if (H <= 760 && W >= 1200) return { top: 128, bottom: 30 }
   return { top: 168, bottom: 34 }
 }
 
@@ -57,7 +57,7 @@ export function fitCupboard(W, H, count) {
   const y0 = top + (free - height) * 0.55
   return {
     ...best, wood, width, height, base: base * k,
-    // on a computer the next one is out of sight: buttons stand in the margins
+    // on a computer the next one is out of sight: one cupboard to a screen
     step: Math.max(width + GAP, W / H < 0.95 || H <= 480 ? 0 : W),
     left: W / 2 - middle * k,
     top: y0,

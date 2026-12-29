@@ -84,10 +84,11 @@ both sides meanwhile, so no edge shows.
 ### The buttons between the places
 
 They replace the menu. `Signs` (`signs.jsx`, put on every page by
-`TransitionProvider`) shows a paper bubble for each other place, roughly in the
-direction it stands in the room, with a small tail that points exactly there
+`TransitionProvider`) shows a paper bubble for each other place, with a small tail that points
+to where it stands in the room
 (`wayTo` in `roomLayout.js`). `.room-entry` is a disc without a tail for the
-whole kitchen, always in the bottom right corner. Back to top (home page) is
+whole kitchen: the last in the row on a wide screen, larger and in the bottom
+right corner on a phone. Back to top (home page) is
 bottom left. Names stand under them only on
 screens from 1900px wide. Under the pointer or for the keyboard a bubble says
 what the page is (`pages` in `signs.jsx`); on a phone only screen readers get
@@ -95,11 +96,16 @@ both. One disc after another wriggles; they rest while somebody
 writes, and with reduced motion. The GitHub, LinkedIn, Medium and email links
 that were in the menu are on the fridge.
 
-The coffee table's disc is low on every page. On the home page the discs stand
-in a row at the top; once the story begins they lie half behind the screen's
-edges, pale and still, and come out for a pointer, the keyboard or a first
-tap; on a computer a puff of smoke rises from one of them now and then (`data-aside`, `data-moving`, `data-out` in `signs.jsx`). The middle of the
-right edge is left to the story's own dots.
+They stand in one line, always in the same order (Rain's wish; the tails show the
+way, so the places need not). On a wide screen that is a row at the top, at the
+same place on every page. On a phone: at the top at home, up the right side on
+the fridge and beside the letter on the coffee table, at the bottom under the
+book and the cupboard. On the home page, once the story begins, the row
+draws back half over the top edge, half see-through, and a disc comes out for a
+pointer, the keyboard or a first tap; on a computer a puff of smoke comes from
+one of them now and then (`data-aside`, `data-out` in `signs.jsx`). On the other
+pages they never hide or fade (Rain's wish), except while a phone's keyboard is
+up. The middle of the right edge is left to the story's own dots.
 
 `turnTo(router, to, disc)` in `journey.js` is what a press does: the furniture
 slides the opposite way of the bubble's tail while the wall and floor stand still, steam comes out

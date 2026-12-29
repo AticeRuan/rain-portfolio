@@ -95,7 +95,7 @@
 body:has(.pantry-detail) .doodle-bag { visibility: hidden; opacity: 0; }
 body:has(.room-overlay:not(.room-staged)) .doodle-bag { z-index: 152; }
 
-/* the coffee table has a disc there on a screen that is not very wide */
+/* clear of the row of discs on a screen that is not very wide */
 @media (max-width: 1279px) {
   .bag-count { width: auto; }
   .doodle-bag { right: calc(104px + env(safe-area-inset-right)); }
@@ -114,11 +114,15 @@ body:has(.room-overlay:not(.room-staged)) .doodle-bag { z-index: 152; }
   .bag-bar { height: 6px; }
 }
 @media (max-aspect-ratio: 95/100) {
-  /* the opening's own row of discs fills the top: just under it, until the
-     story begins and they move to the sides */
+  /* the home page's row of discs fills the top: just under it, and under the
+     speaker once the story begins, clear of its titles */
+  body:has([data-aside='true']) .doodle-bag { top: 50px; right: 8px; }
   body:has([data-at='bench']):not(:has([data-aside='true'])) .doodle-bag { top: 62px; right: calc(50vw - 47px); }
 }
-/* the narrowest phones: clear of the Recipe Book's disc */
+@media (max-aspect-ratio: 95/100) and (min-width: 768px) {
+  body:has([data-at='bench']):not(:has([data-aside='true'])) .doodle-bag { top: 80px; }
+}
+/* the narrowest phones */
 @media (max-width: 379px) {
   .doodle-bag { right: calc(60px + env(safe-area-inset-right)); }
   .bag-button { gap: 3px; }
@@ -129,10 +133,7 @@ body:has(.room-overlay:not(.room-staged)) .doodle-bag { z-index: 152; }
   .doodle .drawing, .doodle-say, .doodle-album, .bag-hop, .bag-stage > .tote, .bag-mouth .drawing { animation: none !important; }
   .bag-plus { display: none; }
 }
-/* the pantry's title and buttons share the top line in a low window */
-@media (min-aspect-ratio: 95/100) and (min-width: 1200px) and (max-height: 760px) {
-  body:has(.doodle-bag:not([data-hidden])) .pantry-top { right: 272px; }
-}
+/* the pantry's title and buttons share the top line on a phone on its side */
 @media (min-aspect-ratio: 95/100) and (max-height: 480px) {
   body:has(.doodle-bag:not([data-hidden])) .pantry-top { right: 172px; }
   body:has(.doodle-bag:not([data-hidden])) .pantry-kinds img { display: none; }

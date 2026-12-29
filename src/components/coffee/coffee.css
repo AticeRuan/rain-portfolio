@@ -216,9 +216,8 @@ html:has(.coffee-scene) { overflow: hidden; overscroll-behavior: none; }
   .ct-thing-cup-rain { --iw: 96; --x: 290; --y: 616; }
   .ct-sent { left: calc(196 * var(--u)); width: calc(184 * var(--u)); top: calc(92 * var(--u)); font-size: calc(14.5 * var(--u)); }
   .ct-sent strong { font-size: calc(32 * var(--u)); }
-  /* room at the left for the way to the fridge (signs.css) */
   .ct-sent { left: calc(208 * var(--u)); width: calc(174 * var(--u)); }
-  .ct-foot { left: 0; right: 0; padding: 0 58px 0 8px; text-align: center; white-space: nowrap; font-size: min(11px, 2.7vw); bottom: 2px; }
+  .ct-foot { left: 0; right: 0; padding: 0 66px 0 8px; text-align: center; white-space: nowrap; font-size: min(11px, 2.7vw); bottom: 2px; }
 }
 
 /* ---- low windows: the letter begins higher up, so there is room to write */

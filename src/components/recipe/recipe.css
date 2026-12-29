@@ -684,7 +684,7 @@ body:has(.recipe) {
     left: calc(11rem + env(safe-area-inset-left));
   }
   .recipe.single .tabs {
-    top: calc(100svh - 114px);
+    top: calc(100svh - 119px);
   }
 }
 /* a phone's page is just tall enough for its words */
