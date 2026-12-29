@@ -1,13 +1,21 @@
 import { resume } from './content.js'
 
 // The recipe book's pages, as markup. The facts are the shared resume content,
-// in its `page` wording;
-// the kitchen words are only small labels beside plain titles. Projects are
-// left to the portfolio and the PDF.
+// in its `page` wording; the kitchen words are only small labels beside plain
+// titles. Projects are left to the portfolio and the PDF.
+//
+// Nothing scrolls: every chapter has its designed pages, and the same words as
+// `parts`. Where a designed page is too tall for the screen, the chapter's parts
+// are dealt out over as many pages as they need.
 
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
-const img = (name, cls = '') => `<img class="${cls}" src="/paint/recipe/${name}.webp" alt="" draggable="false">`
-const chips = (items) => `<ul class="chips">${items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`
+// the pictures' sizes keep their room before they have loaded
+const sizes = { tools: [422, 418], cake: [600, 472], bag: [464, 552], 'dish-data': [680, 464], 'dish-app': [580, 544], 'dish-web': [648, 452] }
+const img = (name, cls = '') => {
+  const [w, h] = sizes[name] ?? [236, 324]
+  return `<img class="${cls}" src="/paint/recipe/${name}.webp" width="${w}" height="${h}" alt="" draggable="false">`
+}
+const chips = (items, colour = '') => `<ul class="chips ${colour}">${items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`
 const head = (small, big) => `<header><p class="small">${small}</p><h2>${big}</h2></header>`
 
 // "Ingredients" are the tools named in each job's own bullets.
@@ -19,34 +27,117 @@ const used = [
 ]
 const facts = (job) => `<p class="facts"><b>${esc(job.organisation)}</b><span>${esc(job.date)}</span></p>`
 const dish = (job, art, tools) => `<section class="dish">${img(art, 'dish-art')}<h3>${esc(job.title)}</h3>${facts(job)}<p>${esc(job.page.join(' '))}</p>${chips(tools)}</section>`
+const lead = (job, art) => `<div class="lead">${img(art, 'lead-art')}<h3>${esc(job.title)}</h3>${facts(job)}</div>`
 
 const jars = ['jar-data', 'jar-auto', 'jar-front', 'jar-back', 'jar-design']
-const shelf = (from, to) =>
-  resume.skills.slice(from, to).map((s, i) => `<section class="shelf">${img(jars[from + i])}<div><h3>${esc(s.group)}</h3>${chips(s.webItems)}</div></section>`).join('')
+const colours = ['mint', 'yel', 'blue', 'mint', 'peach']
+const shelf = (i, items = resume.skills[i].webItems) => `<section class="shelf">${img(jars[i])}<div><h3>${esc(resume.skills[i].group)}</h3>${chips(items, colours[i])}</div></section>`
+const shelves = [0, 1, 2, 3, 4]
+// a long shelf on n pages
+const shelfOn = (i) => (n) => {
+  const items = resume.skills[i].webItems
+  const each = Math.ceil(items.length / n)
+  return Array.from({ length: Math.ceil(items.length / each) }, (_, k) => shelf(i, items.slice(k * each, (k + 1) * each)))
+}
 
 const e = resume.education
-const method = `<h4>Method</h4><ol class="method">${bi.page.map((b) => `<li>${esc(b)}</li>`).join('')}</ol>`
+const method = (list, start = 1) => `<ol class="method" start="${start}" style="counter-reset:m ${start - 1}">${list.map((b) => `<li>${esc(b)}</li>`).join('')}</ol>`
 const biDish = `<section class="dish first">${img('dish-data', 'dish-art')}<h3>${esc(bi.title)}</h3>${facts(bi)}<h4>Ingredients</h4>${chips(used[0])}`
+const school = `<h3>${esc(e.degree)}</h3><p class="facts"><b>${esc(e.institution)}</b><span>${esc(e.location)}</span><span>${esc(e.date)}</span></p>`
 
-// [chapter it opens, or null, copy]. A phone has the same words on smaller pages.
-export function makePages(phone) {
-  const list = [
-    ['hello', `<div class="hello">${img('tools', 'hello-art')}<p class="small">From the cook</p><h1>${esc(resume.name)}</h1><p class="role">${esc(resume.title)}</p>
-      ${resume.page.profile.map((t) => `<p>${esc(t)}</p>`).join('')}<p class="mark"><span>${esc(resume.page.profileHighlight)}</span></p></div>`],
-    [null, (at) => {
-      const line = (id, name, note) => `<li><button type="button" data-go="${id}"><b>${name}</b><i></i><span>${at(id)}</span><small>${note}</small></button></li>`
-      return `${head('Contents', 'What’s inside')}<ol class="contents">${line('work', 'Work experience', 'Main dishes')}${line('skills', 'Technical skills', 'Ingredients')}${line('education', 'Education', 'Cooking school')}${line('away', 'Full resume', 'To take away, as a PDF')}</ol>`
-    }],
-    ...(phone
-      ? [['work', `${head('Main dishes', 'Work experience')}${biDish}</section>`], [null, `<div class="mid"><p class="small">${esc(bi.title)}</p>${method}</div>`],
-        [null, `<div class="mid two">${dish(intern, 'dish-app', used[1])}</div>`], [null, `<div class="mid two">${dish(web, 'dish-web', used[2])}</div>`]]
-      : [['work', `${head('Main dishes', 'Work experience')}${biDish}${method}</section>`], [null, `<div class="two">${dish(intern, 'dish-app', used[1])}${dish(web, 'dish-web', used[2])}</div>`]]),
-    ['skills', `${head('Ingredients', 'Technical skills')}${shelf(0, 2)}`],
-    [null, `<div class="shelves">${shelf(2, 5)}</div>`],
-    ['education', `${head('Cooking school', 'Education')}<div class="school">${img('cake', 'cake')}<h3>${esc(e.degree)}</h3><p class="facts"><b>${esc(e.institution)}</b><span>${esc(e.location)}</span><span>${esc(e.date)}</span></p></div>`],
-    ['away', `<div class="away">${img('bag', 'bag')}<h2>Take it home</h2><p>The whole resume on paper, projects included.</p><a class="btn red" href="/resume/download" download="Rain_Ruan_Resume.pdf">Download PDF</a>
-      <p class="more"><a href="/portfolio">See my work in the Pantry</a><a href="/contact">Talk over a cup of tea</a></p></div>`],
-  ]
-  const where = (id) => list.findIndex((p) => p[0] === id)
-  return { where: Object.fromEntries(list.flatMap(([id], i) => (id ? [[id, i]] : []))), copy: list.map(([, c]) => (typeof c === 'function' ? c((id) => where(id) + 1) : c)) }
+const name = `<h1>${esc(resume.name)}</h1><p class="role">${esc(resume.title)}</p>`
+const profile = resume.page.profile.map((t) => `<p>${esc(t)}</p>`)
+const mark = `<p class="mark"><span>${esc(resume.page.profileHighlight)}</span></p>`
+
+const line = ([id, title, note]) => `<li><button type="button" data-go="${id}"><b>${title}</b><i></i><span>{${id}}</span><small>${note}</small></button></li>`
+const lines = [['work', 'Work experience', 'Main dishes'], ['skills', 'Technical skills', 'Ingredients'], ['education', 'Education', 'Cooking school'], ['away', 'Full resume', 'To take away, as a PDF']].map(line)
+const contents = (list) => `<ol class="contents">${list.join('')}</ol>`
+
+const bag = `${img('bag', 'bag')}<h2>Take it home</h2>`
+const download = '<p>The whole resume on paper, projects included.</p><a class="btn red" href="/resume/download" download="Rain_Ruan_Resume.pdf">Download PDF</a>'
+const more = '<p class="more"><a href="/portfolio">See my work in the Pantry</a><a href="/contact">Talk over a cup of tea</a></p>'
+
+// A part that is a function gives itself in n pieces, for a screen too small for
+// all of it.
+const chapters = (phone) => [
+  {
+    id: 'hello',
+    pages: [`<div class="hello">${img('tools', 'hello-art')}<p class="small">From the cook</p>${name}${profile.join('')}${mark}</div>`],
+    parts: [`<div class="title">${img('tools', 'lead-art')}<p class="small">From the cook</p>${name}</div>`, ...profile, mark],
+  },
+  { id: 'contents', pages: [head('Contents', 'What’s inside') + contents(lines)], parts: [head('Contents', 'What’s inside'), ...lines.map((l) => contents([l]))] },
+  {
+    id: 'work',
+    pages: phone
+      ? [`${head('Main dishes', 'Work experience')}${biDish}</section>`, `<div class="mid"><p class="small">${esc(bi.title)}</p><h4>Method</h4>${method(bi.page)}</div>`,
+        `<div class="mid two">${dish(intern, 'dish-app', used[1])}</div>`, `<div class="mid two">${dish(web, 'dish-web', used[2])}</div>`]
+      : [`${head('Main dishes', 'Work experience')}${biDish}<h4>Method</h4>${method(bi.page)}</section>`, `<div class="two">${dish(intern, 'dish-app', used[1])}${dish(web, 'dish-web', used[2])}</div>`],
+    parts: [head('Main dishes', 'Work experience'), lead(bi, 'dish-data'), `<div><h4>Ingredients</h4>${chips(used[0], 'yel')}</div>`,
+      `<div><h4>Method</h4>${method(bi.page.slice(0, 1))}</div>`, ...bi.page.slice(1).map((b, i) => method([b], i + 2)),
+      ...[[intern, 'dish-app', used[1], 'mint'], [web, 'dish-web', used[2], 'yel']].flatMap(([job, art, tools, colour]) => [lead(job, art), `<p>${esc(job.page.join(' '))}</p>`, chips(tools, colour)])],
+  },
+  {
+    id: 'skills',
+    pages: [head('Ingredients', 'Technical skills') + shelf(0) + shelf(1), `<div class="shelves">${shelf(2)}${shelf(3)}${shelf(4)}</div>`],
+    parts: [head('Ingredients', 'Technical skills'), ...shelves.map(shelfOn)],
+  },
+  {
+    id: 'education',
+    pages: [`${head('Cooking school', 'Education')}<div class="school">${img('cake', 'cake')}${school}</div>`],
+    parts: [head('Cooking school', 'Education'), `<div class="lead">${img('cake', 'lead-art')}${school}</div>`],
+  },
+  { id: 'away', pages: [`<div class="away">${bag}${download}${more}</div>`], parts: [`<div class="away">${bag}</div>`, `<div class="away">${download}</div>`, `<div class="away">${more}</div>`] },
+]
+
+const isHead = (part) => typeof part === 'string' && part.startsWith('<header')
+const flow = (parts) => `<div class="flow${isHead(parts[0]) ? ' headed' : ''}">${parts.join('')}</div>`
+
+// Deals parts out over the fewest pages, about equally full. `heightOf` gives a
+// page's height as a share of the room there is.
+function deal(parts, heightOf) {
+  const all = parts.flatMap((part, i) => {
+    if (typeof part === 'string') return part
+    // the first one also has the chapter's title over it, if it can
+    const above = i && isHead(parts[i - 1]) && heightOf(flow([parts[i - 1], part(4)[0]])) <= 1 ? [parts[i - 1]] : []
+    let n = 1
+    while (n < 4 && part(n).some((piece, k) => heightOf(flow(k ? [piece] : [...above, piece])) > 1)) n++
+    return part(n)
+  })
+  const best = [{ pages: 0, cost: 0, cut: [] }]
+  for (let end = 1; end <= all.length; end++) {
+    for (let start = end - 1; start >= 0; start--) {
+      const h = heightOf(flow(all.slice(start, end)))
+      if (h > 1 && start < end - 1) break
+      const before = best[start]
+      // a title does not stand at the foot of a page, nor a job's name, and a
+      // job's tools do not stand alone at the top
+      const parted = end < all.length && (isHead(all[end - 1]) || all[end - 1].startsWith('<div class="lead"') || all[end].startsWith('<ul class="chips'))
+      const cost = before.cost + (1 - h) ** 2 + (parted ? 3 : 0)
+      const pages = before.pages + 1
+      const now = best[end]
+      if (!now || pages < now.pages || (pages === now.pages && cost < now.cost)) best[end] = { pages, cost, cut: [...before.cut, [start, end]] }
+    }
+  }
+  return best[all.length].cut.map(([a, b]) => flow(all.slice(a, b)))
+}
+
+// The whole book: its pages, and the page each chapter opens. Without a measure
+// it is the designed pages.
+export function makePages(phone, heightOf = () => 0) {
+  const fits = (html) => heightOf(html) <= 1
+  // as designed, then with smaller pictures, then without the small notes
+  const ways = [(html) => html, (html) => `<div class="tight">${html}</div>`, (html) => `<div class="tight bare">${html}</div>`]
+  const made = chapters(phone).map(({ id, pages, parts }) => {
+    const designed = pages.map((html) => ways.map((way) => way(html)).find(fits) ?? null)
+    return { id, copy: designed.includes(null) ? deal(parts, heightOf) : designed }
+  })
+  // an open book shows two pages: a picture page evens it out before the last
+  if (!phone && made.reduce((n, c) => n + c.copy.length, 0) % 2) made.at(-2).copy.push(`<div class="rest">${img('tools')}</div>`)
+  const where = {}
+  let n = 0
+  for (const { id, copy } of made) {
+    where[id] = n
+    n += copy.length
+  }
+  return { where, copy: made.flatMap((c) => c.copy).map((html) => html.replace(/\{(\w+)\}/g, (_, id) => where[id] + 1)) }
 }

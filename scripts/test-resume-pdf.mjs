@@ -50,6 +50,21 @@ test('the recipe book holds the same facts on both kinds of page', async () => {
   }
 })
 
+test('on a small screen the words go on to more pages, none lost', async () => {
+  const { makePages } = await import('../src/lib/resume/pages.js')
+  const words = (book) => new Set(book.copy.join(' ').replace(/<[^>]+>/g, ' ').split(/\s+/).filter((w) => w && !/^\d+$/.test(w)))
+  // a rough measure: the length of the words, on ever smaller pages
+  for (const phone of [false, true]) for (const room of [900, 420, 260, 160]) {
+    const heightOf = (html) => html.replace(/<[^>]+>/g, '').length / room
+    const book = makePages(phone, heightOf)
+    assert.ok(book.copy.every((html) => heightOf(html) <= 1), `${room}: every page fits`)
+    if (!phone) assert.equal(book.copy.length % 2, 0)
+    const have = words(book)
+    for (const word of words(makePages(phone))) assert.ok(have.has(word), `${room}: ${word}`)
+    for (const n of Object.values(book.where)) assert.ok(n < book.copy.length)
+  }
+})
+
 test('the page starts with the book where the room leaves it', async () => {
   const { closedBook, placeBook } = await import('../src/components/recipe/place.js')
   const { scenes } = await import('../src/components/room/scenes.js')

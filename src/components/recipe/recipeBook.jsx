@@ -6,6 +6,7 @@ import RoomDoor from '../room/roomDoor'
 import { sleep, travelling } from '../room/journey'
 import { LightOnWall } from '../room/wallLight'
 import { placeBook } from './place'
+import { makePages } from '@/lib/resume/pages'
 import './recipe.css'
 
 /* eslint-disable @next/next/no-img-element */
@@ -26,6 +27,40 @@ const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : us
 // they would only show in slivers, so here it stays the window.
 const lightPlace = (W, H) => ({ x: W * 0.42, y: H * -0.06, w: W * 0.62, h: H * 0.88, spot: null })
 
+// The book's pages for this screen. A page's height is measured on a page of the
+// same size, off the screen, so that nothing has to scroll.
+const designed = { spread: makePages(false), phone: makePages(true) }
+function pagesFor(el, W, H) {
+  const view = placeBook(W, H, true)
+  const probe = document.createElement('div')
+  probe.className = `recipe probe${view.single ? ' single' : ''}${view.short ? ' short' : ''}`
+  probe.inert = true
+  for (const [key, value] of Object.entries(view.vars)) probe.style.setProperty(key, value)
+  probe.innerHTML = '<div class="stand"><div class="probe-page"><div class="copy"></div></div></div>'
+  el.parentElement.append(probe)
+  const copy = probe.querySelector('.copy')
+  const room = copy.clientHeight
+  copy.style.bottom = 'auto'
+  const seen = new Map()
+  const heightOf = (html) => {
+    if (!seen.has(html)) {
+      copy.innerHTML = html
+      seen.set(html, copy.scrollHeight / room)
+    }
+    return seen.get(html)
+  }
+  const book = makePages(view.single, heightOf)
+  // a window smaller than any phone: the page is drawn smaller
+  book.copy = book.copy.map((html) => {
+    let zoom = 1
+    const at = () => (zoom < 1 ? `<div style="zoom:${zoom.toFixed(2)}">${html}</div>` : html)
+    while (heightOf(at()) > 1 && zoom > 0.4) zoom -= 0.06
+    return at()
+  })
+  probe.remove()
+  return book
+}
+
 function Face({ n, side, pages, live, turn, plain }) {
   if (n === null) return <div className={`face ${side}`}>{!plain && <div className="paper" />}<i className="dim" /></div>
   return (
@@ -42,21 +77,22 @@ function Face({ n, side, pages, live, turn, plain }) {
 }
 
 // The resume as the room's recipe book. It hangs closed where the room's camera
-// left it, opens, and is read page by page. `spread` and `phone` are the same
-// words on pages of two sizes (lib/resume/pages.js).
-export default function RecipeBook({ spread, phone }) {
+// left it, opens, and is read page by page. Nothing scrolls: words that do not
+// fit the screen's page go on to the next (lib/resume/pages.js).
+export default function RecipeBook() {
   const root = useRef(null)
   const router = useRouter()
   const [size, setSize] = useState(null)
+  const [book, setBook] = useState(designed.spread)
   const [open, setOpen] = useState(false)
   const [place, setPlace] = useState(0)
   const [pace, setPace] = useState(OPEN)
   const [instant, setInstant] = useState(true)
-  const at = useRef({ open: false, place: 0, busy: false, single: false })
+  const at = useRef({ open: false, place: 0, busy: false, single: false, book: designed.spread })
 
   const view = placeBook(size?.W ?? 1440, size?.H ?? 900, open)
   const { single } = view
-  const { copy: pages, where } = single ? phone : spread
+  const { copy: pages, where } = book
   const last = pages.length - 1
   // Spread: the cover carries page 1 on its inside. One page at a time: every
   // sheet has one page, and turned sheets lie off the screen to the left.
@@ -65,7 +101,7 @@ export default function RecipeBook({ spread, phone }) {
   else for (let n = 1; n < last; n += 2) sheets.push([n, n + 1])
   const now = single ? [place] : [place * 2, place * 2 + 1]
   const isLive = (n) => open && now.includes(n)
-  const chapter = chapters.findLastIndex((c) => where[c.id] <= now[0])
+  const chapter = chapters.findLastIndex((c) => where[c.id] <= now.at(-1))
 
   useIsomorphicLayoutEffect(() => {
     const el = root.current
@@ -73,30 +109,40 @@ export default function RecipeBook({ spread, phone }) {
     const measure = () => {
       const W = el.clientWidth
       const H = el.clientHeight
+      const s = at.current
       const one = placeBook(W, H).single
       // no gliding about while the window changes size
       setInstant(true)
       clearTimeout(settle)
       settle = setTimeout(() => setInstant(false), 60)
-      if (one !== at.current.single) {
-        // the same chapter, in the other kind of book
-        const [from, to] = one ? [spread, phone] : [phone, spread]
-        const n = one ? at.current.place * 2 : at.current.place
-        const id = chapters.findLast((c) => from.where[c.id] <= n).id
-        at.current.single = one
-        at.current.place = one ? to.where[id] : Math.floor(to.where[id] / 2)
-        setPlace(at.current.place)
+      const next = pagesFor(el, W, H)
+      if (one !== s.single || next.copy.join() !== s.book.copy.join()) {
+        // the same chapter, as far into it as before
+        const n = s.single ? s.place : s.place * 2
+        const id = Object.keys(s.book.where).findLast((c) => s.book.where[c] <= n)
+        const ids = Object.keys(next.where)
+        const end = (next.where[ids[ids.indexOf(id) + 1]] ?? next.copy.length) - 1
+        const to = Math.min(end, next.where[id] + n - s.book.where[id])
+        s.single = one
+        s.book = next
+        s.place = one ? to : Math.floor(to / 2)
+        setBook(next)
+        setPlace(s.place)
       }
       setSize({ W, H })
     }
     measure()
     const observe = new ResizeObserver(measure)
     observe.observe(el)
+    // the words may be wider or narrower once the site's lettering has come
+    let gone = false
+    document.fonts?.ready.then(() => !gone && measure())
     return () => {
+      gone = true
       observe.disconnect()
       clearTimeout(settle)
     }
-  }, [spread, phone])
+  }, [])
 
   const dim = useCallback((i, ms) => {
     if (isStill()) return
@@ -126,7 +172,7 @@ export default function RecipeBook({ spread, phone }) {
   const go = useCallback(
     async (to) => {
       const s = at.current
-      const count = s.single ? phone.copy.length : spread.copy.length / 2
+      const count = s.single ? s.book.copy.length : s.book.copy.length / 2
       to = Math.max(0, Math.min(count - 1, to))
       if (s.busy || !s.open || to === s.place) return
       s.busy = true
@@ -145,13 +191,12 @@ export default function RecipeBook({ spread, phone }) {
       }
       s.busy = false
     },
-    [dim, phone, spread]
+    [dim]
   )
   const turn = useCallback((way) => go(at.current.place + way), [go])
   const goTo = (id) => go(single ? where[id] : Math.floor(where[id] / 2))
 
-  // one push of the wheel turns one page; a page too long for its screen
-  // scrolls to its end first
+  // one push of the wheel turns one page
   useEffect(() => {
     const el = root.current
     let sum = 0
@@ -160,9 +205,7 @@ export default function RecipeBook({ spread, phone }) {
     let touch = null
     const wheel = (e) => {
       if (e.ctrlKey) return
-      const box = e.target.closest?.('.copy')
       const d = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX
-      if (box && (d > 0 ? box.scrollTop + box.clientHeight < box.scrollHeight - 2 : box.scrollTop > 1)) return
       e.preventDefault()
       if (e.timeStamp - last > 180) {
         sum = 0
@@ -205,16 +248,6 @@ export default function RecipeBook({ spread, phone }) {
       window.removeEventListener('keydown', key)
     }
   }, [turn])
-
-  // a small screen may need a page to scroll: its cut edge fades until the end
-  useEffect(() => {
-    const el = root.current
-    const fade = () => el.querySelectorAll('.copy').forEach((c) => c.classList.toggle('longer', c.scrollTop + c.clientHeight < c.scrollHeight - 3))
-    fade()
-    document.fonts?.ready.then(fade)
-    el.addEventListener('scroll', fade, true)
-    return () => el.removeEventListener('scroll', fade, true)
-  }, [size, single])
 
   const onClick = (e) => {
     const button = e.target.closest('[data-go]')
