@@ -79,8 +79,8 @@ header :is(a, button) { pointer-events: auto; }
 .area:has(form :focus) :is(.sign, .room-entry):not(:hover, :focus-visible) { opacity: .4; }
 .area:has(form :focus) :is(.sign, .room-entry) img, :is(.sign, .room-entry):hover img { animation: none; }
 
-/* As in the kitchen: the coffee table is low on every page, the recipe book
-   high and the bench low, except beside the coffee table (Rain's wish). */
+/* Each stands the way its place lies in the kitchen (the room), seen from this
+   page's own: the coffee table always low, the recipe book high. */
 /* ---- wide screens */
 /* Home: one row along the top while the name is there. Once the story begins
    they lie at the edges, half behind them, pale and still, and come out for a
@@ -101,8 +101,8 @@ header :is(a, button) { pointer-events: auto; }
 [data-aside='true'] .sign img { animation: none; }
 [data-aside='true'] .sign-words { opacity: 0; }
 [data-aside='true'] .sign-fridge { --x: var(--in); --y: 44svh; }
-[data-aside='true'] .sign-recipe { --x: var(--in); --y: 24svh; }
-[data-aside='true'] .sign-coffee-table { --x: var(--in); --y: 74svh; }
+[data-aside='true'] .sign-recipe { --x: calc(100vw - var(--in)); --y: calc(50svh - 234px); }
+[data-aside='true'] .sign-coffee-table { --x: calc(100vw - var(--in)); --y: 73svh; }
 [data-aside='true'] .sign-pantry { --x: calc(100vw - var(--in)); --y: calc(50svh - 146px); }
 [data-aside='true'][data-moving='true'] .sign { opacity: .3; }
 [data-aside='true'] .sign:focus-visible { scale: 1; opacity: 1; --in: var(--near); }
@@ -113,9 +113,10 @@ header :is(a, button) { pointer-events: auto; }
    from behind a tucked disc and the disc stirs */
 @media (hover: hover) and (min-aspect-ratio: 95/100) and (prefers-reduced-motion: no-preference) {
   [data-aside='true'] .sign { --lean: 1; --wait: 2s; }
-  [data-aside='true'] .sign-pantry { --lean: -1; --wait: 6s; }
-  [data-aside='true'] .sign-fridge { --wait: 10s; }
-  [data-aside='true'] .sign-coffee-table { --wait: 14s; }
+  [data-aside='true'] .sign-recipe { --lean: -1; }
+  [data-aside='true'] .sign-fridge { --wait: 6s; }
+  [data-aside='true'] .sign-pantry { --lean: -1; --wait: 10s; }
+  [data-aside='true'] .sign-coffee-table { --lean: -1; --wait: 14s; }
   [data-aside='true'] .sign::before {
     content: ''; position: absolute; z-index: -1; left: 50%; top: 50%; width: 64px; height: 54px; margin: -34px 0 0 -32px; opacity: 0;
     background: url(/paint/kitchen/smoke-a.webp) 0 100% / 44px auto no-repeat, url(/paint/kitchen/smoke-c.webp) 100% 0 / 38px auto no-repeat;
@@ -141,15 +142,15 @@ header :is(a, button) { pointer-events: auto; }
 [data-at='fridge'] .sign-recipe { --x: calc(100% - var(--side)); --y: 21svh; }
 [data-at='fridge'] .sign-pantry { --x: calc(100% - var(--side)); --y: 44svh; }
 [data-at='fridge'] .sign-bench { --x: calc(100% - var(--side)); --y: 67svh; }
-[data-at='fridge'] .sign-coffee-table { --x: var(--side); --y: 78svh; }
+[data-at='fridge'] .sign-coffee-table { --x: calc(100% - var(--side) - var(--d) - 34px); --y: calc(100svh - 80px); }
 
 /* in the margins beside the open book (recipe/place.js leaves the room), the
    bench and the table together at the bottom */
 [data-at='recipe'] { --d: 62px; --side: 40px; }
 [data-at='recipe'] .sign-words { font-size: 13px; width: min-content; }
-[data-at='recipe'] .sign-fridge { --x: var(--side); --y: 40svh; }
+[data-at='recipe'] .sign-fridge { --x: var(--side); --y: 54svh; }
 [data-at='recipe'] .sign-bench { --x: 37px; --y: calc(100svh - 80px); }
-[data-at='recipe'] .sign-pantry { --x: calc(100% - var(--side)); --y: 34svh; }
+[data-at='recipe'] .sign-pantry { --x: calc(100% - var(--side)); --y: 62svh; }
 [data-at='recipe'] .sign-coffee-table { --x: 106px; --y: calc(100svh - 80px); }
 
 [data-at='pantry'] { --side: 56px; }
@@ -165,10 +166,10 @@ header :is(a, button) { pointer-events: auto; }
   --foot: max(100svh, var(--h) * var(--u));
 }
 [data-at='coffee-table'] .sign { left: calc(50% + (var(--x) - var(--w) / 2) * var(--u)); top: calc(var(--foot) - (var(--h) - var(--y)) * var(--u)); }
-[data-at='coffee-table'] .sign-fridge { left: 56px; --y: 380; }
+[data-at='coffee-table'] .sign-fridge { left: 56px; --y: 300; }
 [data-at='coffee-table'] .sign-bench { --x: 300; --y: 74; }
-[data-at='coffee-table'] .sign-recipe { --x: 1104; --y: 84; }
-[data-at='coffee-table'] .sign-pantry { left: calc(100% - 56px); --y: 420; }
+[data-at='coffee-table'] .sign-recipe { --x: 800; --y: 48; }
+[data-at='coffee-table'] .sign-pantry { left: calc(100% - 56px); --y: 175; }
 
 /* ---- a phone: smaller, without names. Two in the bar at the top, or fewer,
    the others at the sides. */
@@ -189,21 +190,25 @@ header :is(a, button) { pointer-events: auto; }
   [data-at='bench']:not([data-aside='true']) .sign-pantry { --x: 69vw; }
   [data-aside='true'] { --in: 9px; --near: 32px; }
   [data-aside='true'] .sign-pantry { --y: calc(50svh - 100px); }
+  [data-aside='true'] .sign-recipe { --y: calc(50svh - 152px); }
+  [data-aside='true'] .sign-coffee-table { --x: var(--in); --y: 74svh; }
 
-  /* one in the bar, two along the fridge's side, one in the corner */
+  /* one in the bar, two along the fridge's side, one at the bottom */
   [data-at='fridge'] .sign-bench { --x: calc(100% - 27px); --y: 73svh; }
-  [data-at='fridge'] .sign-recipe { --x: 44%; --y: var(--bar); }
+  [data-at='fridge'] .sign-recipe { --x: 66%; --y: var(--bar); }
   [data-at='fridge'] .sign-pantry { --x: calc(100% - 27px); --y: 52svh; }
-  [data-at='fridge'] .sign-coffee-table { --x: calc(10px + var(--d) / 2); --y: calc(100svh - 10px - var(--d) / 2); }
+  [data-at='fridge'] .sign-coffee-table { --x: calc(100% - 20px - var(--d) * 1.5); --y: calc(100svh - 10px - var(--d) / 2); }
 
-  [data-at='recipe'] .sign-fridge { --x: 34px; --y: 89px; }
-  [data-at='recipe'] .sign-pantry { --x: calc(100% - 34px); --y: 89px; }
+  [data-at='recipe'] { --row: calc(100svh - 18px - var(--d) * 1.5); }
+  /* one at each end of the book's tabs */
+  [data-at='recipe'] .sign-fridge { --x: calc(10px + var(--d) / 2); --y: var(--row); }
+  [data-at='recipe'] .sign-pantry { --x: calc(100% - 10px - var(--d) / 2); --y: var(--row); }
   /* the two in a row with the disc in the corner, under the book's tabs */
   [data-at='recipe'] .sign-bench { --x: calc(50% - 34px); --y: calc(100svh - 10px - var(--d) / 2); }
   [data-at='recipe'] .sign-coffee-table { --x: calc(50% + 34px); --y: calc(100svh - 10px - var(--d) / 2); }
 
   [data-at='pantry'] .sign-bench { --x: calc(10px + var(--d) / 2); --y: calc(100svh - 10px - var(--d) / 2); }
-  [data-at='pantry'] .sign-recipe { --x: 44%; --y: var(--bar); }
+  [data-at='pantry'] .sign-recipe { --x: 30%; --y: var(--bar); }
   [data-at='pantry'] .sign-fridge { --x: 36px; --y: 104px; }
   [data-at='pantry'] .sign-coffee-table { --x: calc(20px + var(--d) * 1.5); --y: calc(100svh - 10px - var(--d) / 2); }
 
@@ -220,18 +225,21 @@ header :is(a, button) { pointer-events: auto; }
 @media (min-aspect-ratio: 95/100) and (max-width: 1199px) {
   .signs, .room-entry { --d: 56px; }
   .signs .sign-words { font-size: 13px; }
+  [data-at='fridge'] .sign-coffee-table { --x: calc(100% - 64px - var(--d)); }
   /* under the book */
   [data-at='recipe'] .sign-words { width: max-content; }
   [data-at='recipe'] .sign-bench { --x: calc(50% - 56px); --y: calc(100svh - 54px); }
   [data-at='recipe'] .sign-coffee-table { --x: calc(50% + 56px); --y: calc(100svh - 54px); }
 }
-/* the cupboard takes nearly the whole width: the upper two
-   along the top */
+/* the cupboard takes nearly the whole width: the recipe book
+   goes to the top */
 @media (min-aspect-ratio: 95/100) and (max-width: 1199px), (min-aspect-ratio: 95/100) and (max-aspect-ratio: 31/20) {
-  [data-at='pantry'] .sign-fridge { --x: 38%; --y: 40px; }
-  [data-at='pantry'] .sign-recipe { --x: 54%; --y: 40px; }
+  [data-at='pantry'] .sign-fridge { --x: 36px; }
+  [data-at='pantry'] .sign-recipe { --x: 24%; --y: 40px; }
 }
 @media (max-aspect-ratio: 95/100) and (min-width: 768px) { .signs.signs, .room-entry { --d: 58px; } }
+/* a short phone: clear of the bubble at the end of the story */
+@media (max-aspect-ratio: 95/100) and (max-height: 700px) { [data-aside='true'] .sign-recipe { --in: 2px; } }
 /* a phone on its side: only the way to the whole kitchen */
 @media (max-height: 480px) and (min-aspect-ratio: 95/100) { .signs, .sign-words, .sign-say { display: none; } .room-entry { --d: 46px; } }
 @media (prefers-reduced-motion: reduce) { [data-at='bench'] .sign { transition: none; } .signs .sign .sign-say, .room-entry .sign-say { transition: none !important; } :is(.sign, .room-entry) img { animation: none; transition: none; } }
