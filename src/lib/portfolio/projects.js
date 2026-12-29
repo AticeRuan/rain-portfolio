@@ -5,7 +5,7 @@ import PortfolioItem from '@/models/item'
 import { fillFor } from './fills'
 import { nameFrom } from './names'
 import { without } from './parts'
-import { texts } from './preview'
+import { edition, texts } from './preview'
 import { colourOf } from './pictures'
 import { cleanProject, filmId } from './schema'
 import { written } from './written'
@@ -75,7 +75,7 @@ export const shelfProjects = unstable_cache(async () => {
       label: `/api/item/${item._id}/label?v=${versionOf(item)}`,
     }
   })
-}, ['pantry-projects-4'], { tags: ['projects'], revalidate: 60 })
+}, ['pantry-projects-4', edition], { tags: ['projects'], revalidate: 60 })
 
 // changes with the picture, so a painted label can be kept for good
 export const versionOf = (item) => createHash('sha256').update(`1 ${item.category} ${item.img}`).digest('hex').slice(0, 10)
