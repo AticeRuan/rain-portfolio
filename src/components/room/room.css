@@ -37,7 +37,7 @@
   display:flex;justify-content:space-between;align-items:center;pointer-events:none;
 }
 .room-top > * {pointer-events:auto}
-@media(max-width:767px){.room-top{height:4rem;padding:0 calc(1.1rem + env(safe-area-inset-right)) 0 calc(1rem + env(safe-area-inset-left))}}
+@media(max-width:767px),(max-height:480px){.room-top{height:4rem;padding:0 calc(1.1rem + env(safe-area-inset-right)) 0 calc(1rem + env(safe-area-inset-left))}}
 .room-picture {position:absolute;inset:0;overflow:hidden}
 .room-layer {position:absolute;transform-origin:0 0}
 .room-backdrop {inset:0}

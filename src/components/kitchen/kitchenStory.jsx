@@ -167,7 +167,7 @@ const Talk = () => (
     >
       <div className="talk-heading">
         <h1 className={`portfolio-talk-title font-semibold ${brush.className}`}>Let&apos;s talk about your project!</h1>
-        <FunFact>The song you hear is me strumming my ukulele.</FunFact>
+        <FunFact>Ukulele strumming by me.</FunFact>
       </div>
     </div>
     <div className="kitchen-talk-pause"></div>

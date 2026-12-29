@@ -206,7 +206,8 @@ header :is(a, button) { pointer-events: auto; }
 
   /* one in the bar, two along the fridge's side, one at the bottom */
   [data-at='fridge'] .sign-bench { --x: calc(100% - var(--d) * .7); --y: 73svh; }
-  [data-at='fridge'] .sign-recipe { --x: 66%; --y: var(--bar); }
+  /* clear of the doodles' pouch */
+  [data-at='fridge'] .sign-recipe { --x: 50%; --y: var(--bar); }
   [data-at='fridge'] .sign-pantry { --x: calc(100% - var(--d) * .7); --y: 52svh; }
   [data-at='fridge'] .sign-coffee-table { --x: calc(100% - 20px - var(--d) * 1.5); --y: calc(100svh - 10px - var(--d) / 2); }
 
