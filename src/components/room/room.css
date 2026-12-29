@@ -52,35 +52,26 @@
 .room-object img {position:absolute;max-width:none;user-select:none}
 .room-object-clickable {cursor:pointer;outline:none}
 .room-object-clickable:hover,.room-object-clickable:focus-visible {filter:drop-shadow(0 0 5px #fffdf2) drop-shadow(0 0 3px #fffdf2)}
-/* the labels on the pieces, bubbles like the ones at the round buttons (signs.css) */
-.room-tags {position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .15s}
-.room-tags[data-shown='true'] {opacity:1;transition:opacity .35s}
-.room-tag {position:absolute;translate:-50% calc(-100% - 11px);cursor:pointer}
-.room-tag[data-side='below'] {translate:-50% 11px}
-.room-tags[data-shown='true'] .room-tag {pointer-events:auto}
-.room-tag-paper {
-  display:block;position:relative;width:max-content;padding:.22rem .7rem .28rem;text-align:center;
-  font-size:15px;font-weight:700;line-height:1.3;color:#17352e;background:#fffefb;
-  border:2.5px solid #17352e;border-radius:1rem 1.2rem 1.05rem 1.15rem / 1.1rem 1rem 1.2rem .95rem;
-  transform-origin:50% 100%;animation:room-tag .3s cubic-bezier(.3,1.6,.5,1);
+/* What a piece leads to, painted on it in a deeper tone of its own colour, the
+   brushwork showing through. It lights up under a pointer and when chosen. */
+.room-word {
+  position:absolute;width:max-content;translate:-50% -50%;pointer-events:none;
+  text-align:center;line-height:1.02;white-space:nowrap;color:var(--tone);mix-blend-mode:multiply;
+  transition:color .2s,text-shadow .2s;
 }
-.room-tag-paper::after {
-  content:'';position:absolute;left:50%;bottom:-8px;width:11px;height:11px;margin-left:-5.5px;
-  background:inherit;border:solid #17352e;border-width:0 2.5px 2.5px 0;border-radius:0 0 3px;rotate:45deg;
+.room-word-fridge {--tone:#5f9fa8;--edge:#0e5f66;width:min-content;white-space:normal;rotate:-3deg}
+.room-word-bench {--tone:#5a9b94;--edge:#246a5f}
+.room-word-pantry {--tone:#a07a62;--edge:#6b3f1c}
+.room-word-coffee-table {--tone:#a07a62;--edge:#6b3f1c;transform:skewX(-14deg) scaleY(.74)}
+.room-word[data-lit='true'] {
+  color:#fffef4;mix-blend-mode:normal;
+  text-shadow:0 0 .06em var(--edge),0 0 .1em var(--edge),0 .04em .1em var(--edge),0 0 .45em #fff6c0,0 0 .8em #fff6c0;
 }
-[data-side='below'] .room-tag-paper {transform-origin:50% 0}
-[data-side='below'] .room-tag-paper::after {bottom:auto;top:-8px;rotate:225deg}
-.room-tag small {display:none}
-@keyframes room-tag {from{transform:scale(.8)}}
-@media(max-width:1100px),(max-height:640px){.room-tag-paper{font-size:14px;padding:.12rem .55rem .18rem}}
-/* a finger cannot rest on a piece: the page's name stands under the piece's */
-@media(hover:none) and (min-height:481px){
-  .room-tag-paper{font-size:13px;line-height:1.2;padding:.16rem .5rem .22rem;border-width:2px}
-  .room-tag small{display:block;font-size:12px;font-weight:500;line-height:1.2}
-}
-@media(hover:none) and (min-height:481px) and (max-height:600px){.room-tag-paper{font-size:12px;padding:.1rem .45rem .16rem}.room-tag small{font-size:11.5px}}
-@media(hover:none) and (min-width:700px) and (min-height:700px){.room-tag-paper{font-size:16px}.room-tag small{font-size:14px}}
-@media(prefers-reduced-motion:reduce){.room-tag-paper{animation:none}}
+.room-pointer {color:#80500f;transition:color .2s,filter .2s}
+.room-pointer > span {position:absolute;translate:-100% -50%;line-height:1.1;padding:.3em 0}
+.room-pointer svg {position:absolute;left:0;top:0;overflow:visible}
+.room-pointer path {fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.room-pointer[data-lit='true'] {color:#fffef4;filter:drop-shadow(0 0 1px #6b3f0a) drop-shadow(0 0 1px #6b3f0a) drop-shadow(0 1px 1.5px #6b3f0a) drop-shadow(0 0 5px #fff6c0)}
 @media(prefers-reduced-motion:reduce){.room-layer{transition:none!important}.room-button:hover{transform:none}}
 
 /* Over both scenes, and taking every touch while one is swapped for the other.

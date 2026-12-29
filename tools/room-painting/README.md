@@ -17,9 +17,10 @@ Do not put original artwork into the room until Rain approves the placement.
 No artwork from the unmarked kit is used here. The neutral props, painted
 laptop and pots are already part of the existing site. Recipe hangs from the
 wall, and the fridge is closed. The coffee table has only the tea in the
-overview. Each piece that leads somewhere has a small label with its name; under a
-pointer it says what the page is, on touch screens it says both (`tags` in
-roomPicture.jsx).
+overview. Each piece that leads somewhere carries the
+page's name, painted in a deeper tone of its own colour; the recipe book, too small
+for that, has a word and a looping arrow on the wall. It lights up under a pointer
+and when chosen (`words` and `pointer` in roomPicture.jsx).
 
 The scene uses two compositions in `src/components/room/roomLayout.js` and
 shared furniture assets. Camera transforms differ by layer depth. The /#menu hash is linkable; the homepage stays mounted, retains scroll and

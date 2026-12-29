@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { brush } from '@/app/fonts'
 import { layouts, fitRoom, boxFor, backdropPose, pose, timing, sunlightFor, propsFor, inFocus, roomMotion } from './roomLayout'
 import { runLight } from './roomLight'
 import WallLight from './wallLight'
@@ -8,11 +9,21 @@ import { landingOf, modeOf } from './scenes'
 
 export const names = { bench: 'Kitchen Bench', pantry: 'Pantry', fridge: 'Fridge', recipe: 'Recipe Book', 'coffee-table': 'Coffee Table' }
 // what each of them really is
-export const pages = { bench: 'Home', pantry: 'Portfolio', fridge: 'Social links', recipe: 'Resume', 'coffee-table': 'Contact' }
-// Where a piece's label points: shares of its box. 'below' hangs under it.
-const tags = {
-  wide: { fridge: [0.5, 0], bench: [0.465, -0.2], recipe: [0.5, 0], pantry: [0.4, 0], 'coffee-table': [0.3, 0.05] },
-  tall: { fridge: [0.62, 0], bench: [0.46, 0.3, 'below'], recipe: [0.42, 1, 'below'], pantry: [0.5, 0], 'coffee-table': [0.28, 0.04] },
+export const pages = { bench: 'Home page', pantry: 'Portfolio', fridge: 'Social links', recipe: 'Resume', 'coffee-table': 'Contact' }
+// Where that is painted on the piece: the middle of the words in shares of the
+// piece's box, and their size in shares of its width.
+const words = {
+  fridge: { at: [0.44, 0.735], size: 0.205 },
+  bench: { at: [0.475, 0.69], size: 0.088 },
+  pantry: { at: [0.45, 0.042], size: 0.13 },
+  'coffee-table': { at: [0.29, 0.36], size: 0.105 },
+}
+// The book is too small for that: its word stands on the wall, and an arrow with
+// a loop in it points at the book. In the room's units, from the book's corner;
+// `at` is where the word ends.
+const pointer = {
+  wide: { at: [-111, 38], arrow: 'M-106 38C-84 26-60 36-55 57C-50 80-79 84-79 63C-79 43-44 42-13 70M-31 68L-13 70L-19 53' },
+  tall: { at: [-32, 214], arrow: 'M-26 214C2 223 31 214 37 192C41 171 12 170 14 190C16 211 52 192 47 147M36 161L47 147L58 160' },
 }
 const ordered = ['picture', 'recipe', 'pantry', 'fridge', 'side-table', 'bench', 'rug', 'chair', 'coffee-table']
 const onWall = ['picture', 'recipe'] // flat on the wall: the window's light falls over them
@@ -127,25 +138,27 @@ export default function RoomPicture({ width, height, full, target, instant, away
                     <img key={src} data-bench-prop={p.id} src={src} alt="" draggable={false} style={px({ x: box.w * p.x, y: box.h * p.foot - h, w, h })} />
                   ))
                 })}
+              {id === 'recipe' && (
+                <span className={`room-pointer ${brush.className}`} data-lit={near === id || target === id}>
+                  <svg style={{ width: unit, height: unit }} viewBox="0 0 1 1" aria-hidden="true">
+                    <path d={pointer[mode].arrow} style={{ strokeWidth: Math.max(4, 2 / unit) }} />
+                  </svg>
+                  <span style={{ left: pointer[mode].at[0] * unit, top: pointer[mode].at[1] * unit, fontSize: Math.max(16, 24 * unit) }}>{pages[id]}</span>
+                </span>
+              )}
+              {words[id] && (
+                <span
+                  className={`room-word room-word-${id} ${brush.className}`}
+                  data-lit={near === id || target === id}
+                  style={{ left: box.w * words[id].at[0] * unit, top: box.h * words[id].at[1] * unit, fontSize: box.w * words[id].size * unit }}
+                >
+                  {pages[id]}
+                </span>
+              )}
             </div>
           </div>
         )
       })}
-      {/* Labels over all the pieces: what a piece is and, under a pointer, what its
-          page is. Without a pointer to rest there, both (room.css). */}
-      <div className="room-tags" data-shown={resting} aria-hidden="true">
-        {Object.entries(tags[mode]).map(([id, [x, y, side = 'above']]) => {
-          const box = boxFor(layout, id)
-          return (
-            <span key={id} className="room-tag" data-side={side} style={{ left: (box.x + box.w * x) * unit, top: (box.y + box.h * y) * unit }} {...reach(id)} onClick={() => resting && choose(id)}>
-              <span key={near === id ? 'page' : 'name'} className="room-tag-paper">
-                {near === id ? pages[id] : names[id]}
-                <small>{pages[id]}</small>
-              </span>
-            </span>
-          )
-        })}
-      </div>
     </div>
   )
 }
