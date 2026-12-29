@@ -107,6 +107,17 @@ const reach = ([x, y], share) => {
 }
 const TURN = 0.34
 const LEAD = 200 // ms it moves before the steam shows
+const EARLY = 40 // ms before all is covered: no page is ever up sooner than that
+const LIFT = 620 // ms for the steam to lift, quicker than from the room
+
+// Everything another scene needs, before it is asked for: with it at hand the
+// steam can lift as soon as it has covered. `full`: the Pantry's shelves too,
+// which are otherwise only read from the database under the steam.
+export function prepareTurn(router, to, pictures = true) {
+  if (navigator.connection?.saveData) return
+  router.prefetch(scenes[to]?.href ?? '/', { kind: 'full' })
+  if (pictures && scenes[to]) prepareScene(to)
+}
 
 // From one scene straight to another by one of the paper discs: the eye turns
 // towards the disc, so the furniture slides the other way, before a wall that
@@ -117,8 +128,7 @@ export async function turnTo(router, to, disc) {
   const href = scenes[to]?.href ?? '/'
   if (!canSteam()) return router.push(href)
   leaving = true
-  router.prefetch(href)
-  if (scenes[to]) prepareScene(to)
+  prepareTurn(router, to)
   const { innerWidth: W, innerHeight: H } = window
   const r = disc?.getBoundingClientRect()
   const at = r ? [r.left + r.width / 2, r.top + r.height / 2] : [W / 2, 0]
@@ -136,7 +146,7 @@ export async function turnTo(router, to, disc) {
   )
   await sleep(LEAD)
   const steam = raiseSteam(at)
-  await steam.covered
+  await Promise.race([steam.covered, sleep(roomMotion.cover - EARLY)])
   leaving = false
   root.toggleAttribute('data-turning', false)
   // still there only if the next page never comes
@@ -156,7 +166,12 @@ export async function arrive() {
   const { steam, piece, turn } = journey
   window.scrollTo({ top: 0, behavior: 'instant' })
   const { home, things: parts } = turn ? furniture() : { things: [...document.querySelectorAll('[data-scene-grow]')] }
-  const pictures = parts.flatMap((el) => [...el.querySelectorAll('img')]).filter((img) => img.loading !== 'lazy' || img.complete)
+  // only what will be seen as the steam lifts is waited for
+  const inView = (img) => {
+    const r = img.getBoundingClientRect()
+    return r.width > 0 && r.bottom > 0 && r.right > 0 && r.top < window.innerHeight && r.left < window.innerWidth
+  }
+  const pictures = parts.flatMap((el) => [...el.querySelectorAll('img')]).filter((img) => (img.loading !== 'lazy' || img.complete) && inView(img))
   await Promise.race([Promise.allSettled(pictures.map((img) => img.decode())), sleep(1500)])
   const { innerWidth: W, innerHeight: H } = window
   const [dx, dy] = turn ? reach(turn, TURN / 2) : [0, 0]
@@ -178,9 +193,9 @@ export async function arrive() {
     return a
   })
   try {
-    await drawn()
+    await Promise.all([drawn(), steam.covered])
     growing.forEach((a) => a.play())
-    await Promise.all([steam.clear(), ...growing.map((a) => a.finished.catch(() => {}))])
+    await Promise.all([steam.clear(turn ? LIFT : undefined), ...growing.map((a) => a.finished.catch(() => {}))])
   } finally {
     growing.forEach((a) => a.cancel())
     origins.forEach(([el, origin]) => {

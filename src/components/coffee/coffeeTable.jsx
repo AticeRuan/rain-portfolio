@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { brush } from '@/app/fonts'
 import Drawing from '@/components/gouache/drawing'
-import { roomLightAt } from '@/components/room/roomLight'
+import { LightOnWall } from '@/components/room/wallLight'
 import { checkLetter, LONGEST } from '@/lib/letters/check'
 import TeaThings from './teaThings'
 import './coffee.css'
@@ -19,33 +19,12 @@ const Layer = ({ name, className = '' }) => (
   <img src={art(name)} alt="" draggable={false} className={`ct-${name} ${className}`} />
 )
 
-// The same light as on the Room's wall, on the same clock, so it carries on.
-function Sunlight() {
-  const light = useRef(null)
-  useEffect(() => {
-    let frame = 0
-    let last = -Infinity
-    const draw = (now) => {
-      if (!still()) frame = requestAnimationFrame(draw)
-      if (now - last < 100) return
-      last = now
-      const l = roomLightAt(still() ? 0 : now / 1000)
-      const el = light.current
-      if (!el) return // the page is being left
-      el.firstElementChild.setAttribute('d', l.d)
-      el.style.transform = `translate(${l.x * 100}%,${l.y * 100}%) skewX(${l.skew}deg)`
-      el.style.opacity = l.alpha
-      el.style.filter = `blur(${l.blur * 2}px)`
-    }
-    draw(performance.now())
-    return () => cancelAnimationFrame(frame)
-  }, [])
-  return (
-    <svg ref={light} className="ct-sunlight" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-      <path fill="#fde58e" />
-    </svg>
-  )
-}
+// The room's light on this wall. Its drawn shapes fall between the letter and
+// the portrait, or on a phone beside the portrait.
+const lightPlace = (W, H) =>
+  W < H * 1.6
+    ? { x: W * 0.02, y: H * 0.22, w: W * 0.6, h: H * 0.74, spot: { x: W * 0.74, y: H * 0.42, side: Math.min(W * 0.36, H * 0.5) } }
+    : { x: W * 0.04, y: H * 0.06, w: W * 0.48, h: H * 0.84, spot: { x: W * 0.6, y: H * 0.55, side: H * 0.62 } }
 
 const TROUBLE = {
   message: 'There is nothing in the letter yet.',
@@ -138,7 +117,7 @@ export default function CoffeeTable() {
   return (
     <div className="coffee-scene" data-phase={phase}>
       <div className="ct-wall">
-        <Sunlight />
+        <LightOnWall place={lightPlace} />
       </div>
       <div className="ct-floor" />
       <div className="ct-stage">

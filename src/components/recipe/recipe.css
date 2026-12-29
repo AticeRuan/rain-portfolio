@@ -32,14 +32,6 @@ body:has(.recipe) {
   height: 100lvh;
   background: url(/paint/kitchen/wall.webp) center/cover;
 }
-.recipe-sun {
-  position: absolute;
-  left: 42%;
-  top: -6%;
-  width: 62%;
-  height: 88%;
-  overflow: visible;
-}
 .recipe .stand {
   position: absolute;
   inset: 0;

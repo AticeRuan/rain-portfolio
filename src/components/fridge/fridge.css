@@ -42,14 +42,6 @@
 .area:has(.fridge-scene) .gouache-floor .drawing {
   display: none;
 }
-.fridge-sunlight {
-  position: absolute;
-  left: 0;
-  top: 0;
-  overflow: visible;
-  transform-origin: 0 0;
-  pointer-events: none;
-}
 .fridge-grow {
   position: absolute;
   inset: 0;

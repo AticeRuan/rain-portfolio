@@ -27,7 +27,6 @@
   height: calc((var(--h) - var(--ground)) * var(--u)); bottom: 0;
   background-size: max(180vw, 288svh) auto; background-position: 50% calc(max(180vw, 288svh) * -565 / 1440);
 }
-.ct-sunlight { position: absolute; left: 4%; top: 6%; width: 48%; height: 84%; overflow: visible; }
 .ct-stage { position: relative; flex: none; width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); }
 .ct-near { position: absolute; inset: 0; isolation: isolate; }
 .coffee-scene img { position: absolute; max-width: none; user-select: none; pointer-events: none; }
@@ -178,7 +177,6 @@
   }
   .ct-wall { background-image: url('/paint/room/room-tall.webp'); background-size: max(190vw, 98svh) auto; background-position-y: calc(100% + max(190vw, 98svh) * 930 / 800); }
   .ct-floor { background-image: url('/paint/room/room-tall.webp'); background-size: max(190vw, 98svh) auto; background-position-y: calc(max(190vw, 98svh) * -620 / 800); }
-  .ct-sunlight { left: 2%; top: 22%; width: 60%; height: 74%; }
   /* the rug shows behind the table, whose far edge is dark against the floor */
   .ct-rug { --iw: 900; --x: -255; --y: 494; }
   .ct-table { --iw: 720; --x: -165; --y: 544; filter: drop-shadow(0 calc(-3 * var(--u)) 0 #9d6330); }

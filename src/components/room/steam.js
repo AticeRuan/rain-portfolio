@@ -50,7 +50,7 @@ export function raiseSteam([fromX, fromY], { low = false } = {}) {
   const W = box.offsetWidth
   const H = box.offsetHeight
   const at = (x, y, spin, size) => `translate(${x - ART[0] / 2}px,${y - ART[1] / 2}px) rotate(${spin}deg) scale(${size})`
-  const { cover, arrive } = roomMotion
+  const { cover } = roomMotion
   const puffs = billows(W, H).map((puff, i) => {
     const el = document.createElement('img')
     el.src = steamArt[i % 3]
@@ -80,7 +80,7 @@ export function raiseSteam([fromX, fromY], { low = false } = {}) {
 
   return {
     covered: done(rising, cover),
-    clear() {
+    clear(arrive = roomMotion.arrive) {
       const thinning = puffs.map(({ el, x, y, size, out, spin }) => {
         const delay = arrive * 0.2 * out
         const away = at(x + (x - W / 2) * 0.55, y + (y - H / 2) * 0.35 - H * 0.12, spin * 1.7, size * 1.3)

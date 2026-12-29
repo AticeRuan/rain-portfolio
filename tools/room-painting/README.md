@@ -131,6 +131,10 @@ of change for each. The clock stands still while the camera moves and goes on
 from there on the next visit. The same light falls over what hangs on the wall
 (`onWall` in `roomPicture.jsx`): a copy at the same place, masked by the piece's
 own picture, that moves with it and takes no clicks.
+`wallLight.jsx` is the light of every wall but the home page's. The window fills
+the box it is given; the drawn shapes keep their proportions in a square at
+`spot`. Where a wall has no room for them (the Recipe Book, the
+Fridge) `spot={null}` keeps it a window.
 
 The fridge's magnets are on the upper door.
 

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { useRouter } from 'next/navigation'
 import RoomDoor from '../room/roomDoor'
 import { sleep, travelling } from '../room/journey'
-import { roomLightAt } from '../room/roomLight'
+import { LightOnWall } from '../room/wallLight'
 import { placeBook } from './place'
 import './recipe.css'
 
@@ -22,30 +22,9 @@ const chapters = [
 const isStill = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
-function Light() {
-  const ref = useRef(null)
-  useEffect(() => {
-    const still = isStill()
-    const draw = () => {
-      const l = roomLightAt(still ? 0 : performance.now() / 1000)
-      const el = ref.current
-      if (!el) return // the page is being left
-      el.firstElementChild.setAttribute('d', l.d)
-      el.style.transform = `translate(${l.x * 60}%,${l.y * 60}%) skewX(${l.skew}deg)`
-      el.style.opacity = l.alpha
-      el.style.filter = `blur(${l.blur * 2.2}px)`
-    }
-    draw()
-    if (still) return
-    const timer = setInterval(draw, 100)
-    return () => clearInterval(timer)
-  }, [])
-  return (
-    <svg ref={ref} className="recipe-sun" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-      <path fill="#fde58e" />
-    </svg>
-  )
-}
+// The room's light. The book leaves too little wall free for the drawn shapes:
+// they would only show in slivers, so here it stays the window.
+const lightPlace = (W, H) => ({ x: W * 0.42, y: H * -0.06, w: W * 0.62, h: H * 0.88, spot: null })
 
 function Face({ n, side, pages, live, turn, plain }) {
   if (n === null) return <div className={`face ${side}`}>{!plain && <div className="paper" />}<i className="dim" /></div>
@@ -252,7 +231,7 @@ export default function RecipeBook({ spread, phone }) {
   return (
     <>
     <main ref={root} className={classes} style={{ ...view.vars, '--turn': `${pace}ms`, visibility: size ? undefined : 'hidden' }} onClick={onClick}>
-      <div className="recipe-wall" aria-hidden="true"><Light /></div>
+      <div className="recipe-wall" aria-hidden="true"><LightOnWall place={lightPlace} /></div>
       <div className="stand" data-scene-grow>
         <img className="string" src="/paint/recipe/string.webp" alt="" style={{ transform: view.string }} />
         <img className="nail" src="/paint/recipe/nail.webp" alt="" style={{ transform: view.nail }} />

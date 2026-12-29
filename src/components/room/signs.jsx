@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
-import { turnTo } from './journey'
+import { prepareTurn, turnTo } from './journey'
 import { names } from './roomPicture'
 import './signs.css'
 
@@ -38,8 +38,13 @@ const lean = ({ currentTarget: disc }) => {
 export default function Signs({ path }) {
   const router = useRouter()
   const here = sceneOf[path]
+  // the other scenes' pages are small and fetched at once; their pictures when
+  // this scene has settled, the home page having more of its own to fetch first
   useEffect(() => {
-    if (here !== 'bench') router.prefetch('/')
+    if (!here) return
+    order.forEach((id) => id !== here && prepareTurn(router, id, false))
+    const later = setTimeout(() => order.forEach((id) => id !== here && prepareTurn(router, id)), here === 'bench' ? 6000 : 2500)
+    return () => clearTimeout(later)
   }, [router, here])
   const nav = useRef(null)
   // On the home page the discs leave the row at the top once the story begins,
@@ -74,7 +79,10 @@ export default function Signs({ path }) {
   return (
     <nav ref={nav} className="signs" data-at={here} aria-label="Other places in the kitchen">
       {order.filter((id) => id !== here).map((id) => (
-        <button key={id} type="button" className={`sign sign-${id}`} aria-label={`${names[id]}: ${pages[id]}`} onPointerEnter={lean} onFocus={lean} onClick={(e) => go(id, e.currentTarget)}>
+        <button key={id} type="button" className={`sign sign-${id}`} aria-label={`${names[id]}: ${pages[id]}`} onPointerEnter={(e) => {
+            lean(e)
+            prepareTurn(router, id)
+          }} onFocus={lean} onClick={(e) => go(id, e.currentTarget)}>
           <Disc picture={`${pictures[id] ?? id}-${paper}`} say={pages[id]}>{names[id]}</Disc>
         </button>
       ))}

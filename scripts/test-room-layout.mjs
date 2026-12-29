@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { layouts, sizes, boxFor, camera, depth, pose, backdropPose, timing, fitRoom, roomMotion, inFocus, sunlight } from '../src/components/room/roomLayout.js'
 import { landingOf, scenes } from '../src/components/room/scenes.js'
 import { billows } from '../src/components/room/steam.js'
-import { roomLightAt, REST, CHANGE, lightSeconds, runLight } from '../src/components/room/roomLight.js'
+import { placeLight, roomLightAt, REST, CHANGE, lightSeconds, runLight } from '../src/components/room/roomLight.js'
 
 const targets=['bench','pantry','fridge','recipe','coffee-table']
 const ratios=[.39,.46,.7,.94,1,1.33,1.6,1.78,2.17,3]
@@ -125,6 +125,10 @@ test('the window light rests, then changes slowly: no jump, no flicker, always o
     before=now
   }
   assert.ok(REST>CHANGE)
+  // the drawn shapes keep their proportions, however long the box
+  for(const box of [{x:0,y:0,w:900,h:200},{x:9,y:9,w:100,h:700}])for(const spot of [undefined,{x:50,y:60,side:80}]){
+    const p=placeLight(roomLightAt(REST+CHANGE+1),box,spot);assert.ok(Math.abs(p.w-p.h)<1e-9)
+  }
   assert.equal(roomLightAt(0).away,0)
   assert.equal(roomLightAt(0).d,roomLightAt(REST-1).d)
   runLight(true,1000);assert.equal(lightSeconds(990),0);runLight(false,3000);assert.equal(lightSeconds(9000),2)
