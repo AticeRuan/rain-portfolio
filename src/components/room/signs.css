@@ -153,9 +153,11 @@ header :is(a, button) { pointer-events: auto; }
 [data-at='recipe'] .sign-pantry { --x: calc(100% - var(--side)); --y: 62svh; }
 [data-at='recipe'] .sign-coffee-table { --x: 106px; --y: calc(100svh - 80px); }
 
+/* two pairs in the left margin: the fridge and the book hang side by side over
+   there in the kitchen too, the fridge further away */
 [data-at='pantry'] { --side: 56px; }
-[data-at='pantry'] .sign-recipe { --x: var(--side); --y: 30svh; }
-[data-at='pantry'] .sign-fridge { --x: var(--side); --y: 54svh; }
+[data-at='pantry'] .sign-fridge { --x: var(--side); --y: 42svh; }
+[data-at='pantry'] .sign-recipe { --x: calc(var(--side) + var(--d) + 8px); --y: 42svh; }
 [data-at='pantry'] .sign-words { width: min-content; }
 [data-at='pantry'] .sign-bench { --x: var(--side); --y: calc(100svh - 80px); }
 [data-at='pantry'] .sign-coffee-table { --x: calc(var(--side) + var(--d) + 8px); --y: calc(100svh - 80px); }
@@ -200,10 +202,9 @@ header :is(a, button) { pointer-events: auto; }
   [data-at='fridge'] .sign-pantry { --x: calc(100% - 27px); --y: 52svh; }
   [data-at='fridge'] .sign-coffee-table { --x: calc(100% - 20px - var(--d) * 1.5); --y: calc(100svh - 10px - var(--d) / 2); }
 
-  [data-at='recipe'] { --row: calc(100svh - 18px - var(--d) * 1.5); }
-  /* one at each end of the book's tabs */
-  [data-at='recipe'] .sign-fridge { --x: calc(10px + var(--d) / 2); --y: var(--row); }
-  [data-at='recipe'] .sign-pantry { --x: calc(100% - 10px - var(--d) / 2); --y: var(--row); }
+  /* above the book, one at each side of its nail (Rain's wish) */
+  [data-at='recipe'] .sign-fridge { --x: calc(10px + var(--d) / 2); --y: 89px; }
+  [data-at='recipe'] .sign-pantry { --x: calc(100% - 10px - var(--d) / 2); --y: 89px; }
   /* the two in a row with the disc in the corner, under the book's tabs */
   [data-at='recipe'] .sign-bench { --x: calc(50% - 34px); --y: calc(100svh - 10px - var(--d) / 2); }
   [data-at='recipe'] .sign-coffee-table { --x: calc(50% + 34px); --y: calc(100svh - 10px - var(--d) / 2); }
@@ -239,11 +240,11 @@ header :is(a, button) { pointer-events: auto; }
   [data-at='recipe'] .sign-bench { --x: calc(50% - 56px); --y: calc(100svh - 54px); }
   [data-at='recipe'] .sign-coffee-table { --x: calc(50% + 56px); --y: calc(100svh - 54px); }
 }
-/* the cupboard takes nearly the whole width: the recipe book
-   goes to the top */
+/* the cupboard takes nearly the whole width: the fridge and the recipe book
+   go to the top, between the logo and the speaker */
 @media (min-aspect-ratio: 95/100) and (max-width: 1199px), (min-aspect-ratio: 95/100) and (max-aspect-ratio: 31/20) {
-  [data-at='pantry'] .sign-fridge { --x: 36px; }
-  [data-at='pantry'] .sign-recipe { --x: 24%; --y: 40px; }
+  [data-at='pantry'] .sign-fridge { --x: 212px; --y: 40px; }
+  [data-at='pantry'] .sign-recipe { --x: calc(220px + var(--d)); --y: 40px; }
 }
 @media (max-aspect-ratio: 95/100) and (min-width: 768px) { .signs.signs, .room-entry { --d: 58px; } }
 /* a short phone: clear of the bubble at the end of the story */

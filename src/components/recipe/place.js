@@ -25,7 +25,7 @@ export function placeBook(W, H, open) {
   const top = between ? 36 : menu(W) + (single ? 52 : discs(W, H) ? 46 : 26)
   // The discs that lead elsewhere (signs.css) take their room first: two of them
   // stand side by side, beside the book's foot on a wide screen, else under it.
-  const under = single ? (W < 768 ? 116 : 134) : discs(W, H) && W < 1200 ? 92 : Math.max(16, H * 0.035)
+  const under = single ? (W < 768 ? 116 : 120) : discs(W, H) && W < 1200 ? 92 : Math.max(16, H * 0.035)
   let PH = H - top - under
   const beside = between ? 166 : !discs(W, H) ? 48 : W < 1200 ? 112 : 142
   let PW = single ? Math.min(W * 0.94, PH * (W < 600 ? 0.92 : 0.8)) : Math.min(W / 2 - beside, PH * (short ? 1.18 : 0.829))

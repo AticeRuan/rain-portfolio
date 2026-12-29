@@ -636,11 +636,10 @@ body:has(.recipe) {
 .recipe.single .tabs {
   position: absolute;
   display: flex;
-  /* between two discs (room/signs.css) */
-  --ends: 62px;
-  gap: 4px;
-  left: var(--ends);
-  width: calc(100% - 2 * var(--ends));
+  /* over the discs at the bottom (room/signs.css) */
+  gap: 6px;
+  left: var(--bx);
+  width: var(--PW);
   top: calc(100svh - 109px);
 }
 .recipe.single .tab {
@@ -649,8 +648,8 @@ body:has(.recipe) {
   flex: 1 1 auto;
   width: auto;
   height: 44px;
-  font-size: 13px;
-  padding: 0 1px;
+  font-size: 14px;
+  padding: 0 6px;
 }
 @media (prefers-reduced-motion: reduce) { .recipe *, .recipe .shade::before { transition: none !important; } }
 /* short, wide screens: the picture beside the words */
@@ -685,8 +684,7 @@ body:has(.recipe) {
     left: 11rem;
   }
   .recipe.single .tabs {
-    --ends: 82px;
-    top: calc(100svh - 127px);
+    top: calc(100svh - 114px);
   }
 }
 /* a phone's page is just tall enough for its words */
