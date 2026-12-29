@@ -5,7 +5,7 @@ import { createPushes, nextStop } from '../src/components/kitchen/glide.js'
 import { createCues, effects, pencilPush } from '../src/components/kitchen/soundCues.js'
 import { lightAt } from '../src/components/kitchen/light.js'
 import { COUNT, strand } from '../src/components/kitchen/noodle.js'
-import { cue, holds, length, playAt, scrollAt, scrollFor, stills, stops, storyAt } from '../src/components/kitchen/timeline.js'
+import { actAt, acts, cue, holds, length, playAt, scrollAt, scrollFor, stills, stops, storyAt } from '../src/components/kitchen/timeline.js'
 
 const pose = (gather, untangle, coil) =>
   strand({ gather, untangle, coil, half: 480, from: [0, -900], to: [0, -112] })
@@ -219,4 +219,17 @@ test('one pencil per accepted push, no overlapping short effects, one soundtrack
     delete globalThis.window
     delete globalThis.document
   }
+})
+
+test('the acts follow one another, and each dot shows a picture of its own act', () => {
+  assert.equal(actAt(-5), -1)
+  assert.equal(actAt(27), 1, 'the projects are part of how I work')
+  assert.equal(actAt(31.6), 1, 'and so is curiosity')
+  assert.equal(actAt(cue.end), 2)
+  acts.forEach(({ from, at }, i) => {
+    if (i) assert.ok(from > acts[i - 1].from)
+    assert.equal(actAt(at), i)
+    // it is a place where the story rests
+    if (Number.isFinite(at)) assert.ok(stops.some((s) => Math.abs(scrollFor(s) - scrollAt(at)) < 0.02))
+  })
 })

@@ -18,6 +18,15 @@ export const cue = {
   clear: 34.2,
   end: 36.3,
 }
+// The acts, for the dots at the side: where each begins, and the finished
+// picture that its dot shows (the last: the end of the page). The opening
+// comes before them all.
+export const acts = [
+  { name: 'Hello', from: 0.6, at: cue.about + DRAWN * PANEL },
+  { name: 'How I work', from: cue.turn + 0.3, at: 13.6 },
+  { name: "Let's talk", from: cue.smoke + 0.2, at: Infinity },
+]
+export const actAt = (story) => acts.findLastIndex(({ from }) => story >= from)
 // With reduced motion the page steps between these still pictures instead.
 export const stills = [
   [-9, -0.3],

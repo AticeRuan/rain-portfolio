@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -8,6 +8,7 @@ import { brush } from '@/app/fonts'
 import FunFact from '@/components/gouache/funFact'
 import DeskScene from '@/components/gouache/deskScene'
 import Written from './written'
+import ActDots from './actDots'
 import PortfolioItem from '@/components/PortfolioItem'
 import useRead from '@/hooks/useRead'
 import { createDirector } from './director'
@@ -182,9 +183,10 @@ const Talk = () => (
 const KitchenStory = ({ children }) => {
   const root = useRef(null)
   const director = useRef(null)
+  const [act, setAct] = useState(-1)
   const relayout = useRef(() => director.current?.layout())
   useEffect(() => {
-    director.current = createDirector(root.current)
+    director.current = createDirector(root.current, setAct)
     // the coffee table's pictures, once the closing screen is near
     const near = new IntersectionObserver(([talk]) => {
       if (!talk.isIntersecting) return
@@ -310,6 +312,7 @@ const KitchenStory = ({ children }) => {
           <img key={i} data-from={26} data-src={`/paint/kitchen/smoke-${'abc'[i % 3]}.webp`} alt="" />
         ))}
       </div>
+      <ActDots act={act} go={(i) => director.current?.goTo(i)} prepare={() => director.current?.prepare()} />
     </div>
   )
 }

@@ -5,7 +5,7 @@ import { NAME, dot, traceName } from './name.js'
 import { sizes } from './sizes.js'
 import { createPushes, glideEase, glideTime, nextStop } from './glide.js'
 import { createSound } from './sound.js'
-import { DONE, DRAWN, PANEL, cue, held, length, playAt, scrollAt, scrollFor, stills, stops, storyAt } from './timeline.js'
+import { DONE, DRAWN, PANEL, actAt, acts, cue, held, length, playAt, scrollAt, scrollFor, stills, stops, storyAt } from './timeline.js'
 import { createWriting } from './write.js'
 
 const PI = Math.PI
@@ -186,7 +186,7 @@ function drawAbout(pitch, k, turnX, turnR) {
   return { points: p.points, ends, done }
 }
 
-export function createDirector(root) {
+export function createDirector(root, onAct = () => {}) {
   const els = {}
   root.querySelectorAll('[data-s]').forEach((el) => {
     els[el.dataset.s] = el
@@ -1102,6 +1102,7 @@ export function createDirector(root) {
     })
   }
 
+  let act = -1
   function render(scrolled) {
     const raw = storyAt(scrolled)
     let t = raw
@@ -1133,6 +1134,7 @@ export function createDirector(root) {
     css(talk.firstElementChild, 'pointerEvents', t < cue.covered ? 'none' : '')
     for (const [w, from, to] of writing) w.turn(t >= from && t < to)
     shown = t
+    if (actAt(raw) !== act) onAct((act = actAt(raw)))
   }
 
   // ---- scroll -------------------------------------------------------------
@@ -1225,6 +1227,33 @@ export function createDirector(root) {
     render(now)
     onScroll()
   }
+  // Straight to an act, one picture dissolving into the other: nothing in
+  // between is played. Its paintings are fetched first, if need be.
+  let going = 0
+  async function goTo(i) {
+    if (!line) return
+    letGo()
+    const mine = ++going
+    const { at } = acts[i]
+    load(Math.min(at, cue.end))
+    const coming = all('img').filter((img) => img.src && !img.complete)
+    await Promise.race([Promise.allSettled(coming.map((img) => img.decode())), new Promise((done) => setTimeout(done, 1500))])
+    if (!line || mine !== going) return
+    letGo()
+    const jump = () => {
+      if (!line) return
+      const top = Number.isFinite(at) ? window.scrollY + (scrollAt(at) - position()) * L.beat : doc.scrollHeight
+      window.scrollTo({ top, behavior: 'instant' })
+      target = now = position()
+      render(now)
+      onScroll()
+    }
+    if (reduced.matches || !document.startViewTransition) return jump()
+    const dissolve = document.startViewTransition(jump)
+    // a second choice, or a hidden tab, cuts it short: that is no error
+    dissolve.ready.catch(() => {})
+    dissolve.finished.catch(() => {})
+  }
   layout()
   root.toggleAttribute('data-ready', true)
   loadTiles()
@@ -1244,6 +1273,9 @@ export function createDirector(root) {
 
   return {
     layout,
+    goTo,
+    // somebody is about to choose an act
+    prepare: () => line && load(cue.end),
     // for keyboard users: bring the projects on stage when one takes focus
     showProjects() {
       if (!line || (shown > 26.05 && shown < 28.7)) return
