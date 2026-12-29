@@ -14,7 +14,7 @@
   }
 }
 .kitchen-run {
-  height: calc(var(--beat) * 44.77); /* length in timeline.js */
+  height: calc(var(--beat) * 42.97); /* length in timeline.js */
 }
 .kitchen-talk-pause {
   height: calc(var(--beat) * 2.4); /* cue.end - cue.join */
@@ -57,6 +57,12 @@
   /* clip: a focused cactus must not scroll the stage sideways */
   overflow: clip;
   pointer-events: none;
+}
+/* a phone's screen can go on below 100lvh, under Safari's glass bar */
+@media (hover: none) {
+  .kitchen-stage {
+    height: calc(100lvh + 6rem);
+  }
 }
 .kitchen-set,
 .about-strip {

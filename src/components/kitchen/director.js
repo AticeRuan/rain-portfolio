@@ -11,6 +11,7 @@ import { createWriting } from './write.js'
 import { CHANGE, REST } from '../room/roomLight.js'
 
 const PI = Math.PI
+const MUSIC = 4 // which of the pictures about me
 const EDGE = 0.465 // of the screen's width from its middle: as far as the line goes
 const SAID = 26.15 // once the three projects are out, somebody says so
 const NEST = 1.25 // the painted nest and the live strand share this scale
@@ -111,7 +112,7 @@ function pen() {
 }
 
 const LINE = -150 // its resting height above the counter
-function drawAbout(pitch, k, turnX, turnR) {
+function drawAbout(pitch, k, turnX, turnR, half) {
   const p = pen()
   const ends = []
   // on a narrow screen the pictures stand closer: leave out what would cross
@@ -149,18 +150,18 @@ function drawAbout(pitch, k, turnX, turnR) {
   for (const q of at(3, tilted([[48, -60], [47, 38], [118, -54], [102, -90], [170, -40], [142, -38]]))) p.to(...q)
   p.through(at(3, [[-16, -246], [6, -200], [46, -180], [104, -176], [190, -172], [300, rest - 6], [420, rest]]))
   ends.push(p.points.length)
-  // music: five lines of a stave, drawn without lifting the pen
-  const stave = [[-430, rest - 10], [-350, -250], [-318, -424]]
+  // music: five lines of a stave, `half` to each side, drawn without lifting the pen
+  const stave = [[-138 - half, rest - 10], [-58 - half, -250], [-26 - half, -424]]
   for (let n = 0; n < 5; n++) {
     const y = -424 + n * 21
-    const [a, b] = n % 2 ? [292, -292] : [-292, 292]
+    const [a, b] = n % 2 ? [half, -half] : [-half, half]
     for (let m = 0; m <= 6; m++) {
       const x = mix(a, b, m / 6)
       stave.push([x, y + 9 * Math.sin(x / 95)])
     }
     if (n < 4) stave.push([b + Math.sign(b) * 13, y + 10.5 + 9 * Math.sin(b / 95)])
   }
-  p.through(at(4, [...stave, [350, -300], [420, rest]]), true)
+  p.through(at(4, [...stave, [half + 58, -300], [half + 128, rest]]), true)
   ends.push(p.points.length)
   // photographs: round the outside of the camera, with three flashes over the
   // little window of its flash
@@ -191,7 +192,7 @@ function drawAbout(pitch, k, turnX, turnR) {
   // where each picture is finished and the line only travels on to the next
   const done = ends.slice(0, 7).map((end, i) => {
     let j = end - 1
-    while (j > (i ? ends[i - 1] : 0) && p.points[j][0] > i * pitch + 300 * k) j--
+    while (j > (i ? ends[i - 1] : 0) && p.points[j][0] > i * pitch + (i === MUSIC ? half + 8 : 300) * k) j--
     return j
   })
   return { points: p.points, ends, done }
@@ -282,10 +283,13 @@ export function createDirector(root, onAct = () => {}) {
     const u = tall ? Math.min(H / 1150, W / 640) : Math.min(H / 900, W / 1180)
     const beat = run.offsetHeight / length
     const ratio = Math.min(2, window.devicePixelRatio || 1)
-    L = { W, H, tall, u, beat, cx: W / 2, by: tall ? H * 0.75 : H * 0.765, ratio }
+    // on a phone the picture runs on below H, behind the browser's bar
+    const deep = Math.max(H, root.querySelector('.kitchen-stage').offsetHeight)
+    L = { W, H, deep, tall, u, beat, cx: W / 2, by: tall ? H * 0.75 : H * 0.765, ratio }
     for (const c of [canvas, els.name, els.thread]) {
       c.width = Math.round(W * ratio)
-      c.height = Math.round(H * ratio)
+      c.height = Math.round(deep * ratio)
+      c.style.height = `${deep}px`
     }
     // counters: the far edge, the near edge, and the cupboards under it
     L.back = 138
@@ -302,7 +306,7 @@ export function createDirector(root, onAct = () => {}) {
     // the red line after the spaghetti
     const [, tagX, tagY, tagS] = (tall ? teaTall : teaWide)[3]
     L.way = createWay(L, POT_BESIDE[+tall])
-    L.ending = createEnding(L.way.out(POT_ALONE[+tall]).points, [L.cx + tagX * u, L.by + (tagY - L.teaUp) * u, tagS * u], W, H, tall)
+    L.ending = createEnding(160, [L.cx + tagX * u, L.by + (tagY - L.teaUp) * u, tagS * u], W, H, deep, tall)
     css(els.more, 'left', `${L.way.end[0] + 14 * u}px`)
     css(els.more, 'top', `${L.way.end[1] - 22 * u}px`)
 
@@ -335,7 +339,10 @@ export function createDirector(root, onAct = () => {}) {
     L.drop = root.querySelector('.gouache-desk').offsetHeight - 100
     L.turnX = 6 * pitch + (tall ? 520 : 760)
     L.turnR = 130
-    line = drawAbout(pitch, k, L.turnX, L.turnR)
+    // the whole stave stands on the screen, however narrow that is
+    const half = Math.min(292, (EDGE * W) / u / k - 30)
+    line = drawAbout(pitch, k, L.turnX, L.turnR, half)
+    line.top = line.points.findIndex(([x, y], i) => i > line.ends[MUSIC - 1] && y < -380 * k && x > MUSIC * pitch + (half - 4) * k)
     // reach[i]: how far right the line has been by point i
     line.reach = []
     line.points.forEach(([x], i) => line.reach.push(Math.max(x, line.reach[i - 1] ?? x)))
@@ -377,12 +384,8 @@ export function createDirector(root, onAct = () => {}) {
     set('guitar', 4, -176, 4, { r: -13, s: 0.82 })
     set('ukulele', 4, 190, 4, { r: 12, s: 0.6 })
     set('keys', 4, 6, 10, { s: 0.72 })
-    // the pen stops at the edge of the screen: does the stave fit in?
-    const stave = 305 * k <= (EDGE * W) / u
     ;[[-196, -374], [-92, -352], [34, -392], [146, -362], [238, -398]].forEach(([x, y], n) =>
-      // on a narrow screen the line is no staff: they sit along it, clear of
-      // the arrow at its end
-      set(`note#${n}`, 4, stave ? x : x * 0.7 - 24, stave ? y : y * 0.7 - 164, { s: 0.86, r: n % 2 ? 5 : -4 }),
+      set(`note#${n}`, 4, (x * half) / 292, y, { s: 0.86, r: n % 2 ? 5 : -4 }),
     )
     set('polaroid', 5, -262, -84, { r: -11 })
     set('polaroid#2', 5, 268, -92, { r: 9, s: 0.92 })
@@ -426,14 +429,14 @@ export function createDirector(root, onAct = () => {}) {
     const puffs = all('.kitchen-smoke img')
     const cols = tall ? 3 : 5
     const rows = Math.ceil(puffs.length / cols)
-    const cell = Math.max(W / cols, H / rows)
+    const cell = Math.max(W / cols, deep / rows)
     L.puffs = puffs.map((el, i) => {
       const c = i % cols
       const r = Math.floor(i / cols)
       return {
         el,
         x: ((c + 0.5 + (r % 2 ? 0.22 : -0.22)) / cols) * W,
-        y: ((r + 0.5) / rows) * H,
+        y: ((r + 0.5) / rows) * deep,
         s: (cell * 3.6) / 320,
         lag: ((i * 7) % puffs.length) / puffs.length,
         spin: ((i * 53) % 44) - 22,
@@ -640,7 +643,13 @@ export function createDirector(root, onAct = () => {}) {
     drawTo(0, line.done[0], 1 - (1 - range(t, ARRIVE, at(0, DONE))) ** 1.5)
     line.done.forEach((done, i) => {
       // the last picture's line is already on its way down
-      if (i) drawTo(line.edge[i - 1], done, range(t, at(i - 1, DRAWN), at(i, DONE)))
+      if (i === MUSIC) {
+        // the stave is there early, and stays: first the way to it and its top
+        // line, as they come into view, then all the others
+        const [from, top, full] = [line.edge[i - 1], line.top, at(i, L.tall ? 0.02 : 0.08)]
+        drawTo(from, top, range(t, at(i - 1, DRAWN), at(i, -0.2)))
+        drawTo(top, done, range(t, at(i, -0.2), full))
+      } else if (i) drawTo(line.edge[i - 1], done, range(t, at(i - 1, DRAWN), at(i, DONE)))
       drawTo(done, line.edge[i], range(t, at(i, DONE), at(i, DRAWN)))
     })
     drawTo(line.edge[6], line.ends[7] - 1, range(t, cue.turn, cue.turn + 0.45))
@@ -782,7 +791,7 @@ export function createDirector(root, onAct = () => {}) {
   const leaning = (t) => ease(t, 17.1, 17.58) * (1 - ease(leaving, 0, 0.42))
   const eye = [8, -210]
   function inkLeaves(t) {
-    const { W, H, u, tall, way } = L
+    const { W, H, deep, u, tall, way } = L
     const side = tall ? -1 : 1
     const s = tall ? 0.62 : 0.66
     const plate = ([x, y]) => [L.cx + side * x * s * u, L.by + ((tall ? 74 : 58) + y * s) * u]
@@ -791,6 +800,7 @@ export function createDirector(root, onAct = () => {}) {
       ...[[30, -62], [96, -26], [170, -2], [262, 4], [330, 50]].map(plate),
       ...(tall ? [[-0.01, 0.95], [-0.06, 0.985]] : [[0.78, 0.93], [0.88, 0.955]]).map(([x, y]) => [x * W, y * H]),
       [x0, H],
+      [x0, deep + 8],
     ])
     const up = -H * ease(t, cue.automate - 0.05, cue.automate + 0.85)
     stroke(ink, points.map(([x, y]) => [x, y + up]), 0, ease(leaving, 0.45, 1), { food: 0.34, thick: NEST * s })
@@ -1033,6 +1043,7 @@ export function createDirector(root, onAct = () => {}) {
   const BY_HAND = 3
   const HAND = 0.7 // beats to peel one
   const BY_MACHINE = 5
+  const MORE = 3 // potatoes on their way at once while the machine just goes on
   let boil = 0 // seconds the pot has been boiling by itself
   let steam = 0 // seconds it has been steaming, whatever the wheel does
   let idle = 0 // seconds the page has been resting on a finished picture about me
@@ -1057,6 +1068,31 @@ export function createDirector(root, onAct = () => {}) {
       const next = chores.done + (4 * dt) / chores.long
       chores.done = Math.floor(next) > Math.floor(chores.done) ? 0 : next
     }
+  }
+  // The machine goes on in the same way: it has a clock of its own (`on`, in
+  // beats) from the moment the page rests, and more potatoes follow the first
+  // five. Scrolled on, those on their way are finished; scrolled back, they fade.
+  const FEEDS = [GATHERS, 23.92] // the pot is there; the machine leaves
+  const mill = { on: 0, first: 0, last: Infinity, there: 0, spun: 0, at: 0 }
+  function grind(t, dt, rests) {
+    const back = t < mill.at - 1e-4
+    mill.at = t
+    const fed = t > FEEDS[0] && t < FEEDS[1]
+    if (reduced.matches || t > 24.75 || t <= FEEDS[0]) mill.on = mill.there = 0
+    if (!mill.on) {
+      if (!rests || !fed || reduced.matches) return
+      mill.first = Math.max(23.24, t + 0.05)
+      mill.last = Infinity
+      mill.there = 1
+    }
+    if (back || mill.there < 1) {
+      mill.there = Math.max(0, mill.there - dt / 0.25)
+      if (!mill.there) mill.on = 0
+      return
+    }
+    mill.on += dt * 0.62
+    mill.spun += dt * 0.62
+    if (!fed) mill.last = Math.min(mill.last, t + mill.on)
   }
   function peeling(t) {
     const { tall } = L
@@ -1170,7 +1206,7 @@ export function createDirector(root, onAct = () => {}) {
     const pot = POT_BESIDE[+tall]
     const alone = POT_ALONE[+tall]
     const small = POT_SMALL[+tall]
-    const enter = ease(t, 21.2, 21.75)
+    const enter = ease(mill.there < 1 ? t : t + mill.on, 21.2, 21.75)
     const centre = ease(t, 23.98, 24.62)
     const shrink = ease(t, cue.projects, cue.projects + 0.75) * (1 - ease(t, 29.05, 29.85))
     const [px, py, ps] = pot.map((v, i) => mix(mix(v, alone[i], centre), small[i], shrink))
@@ -1214,21 +1250,24 @@ export function createDirector(root, onAct = () => {}) {
       const taken = [...Array(BY_HAND - 1).keys()].map((i) => at + (i + 1) * HAND).concat([...Array(BY_MACHINE).keys()].map((i) => 21.92 + i * 0.22))
       const heap = [[-92, -150], [96, -148], [40, -140], [-34, -142], [-62, -176], [66, -176], [2, -178]]
       heap.forEach(([x, y], i) => {
-        const left = taken[heap.length - 1 - i]
+        const left = i > 3 ? taken[heap.length - 1 - i] : Infinity // never empty
         put(`${i % 2 ? 'spud-b' : 'spud'}#heap${i}`, bx + leave + x * bs, by + y * bs, { s: bs * 0.86, r: ((i * 47) % 60) - 30, o: t < left ? 1 : 0 })
       })
-      const from = [bx, by - 190 * bs]
+      const from = [bx + leave, by - 190 * bs]
+      // the machine's own time, and what is left of the first round on the way back
+      const v = t + mill.on
+      const first = mill.on && mill.there < 1 ? 1 - mill.there : 1
       const mk = tall ? 0.74 : 0.9
       const mx = (tall ? -110 : -24) + (1 - enter) * 1000 + leave
       const my = tall ? -46 : 34
       const inMachine = (lx, ly) => [mx + (lx - 218) * mk, my + (ly - 434) * mk]
       const running = range(t, 21.8, 23.7)
-      const shake = running > 0 && running < 1 ? Math.sin(t * 80) * 0.5 : 0
+      const shake = running > 0 && running < 1 ? Math.sin(v * 80) * 0.5 : 0
       const m = { s: mk, r: shake, o: enter > 0 ? 1 : 0 }
       put('machine-back', mx, my, m)
       put('machine-front', mx, my, m)
-      put('roller', ...inMachine(217, 245), { s: mk, r: running * 1500, o: m.o })
-      put('wheel', ...inMachine(352, 176), { s: mk * 0.86, r: -running * 900, o: m.o })
+      put('roller', ...inMachine(217, 245), { s: mk, r: running * 1500 + mill.spun * 790, o: m.o })
+      put('wheel', ...inMachine(352, 176), { s: mk * 0.86, r: -running * 900 - mill.spun * 474, o: m.o })
 
       // potatoes finished by hand wait on the counter, then hop in as well
       const inPotAt = inPot(230, 104)
@@ -1237,7 +1276,7 @@ export function createDirector(root, onAct = () => {}) {
         const done = at + (i + 0.82) * HAND
         const rest = places[i]
         const k = range(t, done, Math.min(done + 0.24, PEELED - 0.005))
-        const go = range(t, 21.72 + i * 0.1, 21.98 + i * 0.1)
+        const go = range(mill.there < 1 ? t : v, 21.72 + i * 0.1, 21.98 + i * 0.1)
         const p = go > 0 ? arc(go, rest, inPotAt, 210) : arc(k, hold, rest, 60)
         const sink = range(go, 0.93, 1)
         put(`spud-peeled#done${i}`, p[0], p[1], { s: hs * mix(1, ps, go) * 0.95, r: k * 180 + go * 260, o: k > 0 && go < 1 ? 1 - sink : 0 })
@@ -1253,8 +1292,7 @@ export function createDirector(root, onAct = () => {}) {
         put(`spud#next${i}`, ...arc(k, from, hold, 90), { s: mix(bs, hs, k), r: 300 * k, o: k > 0 && k < 1 ? 1 - gone : 0 })
       }
       // and through the machine: funnel, window, chute, pot
-      for (let i = 0; i < BY_MACHINE; i++) {
-        const t0 = taken[BY_HAND - 1 + i]
+      const through = (i, t, t0, there) => {
         const hop = range(t, t0, t0 + 0.3)
         const spin = range(t, t0 + 0.34, t0 + 0.72)
         const out = range(t, t0 + 0.72, t0 + 0.88)
@@ -1263,24 +1301,33 @@ export function createDirector(root, onAct = () => {}) {
         const mouth = inMachine(219, 24)
         const a = arc(hop, from, mouth, tall ? 90 : 130)
         const gulp = range(hop, 0.88, 1)
-        put(`spud#fly${i}`, a[0], a[1], { s: mix(bs, spud, hop), r: 330 * hop * (1 - gulp), o: hop > 0 && hop < 1 ? 1 : 0, clip: gulp ? `inset(0 0 ${(gulp * 100).toFixed(0)}% 0)` : '' })
+        put(`spud#fly${i}`, a[0], a[1], { s: mix(bs, spud, hop), r: 330 * hop * (1 - gulp), o: hop > 0 && hop < 1 ? there : 0, clip: gulp ? `inset(0 0 ${(gulp * 100).toFixed(0)}% 0)` : '' })
         const w = inMachine(mix(217, 226, spin) + 20 * Math.sin(spin * 9), mix(150, 250, ease(spin, 0, 0.35)) + 9 * Math.sin(spin * 21))
         const seen = spin > 0 && spin < 1
-        put(`spud#in${i}`, ...w, { s: spud, r: spin * 760, o: seen ? 1 : 0 })
-        put(`spud-peeled#in${i}`, ...w, { s: spud, r: spin * 760, o: seen ? ease(spin, 0.3, 0.8) : 0 })
+        put(`spud#in${i}`, ...w, { s: spud, r: spin * 760, o: seen ? there : 0 })
+        put(`spud-peeled#in${i}`, ...w, { s: spud, r: spin * 760, o: seen ? there * ease(spin, 0.3, 0.8) : 0 })
         const c0 = inMachine(392, 254)
         const c1 = inMachine(478, 296)
         const p = fall > 0 ? arc(fall, c1, inPotAt, tall ? 26 : 34) : [mix(c0[0], c1[0], out), mix(c0[1], c1[1], out)]
-        put(`spud-peeled#out${i}`, ...p, { s: mix(spud * 0.86, ps * 0.9, fall), r: out * 160 + fall * 200, o: out > 0 && fall < 1 ? range(out, 0, 0.2) * (1 - range(fall, 0.92, 1)) : 0 })
+        put(`spud-peeled#out${i}`, ...p, { s: mix(spud * 0.86, ps * 0.9, fall), r: out * 160 + fall * 200, o: out > 0 && fall < 1 ? there * range(out, 0, 0.2) * (1 - range(fall, 0.92, 1)) : 0 })
         // its peel comes out of the drawer
         const k = range(t, t0 + 0.5, t0 + 0.8)
         const d0 = inMachine(133, 396)
         const d1 = inMachine(120 + ((i * 31) % 40), 470)
-        put(`peel-b#${i}`, mix(d0[0], d1[0], k), mix(d0[1], d1[1], k * k), { s: mk * (0.4 + 0.5 * k), r: 160 * k + i * 40, o: k > 0 ? 1 : 0 })
+        put(`peel-b#${i}`, mix(d0[0], d1[0], k), mix(d0[1], d1[1], k * k), { s: mk * (0.4 + 0.5 * k), r: 160 * k + i * 40, o: k > 0 && (i < BY_MACHINE || k < 1) ? there : 0 })
+      }
+      for (let i = 0; i < BY_MACHINE; i++) through(i, mill.there < 1 ? t : v, taken[BY_HAND - 1 + i], first)
+      // one of these is long in the pot before its turn comes again
+      const EVERY = 0.44
+      const begun = Math.floor((v - mill.first) / EVERY)
+      for (let i = 0; i < MORE; i++) {
+        const nth = begun - ((((begun - i) % MORE) + MORE) % MORE)
+        const t0 = mill.first + nth * EVERY
+        through(BY_MACHINE + i, v, t0, mill.on && nth >= 0 && t0 < mill.last ? mill.there : 0)
       }
     }
 
-    for (const n of ['done', 'out']) for (let i = 0; i < (n === 'done' ? BY_HAND : BY_MACHINE); i++) if (!working) hide(`spud-peeled#${n}${i}`, 'spud-peeled#more')
+    for (const n of ['done', 'out']) for (let i = 0; i < (n === 'done' ? BY_HAND : BY_MACHINE + MORE); i++) if (!working) hide(`spud-peeled#${n}${i}`, 'spud-peeled#more')
 
     // ---- three projects jump out of the pot
     if (cardsOn(t)) {
@@ -1499,10 +1546,14 @@ export function createDirector(root, onAct = () => {}) {
     // at once; a finger may stand still for a moment between two moves
     else arrow = clamp(arrow + (idle > (wheel.matches ? 0.1 : 0.22) ? dt / 0.35 : -dt / 0.25))
     pointing = arrow ? pointing + (reduced.matches ? 0 : dt) : 0
-    if (shown !== null) chore(shown, dt)
+    if (shown !== null) {
+      chore(shown, dt)
+      grind(shown, dt, !glide && now === target)
+    }
     const gap = target - now
-    const next = Math.abs(gap) < 0.002 || Math.abs(gap) > (wheel.matches ? 7 : 4) || reduced.matches ? target : now + gap * follow
-    now = glide || reduced.matches ? next : unhurried(now, next, Math.abs(gap), dt || 1 / 60)
+    const far = Math.abs(gap) > (wheel.matches ? 7 : 4) // the End key, a dragged scrollbar
+    const next = Math.abs(gap) < 0.002 || far || reduced.matches ? target : now + gap * follow
+    now = glide || far || reduced.matches ? next : unhurried(now, next, Math.abs(gap), dt || 1 / 60)
     render(now)
     sound.move(shown, dt, !wheel.matches || reduced.matches)
     const busy = writing.filter(([w]) => w.play(dt)).length

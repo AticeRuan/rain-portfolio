@@ -46,7 +46,7 @@ imagination) are gone.
 | Beats | Scene |
 | --- | --- |
 | 0 to 1.2 | Opening. "Rain" comes undone into the red line, which runs to the laptop as the camera moves in on it. |
-| 1.2 to 7 | A little bit about me: seven pictures, one unbroken line. It draws the chart, a house, a turner over the pan (touching it nowhere), a watering can tipped over the plant (one stroke, what it pours is the line itself), a stave, three flashes over the camera's own flash, a road. |
+| 1.2 to 7 | A little bit about me: seven pictures, one unbroken line. It draws the chart, a house, a turner over the pan (touching it nowhere), a watering can tipped over the plant (one stroke, what it pours is the line itself), a stave (as wide as the screen allows, finished early), three flashes over the camera's own flash, a road. |
 | 7 to 8.5 | The camera turns down after the line. |
 | 8.5 to 13.9 | Make things simpler: the red line tangles and comes undone in front of the wall (a stop); then it comes down, turns into spaghetti on the way and curls up on a plate. |
 | 13.9 to 18 | Problem first. Tool second: the plate shrinks, bottles rise, the right one comes forward, then seasons it. |
@@ -68,12 +68,18 @@ next push first brings everything back into focus; only then, in the hold `leave
 one end of the spaghetti is a red line again and leaves the plate. It hangs behind
 the potatoes, its end in sight below the arm. The peeling goes on (`chore`, without
 sound) for as long as nobody scrolls. In the hold `gathers` the hands go and the
-line becomes the red pot. Under the projects it comes out from beneath the pot,
+line becomes the red pot. The machine goes on in the same way (`grind`), potato
+after potato, until somebody scrolls on. Under the projects it comes out from beneath the pot,
 right to an arrow and a tiny bubble, "Keep going", so that nobody takes "View all
 projects" for the end of the page. Behind the potatoes and under the lidded pot it is
-an arrow only when the page rests. It stays in sight in front of the smoke, and
-once the smoke lifts it gathers into the "Email me" tag. The teapot and the cups
+an arrow only when the page rests. While the pot is still seen the line stays
+behind the smoke, joined to the pot. Once the smoke hides everything it falls through
+in front of it, and once the smoke lifts it gathers into the "Email me" tag. The teapot and the cups
 are simply there; the line has no part in them.
+
+On a phone the picture runs on below `100svh`, behind the browser's bar. Things are
+placed by `L.H` (100svh); whatever leaves the screen at the bottom must go on to
+`L.deep`.
 
 At the opening there is no scroll icon. When nobody scrolls for 6 seconds, the tail
 of "Rain" grows a little and points down, a tiny "scroll down" beside it (`hanging`

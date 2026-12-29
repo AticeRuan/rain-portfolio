@@ -271,17 +271,17 @@ const KitchenStory = ({ children }) => {
           <canvas data-s="thread" className="kitchen-ink" aria-hidden="true"></canvas>
           <div data-s="peel-group" aria-hidden="true">
             {paints(17, ['machine-back', 'roller'])}
-            {paints(17, copies('spud#in', 5))}
-            {paints(17, copies('spud-peeled#in', 5))}
+            {paints(17, copies('spud#in', 8))}
+            {paints(17, copies('spud-peeled#in', 8))}
             {paints(17, ['machine-front', 'wheel'])}
-            {paints(17, copies('peel-b#', 5))}
+            {paints(17, copies('peel-b#', 8))}
             {paints(17, copies('spud-shadow#', 3))}
           </div>
           <div aria-hidden="true">
             {paints(17, ['pot-back', 'soup'])}
             {paints(17, copies('bubble#', 7))}
             {paints(17, [...copies('spud-peeled#done', 3), 'spud-peeled#more'])}
-            {paints(17, copies('spud-peeled#out', 5))}
+            {paints(17, copies('spud-peeled#out', 8))}
             {paints(17, copies('steam#', 3))}
           </div>
           <LatestProjects onFocus={() => director.current?.showProjects()} onChange={relayout.current} />
@@ -300,7 +300,7 @@ const KitchenStory = ({ children }) => {
             {paints(17, ['hand-left', 'basket-back'])}
             {paints(17, copies('heap', 7).map((n, i) => `${i % 2 ? 'spud-b' : 'spud'}#${n}`))}
             {paints(17, ['basket-front', 'peel-pile'])}
-            {paints(17, copies('spud#fly', 5))}
+            {paints(17, copies('spud#fly', 8))}
             {paints(17, ['spud#hand', 'spud-peeled#hand', 'hand-left-thumb', 'peel#live', 'hand-right'])}
             {paints(17, copies('spud#next', 2))}
             {paints(17, copies('peel#', 6))}

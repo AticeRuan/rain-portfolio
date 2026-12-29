@@ -19,6 +19,7 @@ export const cue = {
   end: 36.3,
 }
 export const POTATOES = [18.0, 23.9]
+const OUT = 26.2 // the projects are out of the pot
 export const PEELED = 21.04 // three are done; the hands go on for as long as nobody scrolls
 // The story stands still again: the hands go, and the red line becomes the pot.
 export const GATHERS = 21.06
@@ -69,7 +70,9 @@ export const holds = [
   [PEELED, PEELED, 1.05, 'by-hand'],
   [GATHERS, GATHERS, 0.4, 'gathers'],
   [GATHERS, 23.4, GATHERS - 23.4 + 0.6],
-  [23.4, POTATOES[1], 0.6, 'by-machine'],
+  [23.4, POTATOES[1], 0.3, 'by-machine'],
+  // one more swipe, and the pot is in the middle with the projects out
+  [POTATOES[1], OUT, POTATOES[1] - OUT + 0.8],
   [26.2, 28.6, 1, 'projects'],
   [31.6, 31.6, 2.4, 'pot'],
 ]
@@ -143,8 +146,8 @@ export function scrollFor(play) {
   return scrollAt(stretch(play - before))
 }
 // The stretch that is never rushed through: from the line leaving the plate to
-// the last potato.
-export const UNHURRIED = [after(LEAVES), after(POTATOES[1])]
+// the projects.
+export const UNHURRIED = [after(LEAVES), after(OUT)]
 // Where a glide comes to rest: once per picture about me, once to three times
 // in each of the scenes after that. The top and the bottom are added to these.
 export const stops = [
