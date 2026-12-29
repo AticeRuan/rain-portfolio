@@ -35,9 +35,10 @@
 .ct-rug { --iw: 1590; --x: -75; --y: 400; }
 .ct-table { --iw: 1235; --x: 102; --y: 440; }
 
-.ct-chair { position: absolute; left: calc(1010 * var(--u)); top: calc(372 * var(--u)); width: calc(400 * var(--u)); aspect-ratio: 536 / 612; }
+.ct-chair { position: absolute; left: calc(1010 * var(--u)); top: calc(392 * var(--u)); width: calc(400 * var(--u)); aspect-ratio: 536 / 612; }
 .ct-chair img { inset: 0; width: 100%; }
-.ct-portrait { position: absolute; left: calc(1042 * var(--u)); top: calc(162 * var(--u)); width: calc(292 * var(--u)); aspect-ratio: 400 / 350; }
+/* on the wall, clear of the chair under it and of the disc above it (signs.css) */
+.ct-portrait { position: absolute; left: calc(1092 * var(--u)); top: calc(140 * var(--u)); width: calc(232 * var(--u)); aspect-ratio: 400 / 350; }
 .ct-portrait img { inset: 0; width: 100%; }
 /* the lower edge of the drawing is behind the frame */
 .ct-portrait .drawing.ct-sheep { position: absolute; width: 92%; left: 12%; top: 10%; }
