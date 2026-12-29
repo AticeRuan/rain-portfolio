@@ -21,13 +21,13 @@ export function takeOver(to) {
 }
 // Hand covered steam on to the page that `go` brings. Should that page never
 // come, the steam lifts by itself instead of hiding the site for good.
-export function handOn(steam, piece, to, go) {
+export function handOn(steam, piece, to, go, onward) {
   const rescue = setTimeout(() => {
     if (under?.steam !== steam) return
     under = null
     steam.clear().then(steam.remove)
   }, 8000)
-  under = { steam, piece, to, rescue }
+  under = { steam, piece, to, rescue, onward }
   go()
 }
 
@@ -45,20 +45,22 @@ export function potIn(selectors) {
 }
 
 // From a page back to the room: the page stands still while it is covered.
+// `onward` is the piece to go on to, once the room has come into view.
 let leaving = false
-export async function goToRoom(router, piece) {
+export async function goToRoom(router, piece, onward) {
   if (leaving || under) return
   // the home page waits behind the room, at its very beginning
   const go = () => {
     window.scrollTo({ top: 0, behavior: 'instant' })
     router.push('/#room', { scroll: false })
   }
-  if (!canSteam()) return go()
+  if (!canSteam()) return onward ? router.push(scenes[onward]?.href ?? '/') : go()
+  if (scenes[onward]) prepareScene(onward)
   leaving = true
   const steam = raiseSteam(potIn('[data-steam-from]'), { low: true })
   await steam.covered
   leaving = false
-  handOn(steam, piece, 'room', go)
+  handOn(steam, piece, 'room', go, onward)
 }
 
 // From a page straight to a scene's page, without passing through the room. The
@@ -99,6 +101,14 @@ export function throughRoom(e, href) {
   e.preventDefault()
   prepareScene(piece)
   passage(piece)
+}
+
+// From any scene (`from`) to another, the way the room's own pieces lead there.
+export function goThrough(router, from, to) {
+  if (from !== 'bench') return goToRoom(router, from, to)
+  if (!passage || !canSteam()) return router.push(scenes[to].href)
+  prepareScene(to)
+  passage(to)
 }
 
 // A page that was reached through the steam: once its pictures are ready it

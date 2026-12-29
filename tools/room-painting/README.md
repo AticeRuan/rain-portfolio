@@ -20,9 +20,7 @@ wall, and the fridge is closed. The coffee table has only the tea in the
 overview. The room has no text labels or functional page content.
 
 The scene uses two compositions in `src/components/room/roomLayout.js` and
-shared furniture assets. Camera transforms differ by layer depth. The top
-Explore the Kitchen button is intentionally separate from the existing menus.
-The /#room hash is linkable; the homepage stays mounted, retains scroll and
+shared furniture assets. Camera transforms differ by layer depth. The /#room hash is linkable; the homepage stays mounted, retains scroll and
 restores sound settings when exiting. Other furniture can be inspected by
 zooming; page content and cross-route transitions are not implemented yet.
 
@@ -70,9 +68,10 @@ in `scenes.js`.
    steam lifts, the piece above all. It starts at `GROW` (0.8) about the place
    given in step 1. Leave it off the wall and the floor, or edges show. An
    element that already animates its own `scale` needs a wrapper.
-3. Add `<RoomDoor from="fridge" />` for the way back; `className` and children
-   can be changed. The steam comes from an element marked `data-steam-from`,
-   if there is one.
+3. Give the page its place in `signs.css` (`data-at`): where each button to
+   another place stands, for wide and for tall screens. Add
+   `<RoomDoor from="fridge" />`, the button to the whole kitchen. The steam
+   comes from an element marked `data-steam-from`, if there is one.
 
 `TransitionProvider` takes over the steam and leaves out the page's usual wipe.
 Reached any other way, the page opens as before. Reduced motion simply goes
@@ -81,6 +80,25 @@ from page to page.
 The home page comes closer by growing from the middle of its bottom edge.
 Its wall does not move, and `data-arriving` lets the counters run on past
 both sides meanwhile, so no edge shows.
+
+### The buttons between the places
+
+They replace the menu. `Signs` (`signs.jsx`, put on every page by
+`TransitionProvider`) shows a paper disc for each other place, roughly in the
+direction it stands in the room, and `.room-entry` is the same disc for the
+whole kitchen, always in the bottom right corner. Back to top (home page) is
+bottom left. On a computer the name is under it; on a phone only screen
+readers get it. One disc after another wriggles; they rest while somebody
+writes, and with reduced motion. The GitHub, LinkedIn, Medium and email links
+that were in the menu are on the fridge.
+
+`goThrough(router, from, to)` in `journey.js` is what a press does: steam, the
+whole kitchen, closer to the piece, steam, the page. `onward` is the place the
+room passes on to; the room replaces its own entry in the history, so Back
+leads to the page before.
+
+The pictures are made by `tools/signs-painting/make_signs.py` from the room's
+own furniture, on honey paper for yellow pages and on mint for the fridge.
 
 **Focusing furniture** (`pose`, `timing`): the target grows in the middle,
 everything else is carried out of view in the direction it stands from the

@@ -17,8 +17,10 @@ body:has(.recipe) {
   color: #17352e;
 }
 .recipe .recipe-pdf {
-  right: auto;
-  left: clamp(1rem, 3.5vw, 3rem);
+  position: fixed;
+  z-index: 55;
+  top: 5.15rem;
+  left: 2.5rem;
   text-decoration: none;
 }
 
@@ -659,11 +661,6 @@ body:has(.recipe) {
   padding: 0 6px;
 }
 @media (prefers-reduced-motion: reduce) { .recipe *, .recipe .shade::before { transition: none !important; } }
-@media (min-width: 768px) {
-  .recipe .room-entry {
-    top: 5.15rem;
-  }
-}
 /* short, wide screens: the picture beside the words */
 .recipe.short .first .dish-art {
   float: right;
@@ -683,11 +680,27 @@ body:has(.recipe) {
 .recipe.short .copy {
   line-height: 1.42;
 }
-@media (max-width: 767px) {
+/* a phone: in the bar, and a paper disc at each end of the tabs (signs.css) */
+@media (max-aspect-ratio: 95/100) {
   .recipe .recipe-pdf {
-    top: 4.15rem;
-    left: 1rem;
+    top: 0.95rem;
+    left: 5rem;
   }
+}
+@media (max-aspect-ratio: 95/100) and (min-width: 768px) {
+  .recipe .recipe-pdf {
+    top: 1.3rem;
+    left: 11rem;
+  }
+}
+.recipe.single .tabs {
+  gap: 4px;
+  left: 60px;
+  width: calc(100% - 120px);
+}
+.recipe.single .tab {
+  font-size: 13px;
+  padding: 0 1px;
 }
 /* a phone's page is just tall enough for its words */
 .recipe.single .hello {

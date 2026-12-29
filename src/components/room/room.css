@@ -1,15 +1,22 @@
-.room-entry,.room-return {
+.room-button,.room-return {
   appearance:none;border:1.5px solid #17352e;border-radius:13px 10px 12px 9px;
   color:#17352e;background:#fffdf2;
   box-shadow:2px 3px 0 #17352e35;
   font:inherit;font-size:clamp(.76rem,1.3vw,.96rem);font-weight:600;
   padding:.45rem .8rem;cursor:pointer;white-space:nowrap;
 }
+/* the way to the whole kitchen, a paper disc (signs.css): the same corner in every scene */
 .room-entry {
-  position:fixed;z-index:55;top:5.25rem;right:clamp(1rem,3.5vw,3rem);
+  position:fixed;z-index:61;width:var(--d);height:var(--d);
+  right:calc(56px - var(--d)/2);bottom:calc(46px + env(safe-area-inset-bottom));
 }
-.room-entry:hover,.room-return:hover {background:#b5dfce;transform:rotate(-1deg)}
-.room-entry:focus-visible,.room-return:focus-visible,.room-object:focus-visible {outline:3px solid #17352e;outline-offset:4px}
+.nav-speaker {top:24px;right:2.5rem}
+@media(max-aspect-ratio:95/100),(max-height:480px){
+  .room-entry{right:10px;bottom:max(10px,env(safe-area-inset-bottom))}
+  .nav-speaker{top:12px;right:1.1rem}
+}
+.room-button:hover,.room-return:hover {background:#b5dfce;transform:rotate(-1deg)}
+.room-button:focus-visible,.room-return:focus-visible,.room-object:focus-visible {outline:3px solid #17352e;outline-offset:4px}
 .room-entry:disabled,.room-return:disabled {cursor:wait;opacity:.8}
 /* Taller than any state of a phone's browser bars: what they uncover is more
    painted floor. Only .room-visible is sure to be seen, and holds the room. */
@@ -41,13 +48,7 @@
 .room-object img {position:absolute;max-width:none;user-select:none}
 .room-object-clickable {cursor:pointer;outline:none}
 .room-object-clickable:hover,.room-object-clickable:focus-visible {filter:drop-shadow(0 0 5px #fffdf2) drop-shadow(0 0 3px #fffdf2)}
-/* on phones in the menu bar, beside the speaker: below it are the titles */
-@media(max-width:767px){
-  .room-entry{top:.9rem;right:7.4rem;z-index:61}
-  @media(max-width:350px){.room-entry{padding-inline:.45rem}}
-  body:has(header [aria-expanded='true']) .room-entry{visibility:hidden}
-}
-@media(prefers-reduced-motion:reduce){.room-layer{transition:none!important}.room-entry:hover,.room-return:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){.room-layer{transition:none!important}.room-button:hover,.room-return:hover{transform:none}}
 
 /* Over both scenes, and taking every touch while one is swapped for the other.
    Its movements are in steam.js. */

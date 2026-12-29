@@ -288,7 +288,7 @@ export default function RecipeBook({ spread, phone }) {
           ))}
         </nav>
       </div>
-      <a className="recipe-pdf room-entry" href="/resume/download" download="Rain_Ruan_Resume.pdf">Download PDF</a>
+      <a className="recipe-pdf room-button" href="/resume/download" download="Rain_Ruan_Resume.pdf">Download PDF</a>
     </main>
       {/* outside the page's own layers: on phones it lies over the menu bar */}
       <RoomDoor from="recipe" />

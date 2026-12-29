@@ -49,7 +49,7 @@
 .pantry-detail{position:fixed;inset:0;z-index:57;overflow:hidden auto;overscroll-behavior:contain;background:var(--tint)}
 .pantry-detail:focus{outline:0}
 .pantry-detail::before{content:"";position:fixed;inset:0;background:url(/paint/pantry/paper.webp) center/cover;mix-blend-mode:multiply;opacity:.75;pointer-events:none}
-body:has(.pantry-detail) .room-entry{visibility:hidden}
+body:has(.pantry-detail) :is(.room-entry,.signs){visibility:hidden}
 /* a little taller than the screen, so that it is always what scrolls */
 .pantry-spread{position:relative;display:grid;grid-template-columns:minmax(250px,31%) minmax(0,1fr);max-width:1320px;min-height:calc(100% + 1px);margin:auto;padding-right:32px}
 .pantry-spread aside{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding-top:15vh}
@@ -97,12 +97,15 @@ body:has(.pantry-detail) .room-entry{visibility:hidden}
   .pantry-top{flex-wrap:wrap;padding:0 16px;width:100%!important}
   .pantry-top>div:first-child{padding-right:190px;width:100%}
 }
+@media(min-width:768px) and (max-aspect-ratio:95/100){.pantry-top>div:first-child{padding-left:64px}}
 @media(max-width:900px){.beside{grid-template-columns:minmax(0,1fr);gap:8px}}
 @media(max-width:767px){
   .pantry-top{padding:0 14px;gap:10px;margin-top:-22px}
   .pantry-top>div:first-child{padding-right:0}
   .pantry-top h1{font-size:38px}
-  .pantry-top p{font-size:14px}
+  /* a way to another place at each side of the title (signs.css) */
+  .pantry-top>div:first-child{text-align:center;padding:0 58px}
+  .pantry-top p{font-size:14px;text-wrap:balance}
   .pantry-kinds{gap:6px;justify-content:space-between;width:100%}
   .pantry-kinds button{padding:4px 9px;font-size:13px;gap:3px}
   .pantry-kinds img{width:19px;height:25px;margin-left:-3px}
@@ -116,9 +119,6 @@ body:has(.pantry-detail) .room-entry{visibility:hidden}
   .pantry-dish,.pantry-spread .pantry-plain{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:auto}
   .pantry-dish{width:148px;transform:translate(calc((50vw - 140px)*(var(--rest)) + 72px*var(--put,0)),calc(94px*(var(--rest)) + var(--y)*var(--put,0))) scale(calc(1 - .7*var(--put,0)))}
   .pantry-spread .pantry-plain{transform:translate(calc((50vw + 22px)*(var(--rest)) + 126px*var(--put,0)),calc(178px*(var(--rest)) + 14px*var(--put,0)))}
-  /* the menu bar lies over them: only what is in it takes a touch */
-  body:has(.pantry-detail) header{pointer-events:none}
-  body:has(.pantry-detail) header :is(a,button,.fixed){pointer-events:auto}
   .pantry-sheet{margin:0 10px;padding:26px 20px 56px}
   .pantry-sheet h3{font-size:23px}
 }

@@ -133,7 +133,7 @@
 [data-phase='sent'] .ct-post { visibility: hidden; }
 [data-phase='returning'] .ct-post { animation: ct-back 0.4s ease-out; }
 @keyframes ct-back { from { transform: translateY(calc(60 * var(--u))); opacity: 0; } }
-.ct-foot { position: absolute; right: calc(16 * var(--u)); bottom: calc(6 * var(--u)); font-size: 12px; }
+.ct-foot { position: absolute; left: calc(16 * var(--u)); bottom: calc(6 * var(--u)); font-size: 12px; }
 
 /* ---- folded in, flap down */
 .coffee-scene:not([data-phase='open']) .ct-letter { transform: translateY(calc(var(--letter-in) * var(--u))); }
@@ -200,7 +200,11 @@
   .ct-thing-cup-rain { --iw: 96; --x: 290; --y: 616; }
   .ct-sent { left: calc(196 * var(--u)); width: calc(184 * var(--u)); top: calc(124 * var(--u)); font-size: calc(14.5 * var(--u)); }
   .ct-sent strong { font-size: calc(32 * var(--u)); }
-  .ct-foot { left: 0; right: 0; text-align: center; font-size: 11px; bottom: 2px; }
+  /* room at the left for the way to the fridge (signs.css) */
+  .ct-title { left: calc(60 * var(--u)); }
+  .ct-portrait { left: calc(62 * var(--u)); top: calc(134 * var(--u)); width: calc(140 * var(--u)); }
+  .ct-sent { left: calc(208 * var(--u)); width: calc(174 * var(--u)); }
+  .ct-foot { left: 0; right: 0; padding: 0 58px 0 8px; text-align: center; font-size: 11px; bottom: 2px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

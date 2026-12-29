@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import React, { useEffect, useState } from 'react'
 import Navbar from './navbar'
 import MenuBar from './gouache/menuBar'
+import Signs from './room/signs'
 import { usePathname } from 'next/navigation'
 import Footer from './footer'
 import { arrive, travelling } from './room/journey'
@@ -60,6 +61,7 @@ const TransitionProvider = ({ children }) => {
       <MenuBar showDivider={pathName !== '/' && pathName !== '/contact'}>
         <Navbar />
       </MenuBar>
+      <Signs path={pathName} />
       <div className=" md:h-auto z-20">
         {children}
         <Footer />

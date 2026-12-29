@@ -19,7 +19,9 @@ export function placeBook(W, H, open) {
   const short = !single && H < 760
   const top = menu(W) + (single ? 52 : 46)
   let PH = H - top - (single ? 56 : Math.max(16, H * 0.035))
-  let PW = single ? Math.min(W * 0.94, PH * 0.8) : Math.min(W / 2 - 48, PH * (short ? 1.18 : 0.829))
+  // beside the book: its tabs, and the discs that lead elsewhere
+  const beside = H > 480 ? 112 : 48
+  let PW = single ? Math.min(W * 0.94, PH * 0.8) : Math.min(W / 2 - beside, PH * (short ? 1.18 : 0.829))
   if (single) PH = Math.min(PH, PW * 1.8)
   else PH = Math.min(PH, PW / 0.829)
   const y = top + (single ? 0 : (H - top - 20 - PH) * 0.3)

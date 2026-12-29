@@ -10,6 +10,7 @@ import { pauseForRoom } from '../kitchen/sound'
 import SoundButton from '../kitchen/soundButton'
 import { GROW, scenes } from './scenes'
 import { drawn, handOn, offerPassage, potIn, sleep, takeOver } from './journey'
+import { Disc } from './signs'
 import './room.css'
 
 const allArt=[...roomArt,...benchProps.flatMap(p=>p.srcs),...steamArt]
@@ -142,7 +143,15 @@ export default function RoomExplorer() {
       } finally {steam.remove()}
     }
     if(!mounted.current)return
-    if(onward){goToScene(onward);return}
+    onward??=journey?.onward
+    // home from another page: at its beginning, and no stop here in the history
+    if(onward==='bench'){
+      benchEntry.current=true
+      history.replaceState(history.state,'',location.pathname+location.search)
+      busyRef.current=false
+      leave();return
+    }
+    if(onward){goToScene(onward,!!journey);return}
     // the room itself takes the focus: no ring on a button nobody asked for
     flushSync(()=>{setInstant(false);markBusy(false)});overlay.current?.focus({preventScroll:true})
     if(location.hash!=='#room')leave()
@@ -241,7 +250,8 @@ export default function RoomExplorer() {
   }
   // Into another page: the piece grows to where that page has it, under steam
   // that the page then takes over (journey.js).
-  const goToScene=async id=>{
+  // `passing`: from another page, whose entry in the history comes before this one.
+  const goToScene=async (id,passing=false)=>{
     const {href,steam:spout}=scenes[id]
     if(!canSteam()){router.push(href);return}
     markBusy(true)
@@ -252,7 +262,7 @@ export default function RoomExplorer() {
     const steam=raiseSteam(piece?[piece.left+piece.width*spout[0],piece.top+piece.height*spout[1]]:potIn('[data-bench-prop="pots"]'))
     await steam.covered
     if(!mounted.current){steam.remove();return}
-    handOn(steam,id,'page',()=>router.push(href))
+    handOn(steam,id,'page',()=>passing?router.replace(href):router.push(href))
   }
   const choose=id=>{
     if(busyRef.current)return
@@ -282,8 +292,8 @@ export default function RoomExplorer() {
   }
   return <>
     <button ref={homeButton} className="room-entry" type="button" onClick={openRoom}
-      onPointerEnter={loadArt} onFocus={loadArt} disabled={busy||open} hidden={open&&!staged} aria-haspopup="dialog">
-      Explore the Kitchen
+      onPointerEnter={loadArt} onFocus={loadArt} disabled={busy||open} hidden={open&&!staged} aria-haspopup="dialog" aria-label="Explore the Kitchen">
+      <Disc picture="room">Explore the Kitchen</Disc>
     </button>
     {open&&createPortal(
       <section ref={overlay} className={staged?"room-overlay room-staged":"room-overlay"} role="dialog" tabIndex={-1} aria-modal="true" aria-label="Explore the kitchen" onKeyDown={onKeyDown}>
