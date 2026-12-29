@@ -75,27 +75,15 @@ def backdrop(w,h,floor):
 art('room-wide',1440,900,backdrop(1440,900,565),12,1.4)
 art('room-tall',800,1550,backdrop(800,1550,620),12,1.4)
 
-# A framed abstract portrait of the room's own: an invented face in flat planes
-# of colour, nobody in particular and not after any picture. Frame and size of the
-# figure are those of the sheep's portrait on the Coffee Table page.
+# A framed abstract portrait of the room's own: only a head and a body, as soft
+# patches of colour that run into each other, no face (Rain's wish). Frame and size
+# of the figure are those of the sheep's portrait on the Coffee Table page.
 o=p('M14 18H400V350H20Z','#c9912f')
-view=r(30,30,336,290,'#f0cf9c')+p('M30 30H190L132 316H30Z',MINT)+p('M30 216L146 190L132 316H30Z',MINT_D)
-view+=p('M254 316L286 176L366 150V316Z','#e9b06e')+e(318,88,31,31,PAPER)
-# hair: one round block, one that falls, in two colours that are no hair's
-view+=p('M202 36C132 34 104 88 112 150C116 192 104 214 122 244L190 236L202 120Z',LEAF_D)
-view+=p('M202 36C276 30 304 82 288 138L262 176L202 130Z',COB)+p('M250 52C292 70 302 110 288 138L262 176Z',COB_D)
-# long neck, shoulders as three planes
-view+=p('M170 196H202V282L150 268Z',SKIN_D)+p('M202 196H236L250 266L202 282Z','#8c5a34')
-view+=p('M52 322L92 262L170 246L202 284V322Z',YEL)+p('M202 284L236 246L310 266L344 322H202Z',PLUM)+p('M52 322L92 262L128 254L122 322Z',YEL_D)
-view+=p('M286 258L310 266L344 322H298Z',PLUM_L)
-# the face: a straight light half and a round dark one, meeting along the nose
-view+=p('M202 66L148 82L136 150L160 212L202 234Z','#f8d9b0')+p('M202 66C250 66 270 100 268 144C266 192 240 232 202 234Z',CORAL)
-view+=p('M136 150L176 164L172 220L160 212Z','#f2b58a')+p('M268 144C266 192 240 232 202 234L232 178Z',CORAL_D)
-view+=p('M202 66L148 82L142 112Q184 108 202 66Z',LEAF)+p('M202 66C238 66 258 84 265 112Q222 108 202 66Z',COB_L)
-view+=p('M202 104L226 168L202 178Z','#f8d9b0')
-view+=p('M142 144Q168 116 194 144Q168 168 142 144Z',PAPER)+e(168,143,12,13,INK)
-view+=s('M218 140Q236 156 256 138',INK,8)
-view+=p('M176 196L202 188V212Z',RED_D)+p('M202 188L230 198L202 212Z',RED_DD)
+def haze(body,by):
+    return f'<filter id="h{by}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="{by}"/></filter><g filter="url(#h{by})">{body}</g>'
+view=r(0,0,400,350,'#a9d3c4')+haze(p('M0 0H190L120 350H0Z','#8cc3b1')+p('M270 0H400V230L250 190Z','#f0d3a0')+e(60,290,90,60,'#6fa895')+e(350,280,80,70,'#d9b98a'),20)
+view+=haze(p('M36 350C44 270 110 236 176 224H232C304 238 354 280 362 350Z','#3f5f9e')+p('M212 226C300 236 354 280 362 350H222Z','#7a5a78')+e(112,296,46,34,'#6f8fce')+e(202,226,30,42,'#b9685f')+e(300,300,34,26,'#a9798c'),11)
+view+=haze(e(200,136,68,90,'#c9736a')+e(172,112,36,46,'#eec06a')+e(236,104,28,40,'#8a6a92')+e(178,178,36,34,'#e8a284')+e(232,168,28,40,'#8f4d5c')+e(196,78,40,24,'#dd9a5c'),12)
 o+=solid('M30 32H364V316H30Z','#b5dfce',view)
 o+=f'<path fill-rule="evenodd" fill="{WOOD_D}" d="M6 8H394V344H6ZM40 42V310H360V42Z"/>'
 o+=f'<path fill-rule="evenodd" fill="{WOOD}" d="M6 8H390V338H6ZM34 36V312H362V36Z"/>'

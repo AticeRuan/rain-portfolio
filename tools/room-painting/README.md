@@ -134,7 +134,7 @@ enlarged evenly from the line where they meet, never stretched.
 
 **On the floor:** what stands against the wall has its feet a little below the
 line where wall and floor meet (`ground`), or it looks hung on the wall. The
-framed painting is the room's own abstract portrait of an invented face, not one of Rain's pictures; its frame has the proportions of the sheep's on the Coffee Table page. There is no window; its light stays.
+framed painting is the room's own abstract portrait, a head and a body with no face, not one of Rain's pictures; its frame has the proportions of the sheep's on the Coffee Table page. There is no window; its light stays.
 
 **Window light** (`roomLight.js`): the kitchen's own light and shapes
 (`kitchen/light.js`), driven by a clock instead of scrolling: 14s of rest and 8s
