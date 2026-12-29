@@ -84,14 +84,16 @@ export default function FridgeScene() {
   const { mode, k, x, y } = place
   const f = fridges[mode]
   const tall = mode === 'tall'
+  // the drawn shapes on the wall beside the fridge, where that is wide enough
+  const spot = !tall && x > 250 ? { x: x / 2, y: H * 0.46, side: Math.min(x * 0.72, H * 0.46) } : null
   const hang = { place, height: H, onLift: hush }
 
   return (
     <>
       <main ref={scene} className="fridge-scene" data-mode={mode} style={size ? undefined : { visibility: 'hidden' }}>
         <div ref={visible} className="fridge-visible" aria-hidden="true" />
-        {/* always the window: the fridge leaves no wall for the drawn shapes */}
-        <WallLight seconds={pageSeconds} spot={null} x={W * (tall ? 0.2 : 0.16)} y={H * (tall ? 0.05 : 0.1)} w={W * (tall ? 1 : 0.96)} h={H * (tall ? 0.4 : 0.86)} />
+        <div className="fridge-wall" aria-hidden="true" />
+        <WallLight seconds={pageSeconds} spot={spot} x={W * (tall ? 0.2 : 0.16)} y={H * (tall ? 0.05 : 0.1)} w={W * (tall ? 1 : 0.96)} h={H * (tall ? 0.4 : 0.86)} />
         <div className="fridge-grow" data-scene-grow>
           <div className="fridge-cast" style={{ left: x + f.w * k * 0.2, top: y + 40 * k, width: f.w * k * 0.86, height: f.h * k }} />
           <div className="fridge-body" style={{ width: f.w, height: f.h, transform: `translate(${x}px,${y}px) scale(${k})` }}>

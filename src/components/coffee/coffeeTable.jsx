@@ -27,11 +27,13 @@ const Layer = ({ name, className = '' }) => (
 
 // The room's light on this wall. As in the room, it falls where the portrait
 // hangs (Rain's wish), so it goes by the painting's units, from the middle of
-// the wall's foot. The drawn shapes come out a little to the portrait's right.
+// the wall's foot.
+// The drawn shapes fall between the portrait and the letter. On a phone there is
+// no such place, and it stays the window.
 const lightPlace = (W, H) => {
   const { tall, u, cut } = coffeeUnit(window.innerWidth, window.innerHeight)
-  if (!tall) return { x: W / 2 - 660 * u, y: H - 392 * u, w: 640 * u, h: 368 * u, spot: { x: W / 2 - 370 * u, y: H - 190 * u, side: 330 * u } }
-  return { x: W / 2 - 170 * u, y: H - (cut ? 196 : 288) * u, w: 250 * u, h: (cut ? 190 : 236) * u, spot: { x: W / 2 + 20 * u, y: H - (cut ? 105 : 143) * u, side: 170 * u } }
+  if (!tall) return { x: W / 2 - 660 * u, y: H - 392 * u, w: 640 * u, h: 368 * u, spot: { x: W / 2 - 184 * u, y: H - 138 * u, side: 215 * u } }
+  return { x: W / 2 - 170 * u, y: H - (cut ? 196 : 288) * u, w: 250 * u, h: (cut ? 190 : 236) * u, spot: null }
 }
 
 const TROUBLE = {

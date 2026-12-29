@@ -12,9 +12,10 @@ const smooth = (t) => t * t * (3 - 2 * t)
 // of their own, so that it never stands quite still. `x` and `y` are shares of
 // the light's own size; `away` is 0 for the window and 1 for the drawn shapes.
 export function roomLightAt(seconds, windowOnly = false) {
+  if (windowOnly) return windowLightAt(seconds)
   const step = REST + CHANGE
-  const i = windowOnly ? 0 : Math.floor(seconds / step)
-  const t = windowOnly ? 0 : smooth(Math.max(0, (seconds - i * step - REST) / CHANGE))
+  const i = Math.floor(seconds / step)
+  const t = smooth(Math.max(0, (seconds - i * step - REST) / CHANGE))
   const from = i % lights.length
   const to = (i + 1) % lights.length
   const { d, blur, alpha } = melt(lights[from], lights[to], t)
@@ -30,6 +31,24 @@ export function roomLightAt(seconds, windowOnly = false) {
     skew: -17 + 6 * away + 3 * drift(331, 0),
     away,
     changing: t > 0,
+  }
+}
+
+// Where a wall has room for the window only, its light is what changes: it
+// wanders and leans as the sun does, only sooner, and pales as if a cloud went
+// by. Slow, but plain to see within a quarter of a minute.
+const windowPanes = melt(lights[0], lights[0], 0)
+export function windowLightAt(seconds) {
+  const sway = (period, phase) => Math.sin((TAU * seconds) / period + phase)
+  const cloud = smooth(0.5 + 0.5 * sway(46, 1.2))
+  return {
+    ...windowPanes,
+    alpha: windowPanes.alpha * (0.42 + 0.58 * cloud),
+    x: 0.1 * sway(74, 0),
+    y: 0.05 * sway(97, 1),
+    skew: -17 + 9 * sway(74, 0.5),
+    away: 0,
+    changing: true,
   }
 }
 

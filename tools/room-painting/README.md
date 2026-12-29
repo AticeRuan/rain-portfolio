@@ -147,3 +147,4 @@ the pace of the light.
 - `src/components/room/edges.jsx`: Safari (iOS 26 on) colours the areas behind its bars from a fixed strip at each edge, else from the root's background colour. A new scene needs its two colours there. The root's colour is in `globals.css`.
 - `src/components/room/beginning.js`: Rain's name leads to the very beginning. The home page's story is made anew and the music starts over (`startOver` in `journey.js`).
 - The rising bubbles (`raindrop.jsx`) are on the home page only.
+- The light on every wall changes by itself with time (`roomLight.js`, `wallLight.jsx`): the drawn shapes in turn where a wall has room, else the window's light, which wanders, leans and pales. It stands still with reduced motion. A page with this light needs a wall painting without the window (`paint/kitchen/wall.webp`).

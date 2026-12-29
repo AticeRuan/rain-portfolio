@@ -181,3 +181,15 @@ test('a piece ends exactly where its page has it, and the rest is out of view',(
     }
   }
 })
+
+test('where only the window fits, its light still changes slowly and without a jump',()=>{
+  const at=t=>roomLightAt(t,true)
+  let least=1,most=0
+  for(let t=0;t<900;t+=.1){
+    const a=at(t),b=at(t+.1)
+    assert.equal(a.away,0)
+    assert.ok(Math.abs(a.x-b.x)<.002&&Math.abs(a.skew-b.skew)<.1&&Math.abs(a.alpha-b.alpha)<.01)
+    least=Math.min(least,a.alpha);most=Math.max(most,a.alpha)
+  }
+  assert.ok(least>.3&&most-least>.3)
+})

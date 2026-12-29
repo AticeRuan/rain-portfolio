@@ -8,6 +8,17 @@
   /* clip, not hidden: nothing may scroll it, not even the keyboard's focus */
   overflow: clip;
 }
+/* without the painted window of the site's wall: the light here moves */
+.fridge-wall {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100vh;
+  height: 100lvh;
+  background: url('/paint/kitchen/wall.webp') center top / cover;
+}
+@media (max-width: 767px) {
+  .fridge-wall { background-image: url('/paint/kitchen/wallm.webp'); }
+}
 .fridge-visible {
   position: absolute;
   inset: 0 0 auto;

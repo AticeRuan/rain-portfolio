@@ -7,6 +7,7 @@ import { brush } from '@/app/fonts'
 import Doodle from '@/components/doodles/doodle'
 import { entrance, play } from '@/components/kitchen/effects'
 import RoomDoor from '@/components/room/roomDoor'
+import { LightOnWall, windowPlace } from '@/components/room/wallLight'
 import { coverEdges } from '@/components/room/edges'
 import { PackageParts, slipSrc } from './package'
 import { canvas, fitCupboard, placeOf } from './shelves'
@@ -159,6 +160,7 @@ function Shelves({ projects }) {
 
   return (
     <div className="pantry" ref={at('root')} style={{ '--brush': brush.style.fontFamily }}>
+      <div className="pantry-wall" aria-hidden="true"><LightOnWall place={windowPlace} /></div>
       <div ref={at('scene')} className="pantry-scene" data-more={screens > 1 || undefined}>
         <div ref={at('top')} className="pantry-top" data-scene-slide style={fit ? { '--wide': `${fit.width}px` } : undefined}>
           <div>

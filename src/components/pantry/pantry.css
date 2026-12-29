@@ -2,6 +2,8 @@
    when a phone's bars slide away: what they uncover is more floor. */
 .pantry{--ink:#17352e;--paper:#fffdf2;--red:#b3231f;position:fixed;inset:0 0 auto;z-index:1;height:calc(100vh + 8rem);height:calc(100lvh + 8rem);overflow:clip;color:var(--ink);line-height:1.6}
 .pantry img{max-width:none}
+.pantry-wall{position:absolute;inset:0 0 auto;height:100vh;height:100lvh;overflow:hidden;background:url(/paint/kitchen/wall.webp) center top/cover}
+@media(max-width:767px){.pantry-wall{background-image:url(/paint/kitchen/wallm.webp)}}
 .pantry-scene{position:relative;height:100vh;height:100svh}
 /* the title and the buttons end where the cupboard may begin: these heights are
    also in shelves.js */
