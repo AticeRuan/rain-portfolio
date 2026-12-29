@@ -17,7 +17,7 @@ const Navbar = () => {
     startOver(router, isHome)
   }
   return (
-    <div className="h-full flex items-center justify-between pl-4 md:pl-10 z-[100]">
+    <div className="h-full flex items-center justify-between pl-[calc(1rem+env(safe-area-inset-left))] md:pl-[calc(2.5rem+env(safe-area-inset-left))] z-[100]">
       <HomeName onClick={goHome} />
       <div className="nav-speaker fixed">
         <SoundButton hint={isHome || pathname === '/fridge'} />

@@ -6,6 +6,11 @@
 html {
   overflow-x: clip;
 }
+/* Behind the paintings: a phone's browser shows it around them. As strong as
+   this, for the component library makes the root white. */
+html:root {
+  background-color: #f6c53a;
+}
 
 body {
   /* the title font has one weight, so never let the browser fake a bold */

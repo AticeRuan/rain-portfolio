@@ -9,6 +9,7 @@ import { canSteam, raiseSteam, steamArt } from './steam'
 import { pauseForRoom } from '../kitchen/sound'
 import SoundButton from '../kitchen/soundButton'
 import HomeName from '../homeName'
+import { coverEdges, roomEdges } from './edges'
 import { beginAgain } from './beginning'
 import { GROW, scenes } from './scenes'
 import { drawn, handOn, homeLayers, offerPassage, potIn, sleep, takeOver } from './journey'
@@ -101,6 +102,7 @@ export default function RoomExplorer() {
     document.documentElement.style.backgroundColor=oldPaper
     if(area)area.inert=wasInert
     lock.current=null
+    coverEdges(null)
     pauseForRoom(false)
   }
   const show=()=>{
@@ -111,6 +113,7 @@ export default function RoomExplorer() {
       scrollBar(false)
       // phones tint the space around their own bars with this
       document.documentElement.style.backgroundColor='#d9b27c'
+      coverEdges(roomEdges)
       if(area)area.inert=true
       pauseForRoom(true)
     }
@@ -175,9 +178,12 @@ export default function RoomExplorer() {
     try {
       await steam?.covered
       if(!mounted.current)return
-      if(benchEntry.current){window.scrollTo({top:0,behavior:'instant'});benchEntry.current=false}
+      const toTop=benchEntry.current
+      if(toTop){window.scrollTo({top:0,behavior:'instant'});benchEntry.current=false}
       if(again.current){again.current=false;flushSync(beginAgain)}
       flushSync(hide)
+      // the browser may bring back its own idea of the place only now
+      if(toTop){await drawn();window.scrollTo({top:0,behavior:'instant'})}
       if(steam){
         home=homeArrives(homeButton.current?.closest('.area'))
         await drawn()

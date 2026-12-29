@@ -16,7 +16,7 @@
   visibility: hidden;
   pointer-events: none;
 }
-.area:has(.fridge-scene) :is(.menu-strip, .circles) {
+.area:has(.fridge-scene) .menu-strip {
   display: none;
 }
 /* nothing scrolls here, and no scroll bar shows (Rain's rule) */

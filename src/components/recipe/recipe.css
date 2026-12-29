@@ -23,7 +23,7 @@ body:has(.recipe) {
   position: fixed;
   z-index: 55;
   top: 5.15rem;
-  left: 2.5rem;
+  left: calc(2.5rem + env(safe-area-inset-left));
   text-decoration: none;
 }
 
@@ -675,13 +675,13 @@ body:has(.recipe) {
 @media (max-aspect-ratio: 95/100) {
   .recipe .recipe-pdf {
     top: 0.95rem;
-    left: 5rem;
+    left: calc(5rem + env(safe-area-inset-left));
   }
 }
 @media (max-aspect-ratio: 95/100) and (min-width: 768px) {
   .recipe .recipe-pdf {
     top: 1.3rem;
-    left: 11rem;
+    left: calc(11rem + env(safe-area-inset-left));
   }
   .recipe.single .tabs {
     top: calc(100svh - 114px);
@@ -843,6 +843,14 @@ body:has(.recipe) {
 @media (max-width: 767px) and (min-aspect-ratio: 95/100) {
   .recipe .recipe-pdf {
     top: 0.95rem;
-    left: 5rem;
+    left: calc(5rem + env(safe-area-inset-left));
+  }
+}
+/* any phone on its side: small, in the margin beside the book */
+@media (min-width: 768px) and (min-aspect-ratio: 95/100) and (max-height: 480px) {
+  .recipe .recipe-pdf {
+    left: calc(0.75rem + env(safe-area-inset-left));
+    font-size: 0.74rem;
+    padding-inline: 0.55rem;
   }
 }

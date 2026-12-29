@@ -5,6 +5,7 @@ import { createPortal, flushSync } from 'react-dom'
 import { usePathname, useRouter } from 'next/navigation'
 import { brush } from '@/app/fonts'
 import RoomDoor from '@/components/room/roomDoor'
+import { coverEdges } from '@/components/room/edges'
 import { PackageParts, slipSrc } from './package'
 import { canvas, fitCupboard, placeOf } from './shelves'
 import { putAway, takeOut } from './unpack'
@@ -125,6 +126,10 @@ function Shelves({ projects }) {
   }, [shown, go])
   useEffect(() => {
     document.title = shown ? `${shown.title} | Rain Ruan` : 'Pantry | Rain Ruan'
+    if (!shown) return
+    const tint = fills[shown.fill][1]
+    coverEdges([tint, tint])
+    return () => coverEdges(null)
   }, [shown])
 
   // ---- what a package shows once it is open is fetched ahead, so that a
