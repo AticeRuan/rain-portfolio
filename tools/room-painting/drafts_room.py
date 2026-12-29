@@ -75,20 +75,27 @@ def backdrop(w,h,floor):
 art('room-wide',1440,900,backdrop(1440,900,565),12,1.4)
 art('room-tall',800,1550,backdrop(800,1550,620),12,1.4)
 
-# A small framed landscape of the room's own: hills, a bit of sea, a sail. Not
-# one of Rain's pictures, nor taken from one.
+# A framed abstract portrait of the room's own: an invented face in flat planes
+# of colour, nobody in particular and not after any picture. Frame and size of the
+# figure are those of the sheep's portrait on the Coffee Table page.
 o=p('M14 18H400V350H20Z','#c9912f')
-view=p('M30 30H366V160H30Z','#f6dfa6')+p('M30 30H366V84Q250 70 150 92Q80 104 30 92Z','#b5dfce')
-view+=e(262,118,25,24,'#ea8a74')+p('M52 70Q84 52 116 68Q146 60 168 78Q110 88 52 70Z',PAPER)
-view+=p('M30 172Q72 112 128 132Q178 104 226 168L250 190H30Z','#8fb9a6')
-view+=p('M210 178Q262 138 306 152Q340 146 366 164V194H210Z','#a9cdbb')
-view+=p('M30 178H366V262H30Z','#6fb4b8')+p('M30 178H366V190H30Z','#9bd0cd')
-view+=s('M176 206H232M262 222H330M196 238H262M286 200H318','#d9efe6',5)
-view+=p('M282 176V210H258Z',PAPER)+p('M286 184V210H304Z',CORAL)+p('M254 212H310Q302 224 284 224Q264 224 254 212Z',WOOD_DD)
-view+=p('M30 214Q92 190 158 224Q222 258 366 254V316H30Z','#6fa25c')+p('M30 246Q110 228 190 268Q270 290 366 280V316H30Z','#4d8156')
-view+=p('M30 226Q80 204 132 222Q92 224 30 246Z','#9cc472')
-view+=s('M70 252V228M104 262V232','#6b4a2c',5)+e(70,218,15,21,'#356b4a')+e(104,220,17,24,'#2f7450')
-view+=s('M150 292l4 -9M206 298l4 -9M262 302l4 -9M318 300l4 -9',YEL_L,5)
+view=r(30,30,336,290,'#f0cf9c')+p('M30 30H190L132 316H30Z',MINT)+p('M30 216L146 190L132 316H30Z',MINT_D)
+view+=p('M254 316L286 176L366 150V316Z','#e9b06e')+e(318,88,31,31,PAPER)
+# hair: one round block, one that falls, in two colours that are no hair's
+view+=p('M202 36C132 34 104 88 112 150C116 192 104 214 122 244L190 236L202 120Z',LEAF_D)
+view+=p('M202 36C276 30 304 82 288 138L262 176L202 130Z',COB)+p('M250 52C292 70 302 110 288 138L262 176Z',COB_D)
+# long neck, shoulders as three planes
+view+=p('M170 196H202V282L150 268Z',SKIN_D)+p('M202 196H236L250 266L202 282Z','#8c5a34')
+view+=p('M52 322L92 262L170 246L202 284V322Z',YEL)+p('M202 284L236 246L310 266L344 322H202Z',PLUM)+p('M52 322L92 262L128 254L122 322Z',YEL_D)
+view+=p('M286 258L310 266L344 322H298Z',PLUM_L)
+# the face: a straight light half and a round dark one, meeting along the nose
+view+=p('M202 66L148 82L136 150L160 212L202 234Z','#f8d9b0')+p('M202 66C250 66 270 100 268 144C266 192 240 232 202 234Z',CORAL)
+view+=p('M136 150L176 164L172 220L160 212Z','#f2b58a')+p('M268 144C266 192 240 232 202 234L232 178Z',CORAL_D)
+view+=p('M202 66L148 82L142 112Q184 108 202 66Z',LEAF)+p('M202 66C238 66 258 84 265 112Q222 108 202 66Z',COB_L)
+view+=p('M202 104L226 168L202 178Z','#f8d9b0')
+view+=p('M142 144Q168 116 194 144Q168 168 142 144Z',PAPER)+e(168,143,12,13,INK)
+view+=s('M218 140Q236 156 256 138',INK,8)
+view+=p('M176 196L202 188V212Z',RED_D)+p('M202 188L230 198L202 212Z',RED_DD)
 o+=solid('M30 32H364V316H30Z','#b5dfce',view)
 o+=f'<path fill-rule="evenodd" fill="{WOOD_D}" d="M6 8H394V344H6ZM40 42V310H360V42Z"/>'
 o+=f'<path fill-rule="evenodd" fill="{WOOD}" d="M6 8H390V338H6ZM34 36V312H362V36Z"/>'
