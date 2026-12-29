@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import { getImageProps } from 'next/image'
 import { brush } from '@/app/fonts'
+import { Cooking, useCooked } from '../cooking'
 import { canvas } from './shelves'
 
 // One package, built from painted parts that share a canvas. On the shelf only
@@ -18,7 +19,7 @@ const heights = { can: [226, 243, 214], bag: [274, 291, 260], box: [280, 296, 26
 const Part = ({ name, className }) => <img src={`/paint/pantry/${name}.webp`} alt="" className={className} draggable={false} />
 
 // The picture as it comes out of the package: small, and fetched ahead.
-export const slipSrc = (project) => getImageProps({ src: project.picture, alt: '', width: 640, height: 480 }).props.src
+export const slipSrc = (project) => getImageProps({ src: project.picture, alt: '', width: 320, height: 240 }).props.src
 
 function Name({ kind, name }) {
   const id = useId()
@@ -40,17 +41,20 @@ function Name({ kind, name }) {
 
 export function PackageParts({ project, inHand = false }) {
   const { kind, fill, label, name } = project
+  const [painted, face] = useCooked()
+  const [out, slip] = useCooked()
   return (
     <>
       {inHand && (
         <>
           <Part name={`${kind}-back`} className="back" />
-          <div className="slip"><img src={slipSrc(project)} alt="" /></div>
+          <div className="slip">{!out && <Cooking />}<img src={slipSrc(project)} alt="" {...slip} /></div>
         </>
       )}
       <Part name={`${kind}-fill-${fill}`} className="body" />
       {/* lazy, so that the steam need not wait until all of them are painted */}
-      <img src={label} alt="" className="face" draggable={false} loading={inHand ? 'eager' : 'lazy'} />
+      {!painted && !inHand && <span className="pot"><Cooking /></span>}
+      <img src={label} alt="" className="face" draggable={false} loading={inHand ? 'eager' : 'lazy'} {...face} />
       {kind === 'can' && <Part name="can-lid" className="lid" />}
       {kind === 'box' && <Part name={`box-lid-fill-${fill}`} className="lid" />}
       {kind === 'bag' && inHand && <Part name={`bag-fill-${fill}`} className="strip" />}

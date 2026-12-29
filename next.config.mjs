@@ -1,6 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
+    // Firebase says nothing of how long a picture may be kept, and one that is
+    // replaced gets a new address there; so its small versions are kept a month
+    minimumCacheTTL: 60 * 60 * 24 * 31,
     domains: ['firebasestorage.googleapis.com'],
     remotePatterns: [
       {

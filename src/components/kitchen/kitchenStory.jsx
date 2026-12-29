@@ -10,6 +10,7 @@ import Written from './written'
 import ActDots from './actDots'
 import PortfolioItem from '@/components/PortfolioItem'
 import Doodle from '@/components/doodles/doodle'
+import { Cooking, useCooked } from '@/components/cooking'
 import useRead from '@/hooks/useRead'
 import { createDirector } from './director'
 import { prepareScene, throughRoom } from '../room/journey'
@@ -67,6 +68,11 @@ const Bottle = ({ name, text }) => (
 )
 
 const kinds = { development: 'Development', design: 'Design', media: 'Media production' }
+function Cover({ src }) {
+  const [here, img] = useCooked()
+  return <>{!here && <Cooking />}<Image src={src} alt="" fill sizes="(max-width: 767px) 45vw, 30vw" {...img} /></>
+}
+
 const LatestProjects = ({ onFocus, onChange }) => {
   const { data, loading, error, refetch } = useRead()
   // they come in the order of the pantry's shelves, newest first
@@ -83,7 +89,7 @@ const LatestProjects = ({ onFocus, onChange }) => {
               <button type="button" className="kitchen-card gouache-paper" onClick={open}>
                 <span className="card-cover">
                   {project.category !== 'media' && project.img ? (
-                    <Image src={project.img} alt="" fill sizes="(max-width: 767px) 45vw, 30vw" />
+                    <Cover src={project.img} />
                   ) : (
                     <span className="card-media" aria-hidden="true">
                       ▶
