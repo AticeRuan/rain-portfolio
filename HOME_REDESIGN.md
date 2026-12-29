@@ -125,8 +125,8 @@ something else sounds.
   are ignored, not queued. Native scrolling gets one scratch per separate burst.
 - The soup bubbles for 1.5 seconds once on entry to the pot scene. Short effects
   of the story never overlap each other or the motor.
-- "Email me": the steam comes out of the visitor's cup and lifts off the Coffee
-  Table (`goToScene` in `room/journey.js`).
+- "Email me": the steam comes out of the visitor's cup; then the way is the same
+  as for "View all projects", to the Coffee Table.
 - "View all projects" and the menu's Portfolio, Contact and Resume, pressed on
   the home page, pass through the room: steam, the whole kitchen, then its camera
   goes on to the piece and its page (`throughRoom` in `room/journey.js`). It

@@ -2,9 +2,7 @@
 import { usePathname, useRouter } from 'next/navigation'
 import HomeName from './homeName'
 import SoundButton from './kitchen/soundButton'
-import { goThrough } from './room/journey'
-
-const scenes = { '/contact': 'coffee-table', '/fridge': 'fridge', '/resume': 'recipe' }
+import { turnTo } from './room/journey'
 
 // Rain's name, which leads home, and the speaker. The way to the whole kitchen
 // is beside it (roomDoor.jsx, roomExplorer.jsx), the ways to the other scenes
@@ -16,7 +14,8 @@ const Navbar = () => {
   const goHome = (e) => {
     if (isHome || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
     e.preventDefault()
-    goThrough(router, scenes[pathname] ?? 'pantry', 'bench')
+    // the same way as the bench's own disc
+    turnTo(router, 'bench', document.querySelector('.sign-bench'))
   }
   return (
     <div className="h-full flex items-center justify-between pl-4 md:pl-10 z-[100]">

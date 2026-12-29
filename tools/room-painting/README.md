@@ -98,10 +98,13 @@ edges, pale and still, and come out for a pointer, the keyboard or a first
 tap (`data-aside`, `data-moving`, `data-out` in `signs.jsx`). The middle of the
 right edge is left to the story's own dots.
 
-`goThrough(router, from, to)` in `journey.js` is what a press does: steam, the
-whole kitchen, closer to the piece, steam, the page. `onward` is the place the
-room passes on to; the room replaces its own entry in the history, so Back
-leads to the page before.
+`turnTo(router, to, disc)` in `journey.js` is what a press does: the furniture
+slides away from the disc while the wall and floor stand still, steam comes out
+of the disc and covers it all, and the next scene's furniture slides in from the
+disc's side. What slides is `data-scene-grow`, plus `data-scene-slide` for what
+should not grow (a title, say). Rain's rule: only these discs go straight from
+scene to scene. "View all projects" and "Email me" pass through the whole
+kitchen (`throughRoom`), so that visitors find out about it.
 
 The pictures are made by `tools/signs-painting/make_signs.py` from the room's
 own furniture, on honey paper for yellow pages and on mint for the fridge.

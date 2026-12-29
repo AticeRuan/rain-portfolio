@@ -134,7 +134,7 @@ function Shelves({ projects }) {
   return (
     <div className="pantry" ref={at('root')} style={{ '--brush': brush.style.fontFamily }}>
       <div ref={at('scene')} className="pantry-scene">
-        <div ref={at('top')} className="pantry-top" style={fit && !fit.tall ? { width: fit.width } : undefined}>
+        <div ref={at('top')} className="pantry-top" data-scene-slide style={fit && !fit.tall ? { width: fit.width } : undefined}>
           <div>
             <h1 className={brush.className}>Pantry</h1>
             <p>Everything I&apos;ve made, kept on the shelf. Open one.</p>

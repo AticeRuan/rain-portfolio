@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
-import { goThrough } from './journey'
+import { turnTo } from './journey'
 import { names } from './roomPicture'
 import './signs.css'
 
@@ -19,8 +19,8 @@ export const Disc = ({ picture, children }) => (
 )
 
 // Small paper discs that lead to the other scenes, each roughly on the side
-// where that place stands in the Room, and apart from each other. A press is the
-// usual way there: into the Room, then in on the piece. Every scene has its own
+// where that place stands in the Room, and apart from each other. A press turns
+// the eye that way, straight to the other scene (turnTo in journey.js). Every scene has its own
 // arrangement in signs.css. On a phone their names are only read out.
 export default function Signs({ path }) {
   const router = useRouter()
@@ -50,18 +50,18 @@ export default function Signs({ path }) {
     }
   }, [here])
   if (!here) return null
-  const go = (id) => {
+  const go = (id, disc) => {
     // a finger first brings the tab out, then goes there
     const set = nav.current.dataset
     if (set.aside === 'true' && set.out !== id && window.matchMedia('(hover: none)').matches) set.out = id
-    else goThrough(router, here, id)
+    else turnTo(router, id, disc)
   }
   // on the fridge's own door the paper is mint
   const paper = here === 'fridge' ? 'mint' : 'honey'
   return (
     <nav ref={nav} className="signs" data-at={here} aria-label="Other places in the kitchen">
       {order.filter((id) => id !== here).map((id) => (
-        <button key={id} type="button" className={`sign sign-${id}`} aria-label={names[id]} onClick={() => go(id)}>
+        <button key={id} type="button" className={`sign sign-${id}`} aria-label={names[id]} onClick={(e) => go(id, e.currentTarget)}>
           <Disc picture={`${pictures[id] ?? id}-${paper}`}>{names[id]}</Disc>
         </button>
       ))}

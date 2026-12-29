@@ -10,7 +10,7 @@ import { pauseForRoom } from '../kitchen/sound'
 import SoundButton from '../kitchen/soundButton'
 import HomeName from '../homeName'
 import { GROW, scenes } from './scenes'
-import { drawn, handOn, offerPassage, potIn, sleep, takeOver } from './journey'
+import { drawn, handOn, homeLayers, offerPassage, potIn, sleep, takeOver } from './journey'
 import { Disc } from './signs'
 import './room.css'
 
@@ -36,7 +36,7 @@ function homeArrives(area){
   const home=area?.querySelector('.kitchen-home')
   if(!home)return null
   home.toggleAttribute('data-arriving',true)
-  const layers=[...home.querySelectorAll('.kitchen-stage,.kitchen-name,.gouache-hero-spot,.talk-heading')]
+  const layers=[...home.querySelectorAll(homeLayers)]
   const animations=[],origins=[]
   for(const el of layers){
     const {left,top,width,height}=el.getBoundingClientRect()
@@ -119,7 +119,7 @@ export default function RoomExplorer() {
   const markBusy=value=>{busyRef.current=value;setBusy(value)}
   // `onward`: only passing through, to this piece's page. That leaves no entry of
   // its own in the history, so Back returns to the page the visitor came from.
-  const enter=async (direct=false,onward=null)=>{
+  const enter=async (direct=false,onward=null,from=null)=>{
     if(openRef.current||busyRef.current)return
     markBusy(true)
     await loadArt()
@@ -131,7 +131,7 @@ export default function RoomExplorer() {
     } else {
       // from another page the steam is up already, and that page's piece is
       // where the room opens; from here, it is the counter
-      const steam=journey?.steam??raiseSteam(potIn('.desk-pots,[data-s="pot-front"]'),{low:true})
+      const steam=journey?.steam??raiseSteam(from??potIn('.desk-pots,[data-s="pot-front"]'),{low:true})
       try {
         flushSync(()=>{setCounter(homeCounter());setInstant(true);setTarget(journey?.piece??'bench');setStaged(true);setOpen(true)})
         await steam.covered
@@ -144,15 +144,7 @@ export default function RoomExplorer() {
       } finally {steam.remove()}
     }
     if(!mounted.current)return
-    onward??=journey?.onward
-    // home from another page: at its beginning, and no stop here in the history
-    if(onward==='bench'){
-      benchEntry.current=true
-      history.replaceState(history.state,'',location.pathname+location.search)
-      busyRef.current=false
-      leave();return
-    }
-    if(onward){goToScene(onward,!!journey);return}
+    if(onward){goToScene(onward);return}
     // the room itself takes the focus: no ring on a button nobody asked for
     flushSync(()=>{setInstant(false);markBusy(false)});overlay.current?.focus({preventScroll:true})
     if(location.hash!=='#room')leave()
@@ -199,7 +191,7 @@ export default function RoomExplorer() {
     if(location.hash==='#room')enter(true)
     // have the room ready before it is asked for, once the page has settled
     const early=navigator.connection?.saveData?0:setTimeout(loadArt,4000)
-    const withdraw=offerPassage(id=>enter(false,id))
+    const withdraw=offerPassage((id,from)=>enter(false,id,from))
     window.addEventListener('popstate',sync)
     window.addEventListener('hashchange',sync)
     return ()=>{
@@ -251,8 +243,7 @@ export default function RoomExplorer() {
   }
   // Into another page: the piece grows to where that page has it, under steam
   // that the page then takes over (journey.js).
-  // `passing`: from another page, whose entry in the history comes before this one.
-  const goToScene=async (id,passing=false)=>{
+  const goToScene=async id=>{
     const {href,steam:spout}=scenes[id]
     if(!canSteam()){router.push(href);return}
     markBusy(true)
@@ -263,7 +254,7 @@ export default function RoomExplorer() {
     const steam=raiseSteam(piece?[piece.left+piece.width*spout[0],piece.top+piece.height*spout[1]]:potIn('[data-bench-prop="pots"]'))
     await steam.covered
     if(!mounted.current){steam.remove();return}
-    handOn(steam,id,'page',()=>passing?router.replace(href):router.push(href))
+    handOn(steam,id,'page',()=>router.push(href))
   }
   const choose=id=>{
     if(busyRef.current)return

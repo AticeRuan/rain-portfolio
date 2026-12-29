@@ -202,8 +202,8 @@
   right: -1600px;
 }
 .kitchen-home[data-arriving] :is(.counter-surface, .counter-front) {
-  left: -20%;
-  right: -20%;
+  left: -50%;
+  right: -50%;
 }
 
 /* words */

@@ -176,3 +176,6 @@ header :is(a, button) { pointer-events: auto; }
 /* a phone on its side: only the way to the whole kitchen */
 @media (max-height: 480px) and (min-aspect-ratio: 95/100) { .signs, .sign-words { display: none; } .room-entry { --d: 46px; } }
 @media (prefers-reduced-motion: reduce) { [data-at='bench'] .sign { transition: none; } :is(.sign, .room-entry) img { animation: none; transition: none; } }
+
+/* while the eye turns towards one of them (turnTo in journey.js) */
+[data-turning] .signs .sign { opacity: 0 !important; }

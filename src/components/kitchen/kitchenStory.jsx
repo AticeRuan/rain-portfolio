@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import { brush } from '@/app/fonts'
 import FunFact from '@/components/gouache/funFact'
 import DeskScene from '@/components/gouache/deskScene'
@@ -12,7 +11,7 @@ import ActDots from './actDots'
 import PortfolioItem from '@/components/PortfolioItem'
 import useRead from '@/hooks/useRead'
 import { createDirector } from './director'
-import { goToScene, prepareScene, throughRoom } from '../room/journey'
+import { prepareScene, throughRoom } from '../room/journey'
 import './kitchen.css'
 
 // A painted layer. `s` is its name on the stage ("spud#fly1" is one more copy
@@ -135,14 +134,11 @@ const Cup = ({ name, text }) => (
   </div>
 )
 const Tea = ({ onFocus }) => {
-  const router = useRouter()
-  // the steam of the visitor's own cup covers the kitchen and lifts off the
-  // coffee table; a new tab or window opens as with any link
+  // the steam of the visitor's own cup covers the page and lifts off the whole
+  // kitchen, on the way to the coffee table
   const write = (e) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
-    e.preventDefault()
     const cup = document.querySelector('[data-s="cup-you"] img').getBoundingClientRect()
-    goToScene(router, 'coffee-table', [cup.left + cup.width * 0.45, cup.top + cup.height * 0.2])
+    throughRoom(e, '/contact', [cup.left + cup.width * 0.45, cup.top + cup.height * 0.2])
   }
   return (
   <div className="kitchen-stage kitchen-tea">

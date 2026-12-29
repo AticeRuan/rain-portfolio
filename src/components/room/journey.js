@@ -1,4 +1,4 @@
-import { roomMotion } from './roomLayout'
+import { awayEase, roomMotion } from './roomLayout'
 import { canSteam, raiseSteam, steamArt } from './steam'
 import { GROW, landingOf, scenes } from './scenes'
 
@@ -21,13 +21,13 @@ export function takeOver(to) {
 }
 // Hand covered steam on to the page that `go` brings. Should that page never
 // come, the steam lifts by itself instead of hiding the site for good.
-export function handOn(steam, piece, to, go, onward) {
+export function handOn(steam, piece, to, go, turn) {
   const rescue = setTimeout(() => {
     if (under?.steam !== steam) return
     under = null
     steam.clear().then(steam.remove)
   }, 8000)
-  under = { steam, piece, to, rescue, onward }
+  under = { steam, piece, to, rescue, turn }
   go()
 }
 
@@ -45,36 +45,22 @@ export function potIn(selectors) {
 }
 
 // From a page back to the room: the page stands still while it is covered.
-// `onward` is the piece to go on to, once the room has come into view.
 let leaving = false
-export async function goToRoom(router, piece, onward) {
+export async function goToRoom(router, piece) {
   if (leaving || under) return
   // the home page waits behind the room, at its very beginning
   const go = () => {
     window.scrollTo({ top: 0, behavior: 'instant' })
     router.push('/#room', { scroll: false })
   }
-  if (!canSteam()) return onward ? router.push(scenes[onward]?.href ?? '/') : go()
-  if (scenes[onward]) prepareScene(onward)
+  if (!canSteam()) return go()
   leaving = true
   const steam = raiseSteam(potIn('[data-steam-from]'), { low: true })
   await steam.covered
   leaving = false
-  handOn(steam, piece, 'room', go, onward)
+  handOn(steam, piece, 'room', go)
 }
 
-// From a page straight to a scene's page, without passing through the room. The
-// steam comes out of `from`, a point on the screen.
-export async function goToScene(router, piece, from) {
-  if (leaving || under) return
-  const go = () => router.push(scenes[piece].href)
-  if (!canSteam()) return go()
-  leaving = true
-  const steam = raiseSteam(from)
-  await steam.covered
-  leaving = false
-  handOn(steam, piece, 'page', go)
-}
 // Its pictures, fetched before they are asked for.
 const ahead = {}
 export function prepareScene(piece) {
@@ -85,6 +71,7 @@ export function prepareScene(piece) {
 // From the home page to a scene's page, the way its room does it: the whole
 // kitchen comes into view first, then its camera goes on to the piece. The room
 // is on the home page already (roomExplorer.jsx) and says here how to do that.
+// The steam comes out of `from`, a point on the screen, if one is given.
 let passage = null
 export function offerPassage(go) {
   passage = go
@@ -94,41 +81,99 @@ export function offerPassage(go) {
 }
 // For a link's onClick. Anywhere but on the home page, with a modifier key, or
 // where no steam can rise, the link stays an ordinary link.
-export function throughRoom(e, href) {
+export function throughRoom(e, href, from) {
   if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
   const piece = Object.keys(scenes).find((id) => scenes[id].href === href)
   if (!piece || !passage || !canSteam()) return
   e.preventDefault()
   prepareScene(piece)
-  passage(piece)
+  passage(piece, from)
 }
 
-// From any scene (`from`) to another, the way the room's own pieces lead there.
-export function goThrough(router, from, to) {
-  if (from !== 'bench') return goToRoom(router, from, to)
-  if (!passage || !canSteam()) return router.push(scenes[to].href)
-  prepareScene(to)
-  passage(to)
+// What stands in a scene, without the wall and floor behind it. The home page
+// has no single layer for that.
+export const homeLayers = '.kitchen-stage,.kitchen-name,.gouache-hero-spot,.talk-heading'
+const furniture = () => {
+  const home = document.querySelector('.kitchen-home')
+  return { home, things: [...document.querySelectorAll(home ? homeLayers : '[data-scene-grow],[data-scene-slide]')] }
+}
+// How far the furniture goes, as shares of the screen, when the eye turns
+// towards `turn` ([x, y], one long). The home page's counter and the fridge run
+// on below the screen, but not for ever: up is a short way there.
+const reach = ([x, y], share) => {
+  const { innerWidth: W, innerHeight: H } = window
+  const lowest = document.querySelector('.kitchen-home') ? 0 : document.querySelector('.fridge-scene') ? -110 : -Infinity
+  return [x * share * W, Math.max(lowest, y * share * H)]
+}
+const TURN = 0.34
+const LEAD = 200 // ms it moves before the steam shows
+
+// From one scene straight to another by one of the paper discs: the eye turns
+// towards the disc, so the furniture slides the other way, before a wall that
+// stands still. The steam comes out meanwhile, and nothing stops before all is
+// covered. The next scene's furniture then slides in from the disc's side.
+export async function turnTo(router, to, disc) {
+  if (leaving || under) return
+  const href = scenes[to]?.href ?? '/'
+  if (!canSteam()) return router.push(href)
+  leaving = true
+  router.prefetch(href)
+  if (scenes[to]) prepareScene(to)
+  const { innerWidth: W, innerHeight: H } = window
+  const r = disc?.getBoundingClientRect()
+  const at = r ? [r.left + r.width / 2, r.top + r.height / 2] : [W / 2, 0]
+  const x = at[0] / W - 0.5
+  const y = at[1] / H - 0.5
+  const long = Math.hypot(x, y) || 1
+  const turn = [x / long, y / long]
+  const { home, things } = furniture()
+  const root = document.documentElement
+  root.toggleAttribute('data-turning', true)
+  home?.toggleAttribute('data-arriving', true)
+  const [dx, dy] = reach([-turn[0], -turn[1]], TURN)
+  const sliding = things.map((el) =>
+    el.animate([{ translate: '0 0' }, { translate: `${dx}px ${dy}px` }], { duration: LEAD + roomMotion.cover, easing: awayEase, fill: 'forwards' })
+  )
+  await sleep(LEAD)
+  const steam = raiseSteam(at)
+  await steam.covered
+  leaving = false
+  root.toggleAttribute('data-turning', false)
+  // still there only if the next page never comes
+  setTimeout(() => {
+    sliding.forEach((a) => a.cancel())
+    if (home?.isConnected) home.toggleAttribute('data-arriving', false)
+  }, 8000)
+  handOn(steam, to, 'page', () => router.push(href), turn)
 }
 
 // A page that was reached through the steam: once its pictures are ready it
-// comes closer, about the place where the room left the piece.
+// comes closer, about the place where the room left the piece, or slides in from
+// the side the eye turned to.
 export async function arrive() {
   const journey = takeOver('page')
   if (!journey) return
-  const { steam, piece } = journey
+  const { steam, piece, turn } = journey
   window.scrollTo({ top: 0, behavior: 'instant' })
-  const parts = [...document.querySelectorAll('[data-scene-grow]')]
+  const { home, things: parts } = turn ? furniture() : { things: [...document.querySelectorAll('[data-scene-grow]')] }
   const pictures = parts.flatMap((el) => [...el.querySelectorAll('img')]).filter((img) => img.loading !== 'lazy' || img.complete)
   await Promise.race([Promise.allSettled(pictures.map((img) => img.decode())), sleep(1500)])
   const { innerWidth: W, innerHeight: H } = window
-  const at = landingOf(piece, W, H) ?? { x: 0.5, y: 0.5 }
+  const [dx, dy] = turn ? reach(turn, TURN / 2) : [0, 0]
+  // the home page cannot come from above: it comes closer instead
+  const slides = turn && Math.hypot(dx, dy) > 0.05 * Math.min(W, H)
+  const at = home ? { x: 0.5, y: 1 } : (landingOf(piece, W, H) ?? { x: 0.5, y: 0.5 })
+  home?.toggleAttribute('data-arriving', true)
   const origins = []
   const growing = parts.map((el) => {
     const { left, top } = el.getBoundingClientRect()
     origins.push([el, el.style.transformOrigin])
     el.style.transformOrigin = `${at.x * W - left}px ${at.y * H - top}px`
-    const a = el.animate([{ scale: GROW }, { scale: 1 }], { duration: roomMotion.arrive, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'both' })
+    const a = el.animate(slides ? [{ translate: `${dx}px ${dy}px` }, { translate: '0 0' }] : [{ scale: GROW }, { scale: 1 }], {
+      duration: roomMotion.arrive,
+      easing: slides ? 'cubic-bezier(.4,.1,.3,1)' : 'cubic-bezier(.45,.05,.3,1)',
+      fill: 'both',
+    })
     a.pause()
     return a
   })
@@ -141,6 +186,7 @@ export async function arrive() {
     origins.forEach(([el, origin]) => {
       el.style.transformOrigin = origin
     })
+    home?.toggleAttribute('data-arriving', false)
     steam.remove()
   }
 }
