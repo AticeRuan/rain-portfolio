@@ -35,8 +35,8 @@ No personal illustrations, camera, paint tubes or brush jar appear in the
 room. The original homepage art and scroll story remain unchanged, and
 the opening counter again reaches both screen edges.
 
-Back to Home retains the scroll position; choosing the bench returns to
-the opening scene. Reduced motion skips every animation.
+Escape and the browser's Back retain the scroll position; choosing the bench
+or Rain's name returns to the opening scene. Reduced motion skips every animation.
 
 ## Fourth pass: one rule for every change of scene
 
@@ -87,10 +87,16 @@ They replace the menu. `Signs` (`signs.jsx`, put on every page by
 `TransitionProvider`) shows a paper disc for each other place, roughly in the
 direction it stands in the room, and `.room-entry` is the same disc for the
 whole kitchen, always in the bottom right corner. Back to top (home page) is
-bottom left. On a computer the name is under it; on a phone only screen
-readers get it. One disc after another wriggles; they rest while somebody
+bottom left. The name comes up under the pointer or for the keyboard, and
+stays only on screens from 1900px wide; on a phone only screen readers get it. One disc after another wriggles; they rest while somebody
 writes, and with reduced motion. The GitHub, LinkedIn, Medium and email links
 that were in the menu are on the fridge.
+
+The coffee table's disc is low on every page. On the home page the discs stand
+in a row at the top; once the story begins they lie half behind the screen's
+edges, pale and still, and come out for a pointer, the keyboard or a first
+tap (`data-aside`, `data-moving`, `data-out` in `signs.jsx`). The middle of the
+right edge is left to the story's own dots.
 
 `goThrough(router, from, to)` in `journey.js` is what a press does: steam, the
 whole kitchen, closer to the piece, steam, the page. `onward` is the place the

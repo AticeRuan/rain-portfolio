@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { goThrough } from './journey'
 import { names } from './roomPicture'
@@ -28,13 +28,40 @@ export default function Signs({ path }) {
   useEffect(() => {
     if (here !== 'bench') router.prefetch('/')
   }, [router, here])
+  const nav = useRef(null)
+  // On the home page the discs leave the row at the top once the story begins,
+  // and lie half behind the screen's edges.
+  useEffect(() => {
+    if (here !== 'bench') return
+    const set = nav.current.dataset
+    let still
+    const move = () => {
+      set.aside = window.scrollY > window.innerHeight * 0.12
+      set.moving = true
+      delete set.out
+      clearTimeout(still)
+      still = setTimeout(() => (set.moving = false), 260)
+    }
+    move()
+    window.addEventListener('scroll', move, { passive: true })
+    return () => {
+      clearTimeout(still)
+      window.removeEventListener('scroll', move)
+    }
+  }, [here])
   if (!here) return null
+  const go = (id) => {
+    // a finger first brings the tab out, then goes there
+    const set = nav.current.dataset
+    if (set.aside === 'true' && set.out !== id && window.matchMedia('(hover: none)').matches) set.out = id
+    else goThrough(router, here, id)
+  }
   // on the fridge's own door the paper is mint
   const paper = here === 'fridge' ? 'mint' : 'honey'
   return (
-    <nav className="signs" data-at={here} aria-label="Other places in the kitchen">
+    <nav ref={nav} className="signs" data-at={here} aria-label="Other places in the kitchen">
       {order.filter((id) => id !== here).map((id) => (
-        <button key={id} type="button" className={`sign sign-${id}`} aria-label={names[id]} onClick={() => goThrough(router, here, id)}>
+        <button key={id} type="button" className={`sign sign-${id}`} aria-label={names[id]} onClick={() => go(id)}>
           <Disc picture={`${pictures[id] ?? id}-${paper}`}>{names[id]}</Disc>
         </button>
       ))}

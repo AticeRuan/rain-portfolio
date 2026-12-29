@@ -8,6 +8,7 @@ import { useRouter } from 'next/navigation'
 import { canSteam, raiseSteam, steamArt } from './steam'
 import { pauseForRoom } from '../kitchen/sound'
 import SoundButton from '../kitchen/soundButton'
+import HomeName from '../homeName'
 import { GROW, scenes } from './scenes'
 import { drawn, handOn, offerPassage, potIn, sleep, takeOver } from './journey'
 import { Disc } from './signs'
@@ -79,7 +80,7 @@ export default function RoomExplorer() {
   const [counter,setCounter]=useState()
   const router=useRouter()
   const openRef=useRef(false), busyRef=useRef(false), assets=useRef(null)
-  const homeButton=useRef(null), roomButton=useRef(null), overlay=useRef(null), visible=useRef(null)
+  const homeButton=useRef(null), overlay=useRef(null), visible=useRef(null)
   const lock=useRef(null), mounted=useRef(true), benchEntry=useRef(false)
   const loadArt=()=>{
     if (!assets.current) assets.current=Promise.allSettled(allArt.map(src=>{
@@ -275,7 +276,12 @@ export default function RoomExplorer() {
     if(scenes[id].href){goToScene(id);return}
     setTarget(id)
     // the piece is no longer a button: keep the keyboard (Escape) in the room
-    roomButton.current?.focus({preventScroll:true})
+    overlay.current?.focus({preventScroll:true})
+  }
+  const goHome=e=>{
+    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
+    e.preventDefault()
+    choose('bench')
   }
   const onKeyDown=e=>{
     if(e.key==='Escape'){
@@ -284,7 +290,7 @@ export default function RoomExplorer() {
       else closeRoom()
     }
     if(e.key==='Tab'){
-      const items=[...e.currentTarget.querySelectorAll('button:not([disabled]),[role="button"][tabindex="0"]')]
+      const items=[...e.currentTarget.querySelectorAll('a[href],button:not([disabled]),[role="button"][tabindex="0"]')].filter(el=>el.getClientRects().length)
       if(!items.length){e.preventDefault();return}
       if(e.shiftKey&&[items[0],e.currentTarget].includes(document.activeElement)){e.preventDefault();items.at(-1).focus()}
       if(!e.shiftKey&&document.activeElement===items.at(-1)){e.preventDefault();items[0].focus()}
@@ -298,11 +304,8 @@ export default function RoomExplorer() {
     {open&&createPortal(
       <section ref={overlay} className={staged?"room-overlay room-staged":"room-overlay"} role="dialog" tabIndex={-1} aria-modal="true" aria-label="Explore the kitchen" onKeyDown={onKeyDown}>
         <div className="room-top">
+          <HomeName onClick={goHome} />
           <SoundButton />
-          <button ref={roomButton} type="button" className="room-return"
-            onClick={target&&!busy?()=>{setTarget(null);roomButton.current?.focus()}:closeRoom} disabled={busy}>
-            {target&&!busy?'Explore the Kitchen':'Back to Home'}
-          </button>
         </div>
         <div ref={visible} className="room-visible" aria-hidden="true"/>
         {size&&<RoomPicture {...size} target={target} instant={instant} away={away} counter={counter} choose={choose} enabled={!busy}/>}

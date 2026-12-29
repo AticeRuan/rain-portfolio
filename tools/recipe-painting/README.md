@@ -16,6 +16,7 @@ The rest is new, neutral art, not Rain's own illustrations.
 - `src/lib/resume/content.js` has the words, shared with the PDF.
   `src/lib/resume/pages.js` lays them out: 8 pages for an open book, 10 for a phone.
 - `src/components/recipe/place.js` says where the book hangs, closed and open.
+  It also keeps room for the buttons to the bench and the coffee table.
   `room/scenes.js` reads the closed place, so the Room's camera ends there.
 - `src/components/recipe/recipeBook.jsx` opens the book and turns the pages
   (wheel, arrows, tabs, swipe). A page too long for a small screen scrolls first.

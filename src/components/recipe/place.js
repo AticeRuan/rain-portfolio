@@ -18,15 +18,18 @@ export function placeBook(W, H, open) {
   const single = W / H < 0.95
   const short = !single && H < 760
   const top = menu(W) + (single ? 52 : 46)
-  let PH = H - top - (single ? 56 : Math.max(16, H * 0.035))
-  // beside the book: its tabs, and the discs that lead elsewhere
-  const beside = H > 480 ? 112 : 48
-  let PW = single ? Math.min(W * 0.94, PH * 0.8) : Math.min(W / 2 - beside, PH * (short ? 1.18 : 0.829))
+  // The discs that lead elsewhere (signs.css) take their room first: two of them
+  // stand side by side, beside the book's foot on a wide screen, else under it.
+  const discs = single || H > 480
+  const under = single ? 116 : discs && W < 1200 ? 92 : Math.max(16, H * 0.035)
+  let PH = H - top - under
+  const beside = !discs ? 48 : W < 1200 ? 112 : 142
+  let PW = single ? Math.min(W * 0.94, PH * (W < 600 ? 0.92 : 0.8)) : Math.min(W / 2 - beside, PH * (short ? 1.18 : 0.829))
   if (single) PH = Math.min(PH, PW * 1.8)
   else PH = Math.min(PH, PW / 0.829)
-  const y = top + (single ? 0 : (H - top - 20 - PH) * 0.3)
+  const y = top + (single ? 0 : (H - top - Math.max(20, under) - PH) * 0.3)
   const f = single
-    ? Math.min(W < 600 ? 16 : 25, Math.max(13, Math.min(PW / 25, PH / 34)))
+    ? Math.min(W < 600 ? 16 : 25, Math.max(13, W < 600 ? PW / 25 : Math.min(PW / 25, PH / 34)))
     : Math.min(19, Math.max(12.5, Math.min(PW / 37.5, PH / (short ? 37 : 44.5))))
 
   const { k, y: cy } = closedBook(W, H)

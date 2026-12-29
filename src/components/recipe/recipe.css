@@ -680,7 +680,7 @@ body:has(.recipe) {
 .recipe.short .copy {
   line-height: 1.42;
 }
-/* a phone: in the bar, and a paper disc at each end of the tabs (signs.css) */
+/* a phone: in the bar */
 @media (max-aspect-ratio: 95/100) {
   .recipe .recipe-pdf {
     top: 0.95rem;
@@ -693,15 +693,6 @@ body:has(.recipe) {
     left: 11rem;
   }
 }
-.recipe.single .tabs {
-  gap: 4px;
-  left: 60px;
-  width: calc(100% - 120px);
-}
-.recipe.single .tab {
-  font-size: 13px;
-  padding: 0 1px;
-}
 /* a phone's page is just tall enough for its words */
 .recipe.single .hello {
   position: relative;
@@ -710,10 +701,11 @@ body:has(.recipe) {
   position: absolute;
   top: 0;
   right: 0;
-  width: 5.4em;
+  /* smaller on a short page, beside the name */
+  width: min(5.4em, max(34px, calc(var(--PH) * .3 - 84px)));
 }
 .recipe.single .school .cake {
-  width: 15em;
+  width: min(15em, calc(var(--PH) * .43));
   margin: 1.4em auto 1.6em;
 }
 .recipe.single .away {
