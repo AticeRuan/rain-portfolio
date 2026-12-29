@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { prepareTurn, turnTo } from './journey'
 import { wayTo } from './roomLayout'
 import { names, pages } from './roomPicture'
+import { scenes } from './scenes'
 import './signs.css'
 
 // from left to right as they stand in the room
@@ -50,8 +51,9 @@ const tails = (from, to) => ({ '--wide': degrees(from, to, 'wide'), '--tall': de
 
 // Small paper bubbles that lead to the other scenes, in one line, each with its
 // tail pointing to where that place stands in the Room. A press turns the eye the
-// way the tail points, straight to the other scene (turnTo in journey.js). Where
-// the line is on each page: signs.css. On a phone their names are only read out.
+// way the tail points, straight to the other scene (turnTo in journey.js). They
+// are real links, so that search engines find the other pages. Where the line is
+// on each page: signs.css. On a phone their names are only read out.
 export default function Signs({ path }) {
   const router = useRouter()
   const here = sceneOf[path]
@@ -88,12 +90,16 @@ export default function Signs({ path }) {
   return (
     <nav ref={nav} className="signs" data-at={here} aria-label="Other places in the kitchen">
       {order.filter((id) => id !== here).map((id) => (
-        <button key={id} type="button" className={`sign sign-${id}`} style={tails(here, id)} aria-label={`${names[id]}: ${pages[id]}`} onPointerEnter={(e) => {
+        <a key={id} href={scenes[id]?.href ?? '/'} draggable={false} className={`sign sign-${id}`} style={tails(here, id)} aria-label={`${names[id]}: ${pages[id]}`} onPointerEnter={(e) => {
             lean(e)
             prepareTurn(router, id)
-          }} onFocus={lean} onClick={(e) => go(id, e.currentTarget)}>
+          }} onFocus={lean} onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+            e.preventDefault()
+            go(id, e.currentTarget)
+          }}>
           <Disc tail picture={`${pictures[id] ?? id}-${paper}`} say={pages[id]}>{names[id]}</Disc>
-        </button>
+        </a>
       ))}
     </nav>
   )

@@ -50,7 +50,7 @@ const shelfOn = (i) => (n) => {
 const e = resume.education
 const method = (list, start = 1) => `<ol class="method" start="${start}" style="counter-reset:m ${start - 1}">${list.map((b) => `<li>${esc(b)}</li>`).join('')}</ol>`
 const biDish = `<section class="dish first">${img('dish-data', 'dish-art')}<h3>${esc(bi.title)}</h3>${facts(bi)}<h4>Ingredients</h4>${chips(used[0])}`
-const school = `<h3>${esc(e.degree)}</h3><p class="facts"><b>${esc(e.institution)}</b><span>${esc(e.location)}</span><span>${esc(e.date)}</span></p>`
+const school = `<h3>${esc(e.degree)}</h3><p class="facts"><b>${esc(e.institution)}</b><span>${esc(e.location)}</span><span>${esc(e.date)}</span></p><p class="award">${esc(e.award)}</p>`
 
 const name = `<h1>${esc(resume.name)}</h1><p class="role">${esc(resume.title)}</p>`
 const profile = resume.page.profile.map((t) => `<p>${esc(t)}</p>`)

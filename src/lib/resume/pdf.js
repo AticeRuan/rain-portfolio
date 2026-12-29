@@ -84,6 +84,7 @@ function makeLayout(fonts) {
     spacer(6),
     ...text(education.degree, width, { font: fonts.italic, size: 9.8, leading: 12.3 }),
     ...text(education.date, width, { size: 9.4, leading: 12 }),
+    ...text(education.award, width, { size: 9.1, leading: 12, colour: palette.muted }),
     spacer(11),
   ]])
   const skills = (width, groups) => section('Technical Skills', groups.map(({ group, items }) => [

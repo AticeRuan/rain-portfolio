@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { fillFor } from '../src/lib/portfolio/fills.js'
 import { labelSize, mainHue, paintLabel } from '../src/lib/portfolio/gouache.js'
+import { missing, PARTS, stateOf, syncPlan, without } from '../src/lib/portfolio/parts.js'
+import { fullTitle, nameFrom } from '../src/lib/portfolio/names.js'
 import { cleanProject, filmId, isPicture } from '../src/lib/portfolio/schema.js'
 import { cupboardLanding, fitCupboard, placeOf } from '../src/components/pantry/shelves.js'
 import { written } from '../src/lib/portfolio/written.js'
@@ -25,6 +27,43 @@ test('a change is checked against the project as it stands', () => {
   assert.deepEqual(cleanProject({ name: null, date: '2024-05-31' }, { partial: true, kept: least }), { value: { name: null, date: '2024-05-31T00:00:00.000Z' }, errors: [] })
   assert.equal(cleanProject({ category: 'media' }, { partial: true, kept: least }).errors.length, 1)
   assert.equal(cleanProject({ title: null }, { partial: true, kept: least }).errors.length, 1)
+})
+test('the parts of a page: checked, and never empty by accident', () => {
+  const full = {
+    status: { stage: 'live', on: '2024-05' }, glance: [{ label: 'Made for', value: 'Me' }], flow: [{ title: 'Open it', ways: ['On a phone', 'At a desk'] }],
+    timeline: [{ when: '2023', title: 'Begun' }, { title: 'And then' }, { next: true, title: 'More' }], story: { why: 'I missed it.', hard: [{ title: 'Sound', text: 'It was silent.' }] },
+  }
+  assert.deepEqual(cleanProject({ ...least, ...full }), { value: { ...least, ...full }, errors: [] })
+  const wrong = cleanProject({ ...least, status: { stage: 'great', on: '2024-02-31' }, timeline: [{ title: 'Some day' }], leaveOut: ['title'], story: { moral: 'x' } })
+  assert.deepEqual(wrong.errors.map((e) => e.split(' ')[0]).sort(), ['leaveOut[0]', 'status.on', 'status.stage', 'story.moral', 'timeline[0].when'])
+})
+test('a sync asks for what is missing, and not again for what is left out', () => {
+  assert.deepEqual(missing(least), Object.keys(PARTS))
+  assert.ok(!missing({ ...least, category: 'media' }).includes('flow'))
+  const old = { ...least, leaveOut: Object.keys(PARTS).filter((part) => part !== 'why') }
+  assert.deepEqual(missing(old), ['why'])
+  assert.equal(stateOf(old, 'timeline'), 'left out')
+  assert.deepEqual(syncPlan({ ...old, story: { why: 'Fun' } }).find, [])
+  assert.equal(syncPlan({ ...least, status: { stage: 'live', on: '2024' } }).again.length, 1)
+  const page = without({ ...least, timeline: [{ when: '2024', title: 'Begun' }], story: { why: 'Fun', hard: [] }, leaveOut: ['why', 'timeline'] })
+  assert.deepEqual([page.timeline, page.story], [undefined, { hard: [] }])
+  // what is left out cannot be there as well
+  assert.equal(cleanProject({ story: { why: 'Fun' } }, { partial: true, kept: { ...least, leaveOut: ['why'] } }).errors.length, 1)
+  assert.equal(cleanProject({ story: { why: 'Fun' }, leaveOut: null }, { partial: true, kept: { ...least, leaveOut: ['why'] } }).errors.length, 0)
+})
+test('chapters tell the story, so a sync does not ask for it again', () => {
+  const chapter = { type: 'chapter', title: 'The start', when: '2024', text: 'Once.' }
+  assert.deepEqual(cleanProject({ blocks: [chapter] }, { partial: true }).errors, [])
+  assert.equal(cleanProject({ blocks: [{ type: 'chapter', when: 'long ago', title: 'x' }] }, { partial: true }).errors.length, 2)
+  assert.equal(stateOf({ blocks: [chapter] }, 'why'), 'given')
+  assert.equal(stateOf({ blocks: [chapter] }, 'hard'), 'missing')
+})
+test('the name is what a title ends with', () => {
+  assert.equal(nameFrom('Voice-Coached Workout Timer: HupCast'), 'HupCast')
+  assert.equal(nameFrom('A thing'), 'A thing')
+  assert.equal(fullTitle({ title: 'Workout Timer', subtitle: 'HupCast' }), 'Workout Timer: HupCast')
+  assert.equal(fullTitle({ title: 'A thing' }), 'A thing')
+  assert.deepEqual(cleanProject({ ...least, subtitle: 'HupCast' }).errors, [])
 })
 test('pictures and films only from where they may come', () => {
   for (const url of ['https://youtu.be/bFXmKAyjGJk', 'https://www.youtube.com/watch?v=bFXmKAyjGJk&t=3', 'https://www.youtube.com/embed/bFXmKAyjGJk']) assert.equal(filmId(url), 'bFXmKAyjGJk')

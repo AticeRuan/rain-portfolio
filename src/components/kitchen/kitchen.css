@@ -607,6 +607,15 @@ button.kitchen-card:hover .card-cover img {
   font-size: clamp(0.95rem, 1.35vw, 1.2rem);
   line-height: 1.25;
 }
+.card-words em {
+  font-style: normal;
+  font-weight: 600;
+  font-size: 0.88rem;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .card-words small {
   font-size: 0.8rem;
   font-weight: 600;
@@ -737,6 +746,16 @@ button.kitchen-card:hover .card-cover img {
   }
   .card-words > span {
     font-size: 0.75rem;
+  }
+  .card-words em {
+    font-size: 0.78rem;
+  }
+  /* the whole title and the name matter more here than the description */
+  .card-words:has(em) strong {
+    -webkit-line-clamp: 2;
+  }
+  .card-words em ~ span {
+    display: none;
   }
   .kitchen-all {
     padding-block: 0.3rem 0.45rem;

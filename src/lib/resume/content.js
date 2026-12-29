@@ -131,6 +131,8 @@ export const resume = {
     location: 'Tauranga, New Zealand',
     degree: 'Bachelor of Applied Information Technology',
     date: '2022 to 2024',
+    // two commendation letters: July and December 2024
+    award: 'Student Commendation ×2, 2024',
   },
   skills: [
     { group: 'Data Engineering & Analytics', items: ['SAP BW', 'SQL', 'dbt Cloud', 'ETL', 'Database Design', 'Data Modelling', 'Data Transformation', 'AWS', 'Amazon Redshift', 'Amazon Athena', 'Power BI', 'Amazon QuickSight', 'SAP Analytics Cloud'], webItems: ['SAP BW', 'SQL', 'dbt Cloud', 'ETL', 'Database Design', 'Data Modelling', 'AWS', 'Amazon Redshift', 'Amazon Athena', 'Power BI', 'Amazon QuickSight', 'SAP Analytics Cloud'] },

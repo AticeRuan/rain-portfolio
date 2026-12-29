@@ -403,6 +403,10 @@ body:has(.recipe) {
   color: #50675c;
   font-size: .95em;
 }
+.recipe .award {
+  color: #50675c;
+  font-size: 0.95em;
+}
 .recipe .facts b {
   color: #17352e;
   font-weight: 650;

@@ -42,11 +42,11 @@ export const written = {
       { type: 'skills' },
     ],
   },
-  // Ballance Agri-Nutrient: Site Checklist Mobile App
+  // Site Checklist
   '6752cda84673f0083517e20e': {
-    name: 'Ballance Checklist',
+    name: 'Site Checklist',
     blocks: [
-      { type: 'lead', text: 'An enterprise application developed for Ballance Agri-Nutrients Ltd. to streamline site inspection and maintenance.' },
+      { type: 'lead', text: 'An enterprise application to streamline site inspection and maintenance.' },
       { type: 'picture' },
       { type: 'cards', title: 'Two halves of one system', cards: [{ title: 'Admin console', text: 'Based on React.' }, { title: 'Mobile app', text: 'Built with React Native.' }] },
       { type: 'list', title: 'What it manages, across multiple locations', items: ['Site checklists', 'Maintenance tasks', 'Facility inspections'] },

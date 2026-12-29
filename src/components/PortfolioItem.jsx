@@ -120,6 +120,7 @@ const PortfolioItem = ({ data, card }) => {
             <>
               <ModalHeader className="flex flex-col md:flex-row md:gap-4 md:items-center">
                 <p className="captalize text-xl">{data.title}</p>
+                {data.subtitle && <p className="font-semibold">{data.subtitle}</p>}
 
                 <p className="gouache-chip gouache-mint text-xs uppercase animate-pulse w-fit h-fit">
                   {data.category === 'media'

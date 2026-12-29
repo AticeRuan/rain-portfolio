@@ -1,4 +1,5 @@
 import { fills } from './fills.js'
+import { has, PARTS } from './parts.js'
 
 // What a project may contain. The API and the MCP server both check what they
 // are given here, so an admin page or an AI follows the same rules.
@@ -10,15 +11,24 @@ export const BLOCKS = {
   video: { about: 'a YouTube film', fields: { url: 'video!', title: 'line' } },
   lead: { about: 'one or two sentences in large letters', fields: { text: 'text!' } },
   text: { about: 'a paragraph; an empty line starts a new one', fields: { title: 'line', text: 'text!' } },
+  chapter: { about: 'a chapter of the project told as a story, in a frame of its own with its picture on top. Chapters are numbered by themselves. For a project with a real story of two or more parts; then leave out `why`, `solves` and `making` that would say it twice', fields: { title: 'line!', when: 'when', text: 'text!', src: 'picture', alt: 'line' } },
+  compare: { about: 'two pictures of the same shape over each other, old and new, with a line to pull from side to side; `from` and `to` are the words on them, such as 2024 and 2026', fields: { title: 'line', before: 'picture!', after: 'picture!', from: 'line!', to: 'line!', alt: 'line' } },
   list: { about: 'points in no order', fields: { title: 'line', items: 'lines!' } },
   steps: { about: 'points in order, numbered', fields: { title: 'line', items: 'lines!' } },
   cards: { about: 'short pieces side by side', fields: { title: 'line', cards: 'cards!' } },
+  glance: { about: "the project's `glance`, short facts side by side", fields: { title: 'line' } },
+  flow: { about: "the project's `flow`, how somebody uses it, as a painted path", fields: { title: 'line' } },
+  timeline: { about: "the project's `timeline`, how it grew", fields: { title: 'line' } },
+  why: { about: "from the project's `story`: why it was made and what it solves", fields: {} },
+  making: { about: "from the project's `story`: what was hard, how the work went, what was learnt", fields: {} },
   note: { about: 'a remark on a slip of paper', fields: { text: 'text!' } },
   skills: { about: "the project's `skills`, as the ingredients", fields: { title: 'line' } },
   links: { about: "the project's `link` list, as buttons", fields: {} },
 }
 export const CATEGORIES = ['development', 'design', 'media']
 export const SITES = ['website', 'github', 'figma', 'youtube']
+// Where a project stands. The words people read are in projectPage.jsx.
+export const STAGES = ['building', 'trial', 'live', 'finished', 'paused', 'retired']
 export const FILLS = Object.keys(fills)
 
 // Pictures live in the site itself, among those uploaded to it, or in the
@@ -52,6 +62,9 @@ const kinds = {
   video: (v) => (filmId(v) ? { value: embed(filmId(v)) } : { error: 'must be the address of a YouTube film' }),
   address: (v) => (typeof v === 'string' && /^https?:\/\/[^\s]+$/i.test(v) && URL.canParse(v) ? { value: v } : { error: 'must be a web address' }),
   day: (v) => (typeof v === 'string' && !Number.isNaN(Date.parse(v)) ? { value: new Date(v).toISOString() } : { error: 'must be a date such as 2024-05-31' }),
+  // as exact as it is known: 2024, 2024-05 or 2024-05-31
+  when: (v) => (typeof v === 'string' && /^\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?)?$/.test(v) && !Number.isNaN(Date.parse(v)) && new Date(v).toISOString().startsWith(v) ? { value: v } : { error: 'must be a date such as 2024, 2024-05 or 2024-05-31' }),
+  ways: (v, at, errors) => many(v, at, errors, 3, (x, where) => check('line', x, where, errors)),
   lines: (v, at, errors) => many(v, at, errors, 40, (x, where) => check('text', x, where, errors)),
   cards: (v, at, errors) => many(v, at, errors, 12, (x, where) => fields(x, { title: 'line!', text: 'text!' }, where, errors)),
 }
@@ -92,6 +105,7 @@ function block(from, at, errors) {
 const oneOf = (list) => (v) => (list.includes(v) ? { value: v } : { error: `must be one of ${list.join(', ')}` })
 const PROJECT = {
   title: kinds.line,
+  subtitle: kinds.line,
   desc: kinds.text,
   category: oneOf(CATEGORIES),
   img: (v) => (filmId(v) ? { value: embed(filmId(v)) } : kinds.picture(v)),
@@ -105,6 +119,24 @@ const PROJECT = {
     return { site, url }
   }),
   skills: (v, at, errors) => many(v, at, errors, 40, (x, where) => check('line', x, where, errors)),
+  // Shown wherever a block of the same name stands, or at the usual place
+  status: (v, at, errors) => {
+    const status = fields(v, { stage: 'line!', text: 'line', on: 'when!' }, at, errors)
+    if (status.stage && !STAGES.includes(status.stage)) errors.push(`${at}.stage must be one of ${STAGES.join(', ')}`)
+    return { value: status }
+  },
+  story: (v, at, errors) => ({ value: fields(v, { why: 'text', solves: 'text', hard: 'cards', making: 'text', learnt: 'text', outcome: 'text' }, at, errors) }),
+  glance: (v, at, errors) => many(v, at, errors, 6, (x, where) => fields(x, { label: 'line!', value: 'line!' }, where, errors)),
+  flow: (v, at, errors) => many(v, at, errors, 9, (x, where) => fields(x, { title: 'line!', text: 'line', ways: 'ways' }, where, errors)),
+  timeline: (v, at, errors) => {
+    if (Array.isArray(v) && v[0] && !v[0].when && !v[0].next) errors.push(`${at}[0].when is missing; only the moments after the first may go without`)
+    return many(v, at, errors, 12, (x, where) => fields(x, { when: 'when', title: 'line!', text: 'text', next: 'flag' }, where, errors))
+  },
+  // what Rain does not want on the page, so that nobody asks again
+  leaveOut: (v, at, errors) => many(v, at, errors, 20, (x, where) => {
+    if (!Object.hasOwn(PARTS, x)) errors.push(`${where} must be one of ${Object.keys(PARTS).join(', ')}`)
+    return x
+  }),
   blocks: (v, at, errors) => many(v, at, errors, 40, (x, where) => block(x, where, errors)),
 }
 const NEEDED = ['title', 'desc', 'category', 'img']
@@ -132,6 +164,9 @@ export function cleanProject(from, { partial = false, kept = {} } = {}) {
   const whole = { ...kept, ...value }
   if (!errors.length && (whole.category === 'media') !== Boolean(filmId(whole.img))) {
     errors.push(whole.category === 'media' ? 'img must be a YouTube address for a media project' : 'img must be a picture; a YouTube address is only for media projects')
+  }
+  if (!errors.length) {
+    for (const part of whole.leaveOut ?? []) if (has(whole, part)) errors.push(`${part} is there and also in leaveOut; take it away in one of the two`)
   }
   return { value, errors }
 }
