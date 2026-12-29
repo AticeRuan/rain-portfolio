@@ -94,7 +94,8 @@ header :is(a, button) { pointer-events: auto; }
 :is(.signs, .room-entry) { --d: 60px; --row: 44px; --step: 96px; }
 :is(.sign, .room-entry) { --x: calc(50vw + (var(--n) - 2) * var(--step)); --y: var(--row); }
 @media (min-aspect-ratio: 95/100) and (min-height: 481px) {
-  .room-entry { left: 0; right: auto; top: 0; translate: calc(var(--x) - 50%) calc(var(--y) - 50%); }
+  /* twice, to win over room.css in whichever order the two are loaded */
+  .room-entry.room-entry { left: 0; right: auto; top: 0; translate: calc(var(--x) - 50%) calc(var(--y) - 50%); }
 }
 
 /* Home: once the story begins the row draws back, half over the top edge and
