@@ -5,7 +5,6 @@ import PortfolioItem from '@/models/item'
 import { fillFor } from './fills'
 import { nameFrom } from './names'
 import { without } from './parts'
-import { edition, texts } from './preview'
 import { colourOf } from './pictures'
 import { cleanProject, filmId } from './schema'
 import { written } from './written'
@@ -14,15 +13,13 @@ export const kindOf = { development: 'can', design: 'bag', media: 'box' }
 
 // A project as it stands: what is in the database, and for those from before
 // there were blocks, the page in written.js until one is saved.
-const whole = (item) => without({ ...written[item._id], ...item, ...texts[item._id] })
+const whole = (item) => without({ ...written[item._id], ...item })
 const plain = (doc) => JSON.parse(JSON.stringify(doc))
-const added = (_id) => ({ _id, createdAt: texts[_id].date })
 const time = (item) => Date.parse(item.date ?? item.createdAt)
 
 export async function readProjects() {
   await dbConnect()
   const items = plain(await PortfolioItem.find().select('-__v').lean())
-  items.push(...Object.keys(texts).filter((id) => !items.some((item) => item._id === id)).map(added))
   return items.map(whole).sort((a, b) => time(b) - time(a) || Date.parse(b.createdAt) - Date.parse(a.createdAt))
 }
 
@@ -75,7 +72,7 @@ export const shelfProjects = unstable_cache(async () => {
       label: `/api/item/${item._id}/label?v=${versionOf(item)}`,
     }
   })
-}, ['pantry-projects-4', edition], { tags: ['projects'], revalidate: 60 })
+}, ['pantry-projects-4'], { tags: ['projects'], revalidate: 60 })
 
 // changes with the picture, so a painted label can be kept for good
 export const versionOf = (item) => createHash('sha256').update(`1 ${item.category} ${item.img}`).digest('hex').slice(0, 10)
@@ -116,5 +113,5 @@ export async function readProject(id) {
   if (!isId(id)) return null
   await dbConnect()
   const found = await PortfolioItem.findById(id).select('-__v').lean()
-  return found ? whole(plain(found)) : texts[id] ? whole(added(id)) : null
+  return found && whole(plain(found))
 }
