@@ -14,7 +14,7 @@ const cupboards = [
 ]
 // how far below its feet a package's canvas goes on, in canvas units
 const foot = { can: 12, bag: 6, box: 4 }
-const GAP = 16 // between two cupboards
+const GAP = 16 // between two cupboards, at least
 
 // What the title and the buttons leave free. The same cases are in pantry.css.
 function roomIn(W, H) {
@@ -55,7 +55,9 @@ export function fitCupboard(W, H, count) {
   })
   const width = w * k, height = units * k
   return {
-    ...best, wood, width, height, base: base * k, step: width + GAP,
+    ...best, wood, width, height, base: base * k,
+    // on a computer the next one is out of sight: buttons stand in the margins
+    step: Math.max(width + GAP, W / H < 0.95 || H <= 480 ? 0 : W),
     left: W / 2 - middle * k,
     top: top + (free - height) * 0.55,
   }
