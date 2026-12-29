@@ -1,5 +1,4 @@
 'use client'
-import DownArrow from '@/components/svg/downArrow'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import { useRef } from 'react'
 import { brush, signature } from '@/app/fonts'
@@ -66,12 +65,6 @@ const Story = () => {
               </motion.div>{' '}
             </div>
           </motion.div>
-        </motion.div>
-        <motion.div
-          className="absolute top-[calc(6rem+80vh)] "
-          style={{ opacity }}
-        >
-          <DownArrow />
         </motion.div>
       </div>
     </KitchenStory>

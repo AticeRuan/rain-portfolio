@@ -64,10 +64,15 @@ opening it melts into the window again. With reduced motion it stays the window.
 After the seasoning one end of the spaghetti is a red line again (`thread.js`,
 drawn by `inkLeaves`, `inkThread` and `inkEnding` in `director.js`). It leaves the
 plate, runs on down behind the potatoes and the projects, and points on there with
-an arrow and "One more thing, keep scrolling.", so that nobody takes "View all
+an arrow and a tiny bubble, "Keep going", so that nobody takes "View all
 projects" for the end of the page. It stays in sight in front of the smoke, and
 once the smoke lifts it gathers into the "Email me" tag. The teapot and the cups
 are simply there; the line has no part in them.
+
+At the opening there is no scroll icon. When nobody scrolls for 7 seconds, "Rain"
+turns into a red arrow pointing down with a tiny "scroll down" beside it, stays 5
+seconds and is the name again; then again every 8 seconds (`beckon` in
+`director.js`). Scrolling at any moment goes on with the story as usual.
 
 Three dots half way down the right edge (`actDots.jsx`; `acts` in `timeline.js`)
 go straight to an act's finished picture: Hello ("A little bit about me"), How I

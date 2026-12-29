@@ -265,7 +265,6 @@ export function createDirector(root, onAct = () => {}) {
     ['boring', 19.05, 24.4],
     ['boring-sub', 22.4, 24.4],
     ['fresh', SAID, 28.8],
-    ['more', 26.1, 28.6],
     ['curious', 30.6, 32.1],
     ['curious-sub', 31.2, 32.1],
   ].map(([name, from, to]) => [createWriting(els[name], reduced), from, to])
@@ -299,8 +298,8 @@ export function createDirector(root, onAct = () => {}) {
     const [, tagX, tagY, tagS] = (tall ? teaTall : teaWide)[3]
     L.way = createWay(W, H, tall)
     L.ending = createEnding(L.way, [L.cx + tagX * u, L.by + (tagY - L.teaUp) * u, tagS * u], W, H, tall)
-    css(els.more, 'left', `${L.way.end[0] + 34 * u}px`)
-    css(els.more, 'top', `${L.way.end[1]}px`)
+    css(els.more, 'left', `${L.way.end[0] + 14 * u}px`)
+    css(els.more, 'top', `${L.way.end[1] - 22 * u}px`)
 
     // the projects and the paper label stop just above the small pot
     const [potY, potS] = SMALL_POT[+tall]
@@ -475,9 +474,55 @@ export function createDirector(root, onAct = () => {}) {
   // screen and, without stopping there, on into the first picture (inkLine
   // takes over its tip at ARRIVE). The rest of the name is pulled along behind.
   const ARRIVE = 0.55
+
+  // Nobody scrolls: after a while the first name turns into an arrow that points
+  // down, stays a moment, and is the name again. The surname stays all the time.
+  const beckon = { first: 7, again: 8, stays: 5, turns: 1.3 } // seconds
+  let calling = 0 // 0 the name, 1 the arrow
+  let called = 0 // seconds since it began to turn
+  let turning = false
+  let callTimer = 0
+  let callFrame = 0
+  let callLast = 0
+  const opening = () => line && shown !== null && shown <= L.open + 0.015
+  function call(time) {
+    callFrame = 0
+    const dt = callLast ? Math.min(60, time - callLast) / 1000 : 0
+    callLast = time
+    called += dt
+    const back = called > beckon.turns + beckon.stays
+    // somebody has set off: quickly the name again, which then comes undone
+    calling = clamp(calling + (!opening() ? -dt / 0.4 : back ? -dt / beckon.turns : dt / beckon.turns))
+    if (line && !frame) render(now)
+    if (calling || !back) {
+      if (calling || opening()) return (callFrame = requestAnimationFrame(call))
+    }
+    callLast = 0
+    turning = false
+    wait(beckon.again)
+  }
+  function wait(seconds) {
+    clearTimeout(callTimer)
+    callTimer = 0
+    if (!opening() || reduced.matches) return
+    callTimer = setTimeout(() => {
+      callTimer = 0
+      if (!opening()) return
+      called = 0
+      turning = true
+      callFrame = requestAnimationFrame(call)
+    }, seconds * 1000)
+  }
+  function mindCall() {
+    if (!opening()) {
+      clearTimeout(callTimer)
+      callTimer = 0
+    } else if (!callTimer && !turning) wait(beckon.first)
+  }
   function inkName(t, laptop) {
     const k = range(t, L.open + 0.015, 1.04)
-    const text = t > L.open + 0.015 && !reduced.matches
+    const text = (t > L.open + 0.015 || calling > 0) && !reduced.matches
+    downWords(text)
     css(nameText, 'opacity', text ? '0' : '1')
     const above = text && t < 0.62
     show(els.name, above)
@@ -514,7 +559,12 @@ export function createDirector(root, onAct = () => {}) {
       const back = (1 - s) * Math.abs(tip[0] - tail[0])
       const turn = -slope * back * Math.exp(-back / (60 * u)) * ease(q, 0.6, 1)
       const ty = mix(tail[1], tip[1], smooth(s)) + turn + Math.sin(s * 15) * 74 * slack * u + Math.sin(s * 9) * 9 * u * Math.sin(PI * s)
-      return [mix(x + ex * em, tx, free), mix(y + ey * em, ty, free), mix(w * em, 6.4 * u, ease(free, 0, 0.7)), free]
+      const p = [mix(x + ex * em, tx, free), mix(y + ey * em, ty, free), mix(w * em, 6.4 * u, ease(free, 0, 0.7)), free]
+      if (!calling) return p
+      // its last letter goes first and pulls the others after it
+      const c = smooth(clamp(calling * 1.5 - (1 - s) * 0.5))
+      const [ax, ay] = arrowAt(s)
+      return [mix(p[0], ax, c) + Math.sin(PI * c) * 40 * u * Math.sin(s * 9), mix(p[1], ay, c), mix(p[2], 6.4 * u, ease(c, 0, 0.8)), Math.max(free, c)]
     })
     g.lineCap = g.lineJoin = 'round'
     const stroke = (colour, extra, alpha) => {
@@ -533,7 +583,7 @@ export function createDirector(root, onAct = () => {}) {
     }
     const [dx, dy, size] = dot
     const at = px[Math.round(NAME * 0.78)]
-    const join = ease(k, 0.12, 0.34)
+    const join = Math.max(ease(k, 0.12, 0.34), ease(calling, 0.05, 0.4))
     const point = (colour, r) => {
       if (join >= 1) return
       g.beginPath()
@@ -546,8 +596,37 @@ export function createDirector(root, onAct = () => {}) {
     stroke('#fffdf2', (f) => edge * (1 - f), (f) => 1 - ease(f, 0.25, 0.7))
     if (join < 0.5) point('#fffdf2', (size * em) / 2 + (edge / 2) * (1 - join * 2))
     stroke(`rgb(${RED_D})`, () => 1.4 * u, (f) => ease(f, 0.5, 0.9))
-    stroke(paints(0)?.[0] ?? '#dc2f24', () => 0.022 * em * (1 - ease(k, 0.2, 0.6)), () => 1)
+    const head = ease(calling, 0.75, 1)
+    if (head) {
+      const [ex, ey] = px[NAME]
+      for (const [colour, width] of [[`rgb(${RED_D})`, 7.8], [redInk ?? '#dc382d', 6.4]]) {
+        g.beginPath()
+        g.moveTo(ex - 16 * u * head, ey - 18 * u * head)
+        g.lineTo(ex, ey)
+        g.lineTo(ex + 16 * u * head, ey - 18 * u * head)
+        g.lineWidth = width * u
+        g.strokeStyle = colour
+        g.stroke()
+      }
+    }
+    stroke(paints(0)?.[0] ?? '#dc2f24', (f) => 0.022 * em * (1 - Math.max(ease(k, 0.2, 0.6), calling && f)), () => 1)
     point('#dc2f24', (size * em * (1 - join * 0.7)) / 2)
+  }
+
+  // the arrow stands on the front of the bench, clear of what is on it
+  function arrowAt(s) {
+    const { W, H, u, tall } = L
+    const bob = (9 - 9 * Math.cos(called * 3.2)) * u
+    const [top, tip] = [H - 112 * u, H - 34 * u]
+    return [W * (tall ? 0.5 : 0.6) + Math.sin(s * 5.2) * 7 * u * (1 - s), mix(top, tip, s) + bob * s]
+  }
+  function downWords(text) {
+    const o = text ? ease(calling, 0.7, 1) : 0
+    show(els.down, o > 0)
+    if (!o) return
+    const [x, y] = arrowAt(0.72)
+    css(els.down, 'opacity', o.toFixed(3))
+    slide(els.down, x + 26 * L.u, y)
   }
 
   function inkLine(t, camX, camY, laptop) {
@@ -772,6 +851,9 @@ export function createDirector(root, onAct = () => {}) {
     const { way, u } = L
     const head = way.arrow(t)
     const to = way.upTo(t)
+    show(els.more, head > 0.02)
+    css(els.more, 'opacity', head.toFixed(3))
+    css(els.more, 'scale', mix(0.6, 1, head).toFixed(3))
     // pointing: down and up again, on the clock
     const nudge = head * (reduced.matches ? 0 : 9 - 9 * Math.cos(steam * 3.2)) * u
     const n = way.points.length - 1
@@ -1312,6 +1394,7 @@ export function createDirector(root, onAct = () => {}) {
     for (const [w, from, to] of writing) w.turn(t >= from && t < to)
     shown = t
     mindLight()
+    mindCall()
     if (actAt(raw) !== act) onAct((act = actAt(raw)))
   }
 
@@ -1480,6 +1563,8 @@ export function createDirector(root, onAct = () => {}) {
       cancelAnimationFrame(frame)
       cancelAnimationFrame(lightFrame)
       clearTimeout(lightNext)
+      cancelAnimationFrame(callFrame)
+      clearTimeout(callTimer)
       sound.destroy()
       line = null
       window.removeEventListener('scroll', onScroll)

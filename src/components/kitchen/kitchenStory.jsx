@@ -289,7 +289,13 @@ const KitchenStory = ({ children }) => {
             {paints(17, ['pot-front', 'lid'])}
           </div>
           <Doodle id="pie" data-s="pie" />
-          <Written s="more" text="One more thing, keep scrolling." className="kitchen-more" />
+          {/* said by the red line, at its arrow */}
+          <p data-s="more" className="kitchen-more">
+            <svg viewBox="0 0 120 62" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M43 49.5C34 49 27 47.6 21 45.2C10 41 2.5 34.5 2.6 26C2.8 11.5 28 2.6 62 2.7C95 2.8 117.4 11 117.4 26C117.4 41 94 50.4 58 50C52 55 38 60.6 25 60.4C33.5 58 40 54.5 43 49.5Z" />
+            </svg>
+            <span>Keep going</span>
+          </p>
           <div data-s="peel-group-2" aria-hidden="true">
             {paints(17, ['hand-left', 'basket-back'])}
             {paints(17, copies('heap', 7).map((n, i) => `${i % 2 ? 'spud-b' : 'spud'}#${n}`))}
@@ -320,6 +326,7 @@ const KitchenStory = ({ children }) => {
 
       {children}
       <canvas data-s="name" className="kitchen-ink kitchen-name" aria-hidden="true"></canvas>
+      <p data-s="down" className="kitchen-down" aria-hidden="true">scroll down</p>
       <div className="kitchen-run"></div>
       <Tea onFocus={() => director.current?.showTalk()} />
       <Talk />

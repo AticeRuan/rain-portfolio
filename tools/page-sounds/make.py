@@ -1,8 +1,9 @@
 """The small sounds of every page, made from nothing but numbers like the kitchen's.
 
-Two are recordings, beside this file, in the public domain (CC0 1.0), by way of
+Three are recordings, beside this file, in the public domain (CC0 1.0), by way of
 the npm package game-sound-effects 0.2.6 (public/sounds/...):
-water-pour-cc0.mp3, the pouring, from OpenGameArt (opengameart/water_flow-2.mp3);
+pour-into-cup-cc0.mp3 and water-pour-cc0.mp3, the pouring, from OpenGameArt
+(opengameart/pour-2.mp3 and water_flow-2.mp3);
 cloth-cc0.mp3, the cloth in `collect`, by Kenney, kenney.nl (rpg-audio/cloth2.mp3).
 
     python tools/page-sounds/make.py [folder]     (needs numpy, scipy and ffmpeg)
@@ -97,7 +98,7 @@ def say():
 
 
 def recording(name):
-    """One of the two recordings beside this file, without the rumble below."""
+    """One of the recordings beside this file, without the rumble below."""
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(Path(__file__).parent / name), '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True, check=True).stdout
     return sosfilt(butter(2, 200, 'hp', fs=SR, output='sos'), np.frombuffer(raw, '<f4').astype(float))
 
@@ -297,12 +298,49 @@ def cup_down():
     return fade(lay(0.3, (0, 0.55, china(980, 0.25)), (0, 0.8, wood(235, 0.2)), (0.055, 0.2, china(1040, 0.2))), 0.001, 0.08)
 
 
-def pour(start, d, top, attack=0.12, end=0.45):
-    """Real water, from `start` seconds into the recording. It sets in and thins
-    out softly; `top` takes the edge off, and the rumble below is left out."""
-    y = sosfilt(butter(1, top, 'lp', fs=SR, output='sos'), recording('water-pour-cc0.mp3'))[int(start * SR) :][: int(d * SR)]
-    t = secs(d)
-    return y * np.sin(np.pi / 2 * np.clip(t / attack, 0, 1)) ** 2 * np.sin(np.pi / 2 * np.clip((d - t) / end, 0, 1)) ** 1.5
+def cup(y, low, high, q=3.2):
+    """What a cup adds: the air in it hums along, higher as it fills up."""
+    out = np.zeros(len(y))
+    band = lows = 0.0
+    f = 2 * np.sin(np.pi * low * (high / low) ** np.linspace(0, 1, len(y)) / SR)
+    for i, x in enumerate(y):
+        lows += f[i] * band
+        band += f[i] * (x - lows - band / q)
+        out[i] = band / q
+    return out
+
+
+STREAM = 0.2 # more of it sounds like a flush
+
+
+def pour(start, d, top, low, high, slow=1.0, echo=0.4, end=0.35):
+    """Something poured into a cup: two real recordings, the splashing in the
+    cup from `start` seconds on and the steady stream under it, `slow` times as
+    slow (and lower), heard from inside the cup. `top` takes the edge off; `low`
+    to `high` is how the hum of the cup rises."""
+    n = int((d - 0.2) * SR)
+
+    def part(name, start):
+        raw = recording(name)[int(start * SR) :]
+        y = np.interp(np.arange(n) / slow, np.arange(len(raw)), raw, right=0)
+        # without its bursts: loud and quiet moments come closer together
+        near = np.sqrt(np.convolve(y**2, np.ones(2205) / 2205, 'same')) + 1e-4
+        y = y / near**0.5
+        return y / np.sqrt((y**2).mean())
+
+    y = part('pour-into-cup-cc0.mp3', start) + STREAM * part('water-pour-cc0.mp3', 2.7 + start)
+    y = sosfilt(butter(2, top, 'lp', fs=SR, output='sos'), y)
+    t = secs(n / SR)[:n]
+    y *= np.sin(np.pi / 2 * np.clip(t / 0.1, 0, 1)) ** 2 * np.sin(np.pi / 2 * np.clip((n / SR - t) / end, 0, 1)) ** 1.5
+    y = np.append(y, np.zeros(int(d * SR) - n))
+    hum = cup(y, low, high)
+    wet = 0.5 * y + 1.3 * hum
+    # the walls: short, soft reflections that die within a tenth of a second
+    r = np.random.default_rng(5)
+    walls = r.standard_normal(int(0.16 * SR)) * np.exp(-secs(0.16) / 0.035)
+    walls = sosfilt(butter(1, [300, 1800], 'bp', fs=SR, output='sos'), walls)
+    walls /= np.sqrt((walls**2).sum())
+    return fade(wet + echo * np.convolve(wet, walls)[: len(wet)], 0.002, 0.05)
 
 
 # ---- loudness ---------------------------------------------------------------
@@ -342,7 +380,7 @@ SOUNDS = {
     'put-back': (put_back, -21), 'shelves': (shelves, -24), 'cupboard': (cupboard, -24),
     'letter-out': (letter_out, -28), 'letter-in': (letter_in, -25.5), 'seal': (seal, -20.5), 'letter-off': (letter_off, -28.5),
     'kiwi-drop': (kiwi_drop, -21.5), 'chirp': (chirp, -24), 'cup-up': (cup_up, -29), 'cup-down': (cup_down, -24),
-    'tea': (lambda: pour(3.1, 1.6, 6000), -29), 'milk': (lambda: pour(6.1, 1.6, 2600, 0.2), -30), 'scribble': (lambda: pencil(0.17, 0.95), -35),
+    'tea': (lambda: pour(0.4, 1.8, 5000, 620, 1150), -25.5), 'milk': (lambda: pour(1.4, 1.8, 2400, 430, 760, 1.25, 0.3), -27), 'scribble': (lambda: pencil(0.17, 0.95), -35),
 }
 
 
@@ -356,4 +394,4 @@ if __name__ == '__main__':
         print(f'{name:13} {len(y) / SR:.2f} s  {level} LUFS  peak {peak:.2f}' + ('  TOO HIGH' if peak > 0.95 else ''))
         kitchen.save(f'page-{name}', y, peak)
     # the home page's last scene; how loud it plays is in kitchen/sound.js
-    kitchen.save('tea-pour', pour(2.7, 2.7, 6000, 0.2, 0.7), 0.6)
+    kitchen.save('tea-pour', pour(0.2, 2.9, 5000, 560, 1200), 0.6)

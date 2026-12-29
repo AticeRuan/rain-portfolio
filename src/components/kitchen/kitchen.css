@@ -128,6 +128,21 @@
   pointer-events: none;
 }
 
+/* beside the arrow that "Rain" becomes when nobody scrolls */
+.kitchen-down {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 5;
+  visibility: hidden;
+  pointer-events: none;
+  color: #17352e;
+  font-size: clamp(0.7rem, 1.5svh, 0.85rem);
+  line-height: 1;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 /* the opening desk; the camera lowers it and moves along it */
 .kitchen-desk {
   --pan: 0px;
@@ -618,17 +633,36 @@ button.kitchen-card:hover .card-cover img {
   stroke-linejoin: round;
   transition: transform 0.25s;
 }
-/* beside the red line's arrow, so nobody takes the projects for the end */
+/* a tiny bubble, said by the red line at its arrow, so nobody takes the
+   projects for the end. Bubble and tail are one outline, like the Fun fact's */
 .kitchen-more {
   position: absolute;
-  translate: 0 -46%;
-  width: min-content;
-  min-width: 8.6em;
+  visibility: hidden;
+  translate: 0 -100%;
+  transform-origin: 15% 100%;
+  padding: 0.3rem 0.75rem 0.75rem;
   color: #17352e;
-  font-size: clamp(0.8rem, min(3.1svh, 4.3vw), 1.9rem);
+  font-size: clamp(0.75rem, 1.6svh, 0.95rem);
   line-height: 1.15;
   font-weight: 700;
-  text-align: left;
+  white-space: nowrap;
+}
+.kitchen-more svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.kitchen-more path {
+  fill: #fffefb;
+  stroke: #17352e;
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.kitchen-more span {
+  position: relative;
 }
 .kitchen-all:hover svg {
   transform: translateX(6px);
@@ -745,12 +779,6 @@ button.kitchen-card:hover .card-cover img {
   .kitchen-all {
     padding-block: 0.15rem 0.3rem;
     font-size: 0.95rem;
-  }
-}
-
-@media (min-aspect-ratio: 82 / 100) {
-  .kitchen-more {
-    font-size: clamp(0.8rem, min(3.1svh, 2vw), 1.9rem);
   }
 }
 

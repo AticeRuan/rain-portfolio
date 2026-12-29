@@ -23,7 +23,7 @@ const story = Object.keys(assets).filter((name) => !everywhere.includes(name))
 // Set by measurement, not by ear: the loudest tenth of a second of each short
 // sound comes out equal (about -16 LUFS). What lasts longer is softer: the
 // motor, and much softer the pouring and the steam. The music keeps one level throughout.
-const loudness = { music: 0.25, 'music-found': 0.33, whoosh: 0.27, pencil: 1.26, peel: 0.86, pop: 1, plop: 1.22, sprinkle: 0.84, motor: 0.76, simmer: 2.7, pour: 0.21 }
+const loudness = { music: 0.25, 'music-found': 0.33, whoosh: 0.27, pencil: 1.26, peel: 0.86, pop: 1, plop: 1.22, sprinkle: 0.84, motor: 0.76, simmer: 2.7, pour: 0.3 }
 const FULL = 0.77 // a browser's limiter adds 2.3 dB of its own; this takes it off again
 const UNDER = 0.7 // the music makes this much room while something else sounds
 const POUR_AGAIN = 20 // seconds between two pourings, for whoever stays at the tea
