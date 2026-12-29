@@ -226,7 +226,7 @@ const KitchenStory = ({ children }) => {
         <div className="about-strip">
           <div aria-hidden="true">
             {paints(0, ['boots', 'cooking', 'flower-pot', 'stem', 'leaf-b', 'leaf-a', 'leaf-a#2', 'leaf-b#2', 'leaf-a#3'])}
-            {paints(3, ['guitar', 'ukulele', 'keys', ...copies('note#', 5), 'polaroid', 'polaroid#2', 'camera', 'hills', 'tent'])}
+            {paints(3, ['guitar', 'ukulele', 'keys', 'polaroid', 'polaroid#2', 'camera', 'hills', 'tent'])}
           </div>
         </div>
 
@@ -239,6 +239,16 @@ const KitchenStory = ({ children }) => {
           <div aria-hidden="true">{paints(10, ['plate'])}</div>
         </div>
         <canvas data-s="ink" className="kitchen-ink" aria-hidden="true"></canvas>
+        {/* the red line runs behind the notes */}
+        <div className="about-strip about-notes" aria-hidden="true">
+          {copies('note#', 5).map((name) => (
+            // placed by the director, swaying by itself
+            <div key={name} data-s={name} className="about-note">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img data-from={3} data-src="/paint/kitchen/note.webp" alt="" draggable={false} />
+            </div>
+          ))}
+        </div>
         <div data-s="set-pasta-front" className="kitchen-set">
           <div data-s="food" className="kitchen-food" aria-hidden="true">{paints(10, ['nest', 'sauce', 'basil', 'gloss', 'oil'])}</div>
           <Bottle name="jug" text={tools[6][1]} />

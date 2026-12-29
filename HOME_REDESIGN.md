@@ -60,7 +60,7 @@ database, cloud, cat, arrow, atom.
 
 Three dots half way down the right edge (`actDots.jsx`; `acts` in `timeline.js`)
 go straight to an act's finished picture: Hello ("A little bit about me"), How I
-work (from the pasta to "Create out of curiosity", projects included) and Let's
+work (from the tangled line to "Create out of curiosity", projects included) and Let's
 talk. Nothing in between is played; the two pictures dissolve into each other
 where the browser can do that. A mouse or the keyboard opens the dots into the
 names. No dot is red during the opening.
