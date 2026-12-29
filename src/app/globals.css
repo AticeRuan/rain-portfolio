@@ -636,6 +636,7 @@ body {
   padding: 1.5rem 2.6rem 1.8rem 1.6rem;
   font-weight: 600;
   line-height: 1.45;
+  text-wrap: balance;
   transform-origin: 20% 0;
 }
 .fun-close {
