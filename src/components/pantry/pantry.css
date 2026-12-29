@@ -23,6 +23,8 @@
 .pantry-stand{position:absolute;left:0;right:0}
 .pantry-rail{position:absolute;inset:-34px 0;padding:34px max(var(--left),env(safe-area-inset-right)) 34px max(var(--left),env(safe-area-inset-left) + 8px);overflow:auto hidden;scroll-snap-type:x mandatory;scroll-padding-left:max(var(--left),env(safe-area-inset-left) + 8px);scrollbar-width:none;overscroll-behavior:contain}
 .pantry-rail::-webkit-scrollbar,.pantry-detail::-webkit-scrollbar{display:none}
+@media(hover:hover){.pantry-scene[data-more]{cursor:grab;-webkit-user-select:none;user-select:none}}
+.pantry-scene[data-dragging],.pantry-scene[data-dragging] *{cursor:grabbing}
 .pantry-cupboard{position:relative;width:max-content}
 .pantry-wood{position:absolute;top:0;height:100%;pointer-events:none;scroll-snap-align:start}
 .pantry-wood::before{content:"";position:absolute;left:1%;right:-1%;bottom:-1.2%;height:26px;border-radius:50%;background:#6b4526;opacity:.4;filter:blur(7px)}

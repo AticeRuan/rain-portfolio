@@ -8,6 +8,7 @@ import RoomDoor from '@/components/room/roomDoor'
 import { coverEdges } from '@/components/room/edges'
 import { PackageParts, slipSrc } from './package'
 import { canvas, fitCupboard, placeOf } from './shelves'
+import { dragging } from './drag'
 import { putAway, takeOut } from './unpack'
 import ProjectPage from './projectPage'
 import { fills } from '@/lib/portfolio/fills'
@@ -63,6 +64,9 @@ function Shelves({ projects }) {
   const screens = fit ? Math.max(1, Math.ceil(list.length / fit.per)) : 1
   const [screen, setScreen] = useState(0)
   const turn = (to, behavior) => parts.current.rail.scrollTo({ left: to * fit.step, behavior })
+  const row = useRef({})
+  row.current = { step: fit?.step, count: screens }
+  useEffect(() => dragging(parts.current.scene, parts.current.rail, () => row.current), [])
   const show = (kind) => {
     setOnly(kind)
     turn(0, 'instant')
@@ -144,7 +148,7 @@ function Shelves({ projects }) {
 
   return (
     <div className="pantry" ref={at('root')} style={{ '--brush': brush.style.fontFamily }}>
-      <div ref={at('scene')} className="pantry-scene">
+      <div ref={at('scene')} className="pantry-scene" data-more={screens > 1 || undefined}>
         <div ref={at('top')} className="pantry-top" data-scene-slide style={fit ? { '--wide': `${fit.width}px` } : undefined}>
           <div>
             <h1 className={brush.className}>Pantry</h1>
