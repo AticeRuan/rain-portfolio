@@ -4,7 +4,7 @@ import { me, pageMeta, site } from '@/lib/site'
 
 const description = 'A portfolio website for Rain Ruan, a designer and developer based in New Zealand.'
 
-export const metadata = pageMeta({ title: `${me} | Designer and Developer`, description, path: '/' })
+export const metadata = pageMeta({ title: `${me}'s Kitchen | Portfolio of a Design Engineer`, description, path: '/' })
 
 // Tells search engines whose site this is, and which profiles are the same Rain Ruan.
 const who = {
