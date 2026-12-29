@@ -6,7 +6,7 @@ import { sizes } from './sizes.js'
 import { createPushes, glideEase, glideTime, nextStop } from './glide.js'
 import { createSound } from './sound.js'
 import { DONE, DRAWN, GATHERS, LEAVES, PANEL, PEELED, UNHURRIED, actAt, acts, cue, held, length, playAt, scrollAt, scrollFor, stills, stops, storyAt } from './timeline.js'
-import { TAGGED, createEnding, createWay, curve } from './thread.js'
+import { TAGGED, createEnding, createWay, curve, lifted } from './thread.js'
 import { createWriting } from './write.js'
 import { CHANGE, REST } from '../room/roomLight.js'
 
@@ -306,7 +306,7 @@ export function createDirector(root, onAct = () => {}) {
     // the red line after the spaghetti
     const [, tagX, tagY, tagS] = (tall ? teaTall : teaWide)[3]
     L.way = createWay(L, POT_BESIDE[+tall])
-    L.ending = createEnding(160, [L.cx + tagX * u, L.by + (tagY - L.teaUp) * u, tagS * u], W, H, deep, tall)
+    L.ending = createEnding((lift) => L.way.out(POT_ALONE[+tall], lift), [L.cx + tagX * u, L.by + (tagY - L.teaUp) * u, tagS * u], W, H, deep, u, tall)
     css(els.more, 'left', `${L.way.end[0] + 14 * u}px`)
     css(els.more, 'top', `${L.way.end[1] - 22 * u}px`)
 
@@ -884,12 +884,22 @@ export function createDirector(root, onAct = () => {}) {
   }
   // In front of the smoke, and into the tag on the closing screen.
   function inkEnding(t) {
-    const now = !reduced.matches && L.ending(t)
+    const now = !reduced.matches && L.ending(t, smooth(arrow))
     if (!now) return t > 2 && show(els.name, false)
     show(els.name, true)
     css(els.name, 'zIndex', '41')
     css(els.name, 'opacity', now.alpha.toFixed(3))
-    stroke(clean(els.name), now.points, now.from, now.to)
+    const g = clean(els.name)
+    stroke(g, now.points, now.from, now.to)
+    if (!now.melts || now.melts[1] < 0) return
+    const fade = g.createLinearGradient(0, now.melts[0], 0, now.melts[1])
+    fade.addColorStop(0, '#000')
+    fade.addColorStop(0.3, '#000')
+    fade.addColorStop(1, 'transparent')
+    g.globalCompositeOperation = 'destination-out'
+    g.fillStyle = fade
+    g.fillRect(0, 0, L.W, now.melts[1])
+    g.globalCompositeOperation = 'source-over'
   }
 
   // ---- scenes -------------------------------------------------------------
@@ -1200,7 +1210,9 @@ export function createDirector(root, onAct = () => {}) {
     if (!on) return
     const { tall } = L
     const up = ease(t, cue.automate - 0.05, cue.automate + 0.85)
-    slide(els['set-pot'], 0, L.H * (1 - up))
+    // at the end the camera follows the line down, so the picture moves up
+    const lift = L.H * lifted(t)
+    slide(els['set-pot'], 0, L.H * (1 - up) - lift)
 
     // ---- the pot: one pot from here to the smoke. The red line becomes it
     const pot = POT_BESIDE[+tall]
@@ -1359,7 +1371,7 @@ export function createDirector(root, onAct = () => {}) {
       r: (1 - lid) * 24 - open * 38 + rattle * 1.5 + pop * 11 * side + sway,
       o: lid > 0 ? 1 : 0,
     })
-    L.mouth = [L.cx + rim[0] * L.u, L.by + rim[1] * L.u]
+    L.mouth = [L.cx + rim[0] * L.u, L.by + rim[1] * L.u - lift]
   }
 
   function smoke(t) {
