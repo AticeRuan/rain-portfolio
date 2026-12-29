@@ -143,7 +143,7 @@
 .coffee-scene[data-phase='sealed'] .ct-address, .coffee-scene:is([data-phase='sealed'], [data-phase='posting'], [data-phase='returning']) .ct-send { color: #fff0; }
 .ct-address { transition: opacity 0.2s; }
 .coffee-scene:not([data-phase='open']) .ct-address { opacity: 0; }
-.coffee-scene:not([data-phase='open']) .ct-send { transform: translate(-128%, 34%) rotate(-8deg) scale(0.86); }
+.coffee-scene:not([data-phase='open']) .ct-send { transform: translate(var(--shut, -128%), 34%) rotate(-8deg) scale(0.86); }
 /* posting, in turn: letter in, flap down, wax pressed on, off it goes. Kiwi
    cannot fly, so it is left behind on the table. */
 [data-phase='posting'] .ct-letter, [data-phase='posting'] .ct-kiwi { transition: transform 0.6s cubic-bezier(0.5, 0, 0.6, 1); }
@@ -156,9 +156,9 @@
 .coffee-scene[data-phase='sent'] .ct-kiwi { transform: translateY(calc((var(--kiwi-in) + var(--drop, 140)) * var(--u))); }
 @keyframes ct-stamp {
   0% { transform: none; }
-  55% { transform: translate(-128%, 10%) rotate(-20deg) scale(1.35); }
-  80% { transform: translate(-128%, 34%) rotate(-8deg) scale(0.78); }
-  100% { transform: translate(-128%, 34%) rotate(-8deg) scale(0.86); }
+  55% { transform: translate(var(--shut, -128%), 10%) rotate(-20deg) scale(1.35); }
+  80% { transform: translate(var(--shut, -128%), 34%) rotate(-8deg) scale(0.78); }
+  100% { transform: translate(var(--shut, -128%), 34%) rotate(-8deg) scale(0.86); }
 }
 @keyframes ct-away { to { transform: translate(55vw, -115vh) rotate(24deg) scale(0.5); } }
 @keyframes ct-drop {
@@ -191,7 +191,8 @@
   .ct-form { gap: calc(4 * var(--u)); height: calc((var(--env-y) - var(--letter-top) - 26) * var(--u)); padding-top: 0; font-size: max(16px, 16 * var(--u)); }
   .ct-address { font-size: calc(16 * var(--u)); }
   .ct-address a { font-size: calc(13 * var(--u)); }
-  .ct-send { font-size: calc(18 * var(--u)); }
+  /* clear of the way to the whole kitchen in the corner; it still shuts in the middle */
+  .ct-send { right: 12.5%; --shut: -106%; font-size: calc(18 * var(--u)); }
   .ct-kiwi { left: calc(218 * var(--u)); top: calc(192 * var(--u)); width: calc(126 * var(--u)); }
   .ct-chirp { right: 88%; top: 62%; max-width: calc(180 * var(--u)); font-size: calc(14 * var(--u)); }
   .ct-thing-teapot { --iw: 124; --x: 100; --y: 650; }
