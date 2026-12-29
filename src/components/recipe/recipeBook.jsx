@@ -6,6 +6,7 @@ import RoomDoor from '../room/roomDoor'
 import { sleep, travelling } from '../room/journey'
 import { roomLightAt } from '../room/roomLight'
 import { placeBook } from './place'
+import { hush, say } from '../doodles/collection'
 import './recipe.css'
 
 /* eslint-disable @next/next/no-img-element */
@@ -151,6 +152,7 @@ export default function RecipeBook({ spread, phone }) {
       to = Math.max(0, Math.min(count - 1, to))
       if (s.busy || !s.open || to === s.place) return
       s.busy = true
+      hush()
       const still = isStill()
       const way = Math.sign(to - s.place)
       const far = Math.abs(to - s.place) > 1
@@ -238,6 +240,8 @@ export default function RecipeBook({ spread, phone }) {
   }, [size, single])
 
   const onClick = (e) => {
+    const doodle = e.target.closest('[data-doodle]')
+    if (doodle) say(doodle.dataset.doodle, doodle, e.detail === 0)
     const button = e.target.closest('[data-go]')
     if (button) goTo(button.dataset.go)
     // links in the pages' own markup go the way of all the site's links

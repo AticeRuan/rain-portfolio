@@ -1,4 +1,5 @@
 import { resume } from './content.js'
+import { byId } from '../../components/doodles/doodles.js'
 
 // The recipe book's pages, as markup. The facts are the shared resume content,
 // in its `page` wording;
@@ -7,6 +8,8 @@ import { resume } from './content.js'
 
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 const img = (name, cls = '') => `<img class="${cls}" src="/paint/recipe/${name}.webp" alt="" draggable="false">`
+// one of Rain's own drawings, in the free corner of a page (recipeBook.jsx)
+const doodle = (id) => `<button type="button" class="doodle page-doodle" data-doodle="${id}" aria-label="${byId[id].name}"><span class="drawing"><img src="/paint/rain/${id}-base.webp" alt="" draggable="false"></span></button>`
 const chips = (items) => `<ul class="chips">${items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`
 const head = (small, big) => `<header><p class="small">${small}</p><h2>${big}</h2></header>`
 
@@ -35,13 +38,13 @@ export function makePages(phone) {
       ${resume.page.profile.map((t) => `<p>${esc(t)}</p>`).join('')}<p class="mark"><span>${esc(resume.page.profileHighlight)}</span></p></div>`],
     [null, (at) => {
       const line = (id, name, note) => `<li><button type="button" data-go="${id}"><b>${name}</b><i></i><span>${at(id)}</span><small>${note}</small></button></li>`
-      return `${head('Contents', 'What’s inside')}<ol class="contents">${line('work', 'Work experience', 'Main dishes')}${line('skills', 'Technical skills', 'Ingredients')}${line('education', 'Education', 'Cooking school')}${line('away', 'Full resume', 'To take away, as a PDF')}</ol>`
+      return `${head('Contents', 'What’s inside')}<ol class="contents">${line('work', 'Work experience', 'Main dishes')}${line('skills', 'Technical skills', 'Ingredients')}${line('education', 'Education', 'Cooking school')}${line('away', 'Full resume', 'To take away, as a PDF')}</ol>${doodle('cherries')}`
     }],
     ...(phone
       ? [['work', `${head('Main dishes', 'Work experience')}${biDish}</section>`], [null, `<div class="mid"><p class="small">${esc(bi.title)}</p>${method}</div>`],
         [null, `<div class="mid two">${dish(intern, 'dish-app', used[1])}</div>`], [null, `<div class="mid two">${dish(web, 'dish-web', used[2])}</div>`]]
       : [['work', `${head('Main dishes', 'Work experience')}${biDish}${method}</section>`], [null, `<div class="two">${dish(intern, 'dish-app', used[1])}${dish(web, 'dish-web', used[2])}</div>`]]),
-    ['skills', `${head('Ingredients', 'Technical skills')}${shelf(0, 2)}`],
+    ['skills', `${head('Ingredients', 'Technical skills')}${shelf(0, 2)}${doodle('pomegranate')}`],
     [null, `<div class="shelves">${shelf(2, 5)}</div>`],
     ['education', `${head('Cooking school', 'Education')}<div class="school">${img('cake', 'cake')}<h3>${esc(e.degree)}</h3><p class="facts"><b>${esc(e.institution)}</b><span>${esc(e.location)}</span><span>${esc(e.date)}</span></p></div>`],
     ['away', `<div class="away">${img('bag', 'bag')}<h2>Take it home</h2><p>The whole resume on paper, projects included.</p><a class="btn red" href="/resume/download" download="Rain_Ruan_Resume.pdf">Download PDF</a>

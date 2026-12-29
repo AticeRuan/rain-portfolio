@@ -139,3 +139,8 @@ body:has(.pantry-detail) :is(.room-entry,.signs){visibility:hidden}
 @media (max-width: 355px) {
   body:has(.pantry-detail) header .sound-button { visibility: hidden; }
 }
+
+/* a drawing of Rain's: up on the cupboard, or on the floor before it where the
+   buttons leave no room above */
+.pantry-cupboard .pantry-doodle{position:absolute;left:calc(1146px*var(--k));top:calc(16px*var(--k));width:calc(84px*var(--k));translate:0 -98%}
+.pantry-cupboard .pantry-doodle[data-tall]{z-index:60;left:calc(70px*var(--k));top:auto;bottom:calc(-14px*var(--k));width:calc(150px*var(--k));translate:none}

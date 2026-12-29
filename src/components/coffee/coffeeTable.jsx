@@ -4,6 +4,9 @@ import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { brush } from '@/app/fonts'
 import Drawing from '@/components/gouache/drawing'
+import Doodle from '@/components/doodles/doodle'
+import { byId } from '@/components/doodles/doodles'
+import { say } from '@/components/doodles/collection'
 import { roomLightAt } from '@/components/room/roomLight'
 import { checkLetter, LONGEST } from '@/lib/letters/check'
 import TeaThings from './teaThings'
@@ -80,7 +83,6 @@ export default function CoffeeTable() {
   const [email, setEmail] = useState('')
   const [trouble, setTrouble] = useState()
   const [waiting, setWaiting] = useState(false) // gone from the table, no answer yet
-  const [chirp, setChirp] = useState(false)
   const posted = useRef({}) // the last letter tried, so that it is kept only once
   const note = useRef(null)
   const timer = useRef(0)
@@ -154,6 +156,8 @@ export default function CoffeeTable() {
             <Drawing name="sheep" className="ct-sheep" />
             <Layer name="frame" />
             <Drawing name="sheep" className="ct-sheep ct-sheep-words" />
+            {/* the whole picture speaks, frame and all */}
+            <button type="button" data-doodle="sheep" className="ct-sheep-button" aria-label={byId.sheep.name} onClick={(e) => say('sheep', e.currentTarget.parentElement, e.detail === 0)} />
           </div>
           <div className="ct-title">
             <h1 aria-label="Say Hello!">
@@ -205,13 +209,11 @@ export default function CoffeeTable() {
             </p>
           </div>
           <div className="ct-kiwi">
-            <button type="button" aria-expanded={chirp} aria-label="Kiwi" onClick={() => setChirp((v) => !v)} onBlur={() => setChirp(false)}>
+            <button type="button" data-doodle="letter-kiwi" aria-label={byId['letter-kiwi'].name} onClick={(e) => say('letter-kiwi', e.currentTarget, e.detail === 0)}>
               <Drawing name="letter-kiwi" className="ct-kiwi-drawing" />
             </button>
-            <p role="status" className="ct-chirp" hidden={!chirp}>
-              {chirp && 'Doodled by Rain. Proudly flightless.'}
-            </p>
           </div>
+          <Doodle id="cake" className="ct-cake" />
           <TeaThings post={phase !== 'sent'} />
           {waiting && (
             <div className="ct-sent" role="status">

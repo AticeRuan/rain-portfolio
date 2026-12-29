@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { createPortal, flushSync } from 'react-dom'
 import { usePathname, useRouter } from 'next/navigation'
 import { brush } from '@/app/fonts'
+import Doodle from '@/components/doodles/doodle'
 import RoomDoor from '@/components/room/roomDoor'
 import { PackageParts, canvas, slipSrc } from './package'
 import { fitCupboard, placeOf } from './shelves'
@@ -151,6 +152,7 @@ function Shelves({ projects }) {
         <div className="pantry-stand" data-scene-grow>
           <div ref={at('cupboard')} className="pantry-cupboard" style={fit ? { width: fit.width, height: fit.height, left: fit.shift } : { visibility: 'hidden' }}>
             <div className="pantry-wood" aria-hidden="true">{fit?.wood.map((style, i) => <div key={i} style={style} />)}</div>
+            {fit && <Doodle id="cactus-llama" className="pantry-doodle" data-tall={fit.tall || undefined} style={{ '--k': fit.k }} />}
             {projects.map((project) => {
               const i = list.indexOf(project)
               const place = fit && i >= 0 ? placeOf(fit, project.kind, i, list.length) : null

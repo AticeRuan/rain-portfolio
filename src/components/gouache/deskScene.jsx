@@ -8,19 +8,8 @@ const DeskScene = ({ children }) => {
     <div className="gouache-desk">
       <span className="desk-top"></span>
       <div className="desk-things">
-        <DeskCactus
-          name="cactus-juggler"
-          className="desk-juggler"
-          label="Juggling cactus"
-          says="Rain doodled me. The juggling was my idea."
-        />
-        <DeskCactus
-          name="cactus-guitar"
-          className="desk-guitarist"
-          label="Cactus with a ukulele"
-          lean="left"
-          says="The kitchen owner doodled me mid-song. I never stopped."
-        />
+        <DeskCactus id="cactus-juggler" className="desk-juggler" />
+        <DeskCactus id="cactus-guitar" className="desk-guitarist" />
         {children}
         <span className="desk-prop desk-jar"></span>
         <span className="desk-prop desk-tubes"></span>

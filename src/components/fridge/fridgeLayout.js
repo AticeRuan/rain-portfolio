@@ -53,11 +53,11 @@ export function onDoor(spot, w, h, { mode, k, y }, H) {
   }
 }
 
-// Two of the magnets are drawings of Rain's, and have something to say.
+// Two of the magnets are drawings of Rain's, and speak (doodles/doodles.js).
 export const links = [
   {
     id: 'github', name: 'GitHub', note: 'my code', href: 'https://github.com/AticeRuan', size: [200, 256], label: [0, 162, 200],
-    magnet: { src: '/paint/rain/watermelon-base.webp', box: [41, -52, 118, 95], name: 'A watermelon doodled by Rain', says: 'Staying cool is my full\u2011time job. Rain doodled me that way.' },
+    magnet: { src: '/paint/rain/watermelon-base.webp', box: [41, -52, 118, 95], doodle: 'watermelon' },
   },
   {
     id: 'linkedin', name: 'LinkedIn', note: 'my work', href: 'https://www.linkedin.com/in/rain-ruan/', size: [212, 164], label: [80, 44, 122],
@@ -65,7 +65,7 @@ export const links = [
   },
   {
     id: 'medium', name: 'Medium', note: 'my writing', href: 'https://medium.com/@rainryy', size: [200, 258], label: [0, 144, 200],
-    magnet: { src: '/paint/rain/drink-base.webp', box: [66, -78, 72, 128], name: 'A drink doodled by Rain', says: 'Refreshing, but sadly undrinkable. Blame the chef\u2019s paintbrush.' },
+    magnet: { src: '/paint/rain/drink-base.webp', box: [66, -78, 72, 128], doodle: 'drink' },
   },
   {
     id: 'email', name: 'Email', href: 'mailto:rainryy@gmail.com', size: [220, 164], label: [0, 103, 212],
