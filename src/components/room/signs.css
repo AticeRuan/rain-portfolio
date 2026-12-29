@@ -6,7 +6,7 @@ header :is(a, button) { pointer-events: auto; }
    page's first screen. They scroll away with that screen, except at home. */
 .signs, .room-entry { --d: 68px; }
 .sign {
-  position: absolute; z-index: 55; left: var(--x); top: var(--y);
+  position: absolute; z-index: var(--over, 55); left: var(--x); top: var(--y);
   width: var(--d); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2);
 }
 :is(.sign, .room-entry) { cursor: pointer; color: #17352e; transition: opacity .3s; -webkit-tap-highlight-color: transparent; }
@@ -100,7 +100,9 @@ header :is(a, button) { pointer-events: auto; }
 
 /* Home: once the story begins the row draws back, half over the top edge and
    half see-through, and a disc comes out for a pointer, the keyboard or a first
-   tap (signs.jsx). Only here: on the other pages they never hide or fade. */
+   tap (signs.jsx). Only here: on the other pages they never hide or fade. Over
+   the menu bar, whose strip of wall appears at the closing screen. */
+[data-at='bench'] { --over: 60; }
 [data-at='bench'] .sign { position: fixed; left: 0; top: 0; margin: 0; translate: calc(var(--x) - 50%) calc(var(--y) - 50%); }
 [data-at='bench'] .sign, .area:has([data-at='bench']) .room-entry {
   transition: translate .6s cubic-bezier(.3, .8, .3, 1), opacity .3s;

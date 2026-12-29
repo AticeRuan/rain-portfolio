@@ -72,9 +72,10 @@ line becomes the red pot. The machine goes on in the same way (`grind`), potato
 after potato, until somebody scrolls on. Under the projects it comes out from beneath the pot,
 right to an arrow and a tiny bubble, "Keep going", so that nobody takes "View all
 projects" for the end of the page. Behind the potatoes and under the lidded pot it is
-an arrow only when the page rests. While the pot is still seen the line stays
-behind the smoke, joined to the pot. Once the smoke hides everything it falls through
-in front of it, and once the smoke lifts it gathers into the "Email me" tag. The teapot and the cups
+an arrow only when the page rests. As the smoke comes the camera follows
+the line down: the picture moves up, pot and all, and the line stays in sight in
+front of the smoke, melting into it only where it comes out from under the pot. Once
+the smoke lifts it gathers into the "Email me" tag. The teapot and the cups
 are simply there; the line has no part in them.
 
 On a phone the picture runs on below `100svh`, behind the browser's bar. Things are

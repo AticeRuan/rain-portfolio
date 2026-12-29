@@ -86,11 +86,12 @@ export function createWay(stage, pot) {
       alpha: 1 - range(k, 0.92, 1),
     }),
     // It comes out from under the pot, wherever that stands, and runs down to
-    // where it points (`tip`, a share of it) and on out of the screen.
-    out([x, y, scale]) {
+    // where it points (`tip`, a share of it) and on out of the screen, also when
+    // the picture has moved up by `lift` px.
+    out([x, y, scale], lift = 0) {
       const bend = tall ? [[24, 16], [72, 24]] : [[52, 15], [122, 13]]
-      const points = curve([at([x, y - 7 * scale]), ...bend.map(([dx, dy]) => at([x + dx, y + dy])), [end[0] - 3 * u, mix(by + y * u, end[1], tall ? 0.5 : 0.46)], end, [end[0], Math.max(1.06 * H, deep + 24)]])
-      return { points, tip: near(points, end) }
+      const points = curve([at([x, y - 7 * scale]), ...bend.map(([dx, dy]) => at([x + dx, y + dy])), [end[0] - 3 * u, mix(by + y * u, end[1], tall ? 0.5 : 0.46)], end, [end[0], Math.max(1.06 * H, deep + 24) + lift]])
+      return { points: points.map(([px, py]) => [px, py - lift]), tip: near(points, end) }
     },
     // under the projects it points on at once: this is not the end of the page
     points: (t) => ease(t, 25.95, 26.25) * (1 - ease(t, 28.45, 28.65)),
@@ -99,11 +100,15 @@ export function createWay(stage, pot) {
   }
 }
 
-// In front of the smoke: once the smoke hides the pot, and the line under it, it
-// falls through from above. `n` points in all; the screen is `deep` px, `tag` is [x, y, scale] of the tag's string hole.
-const FALLS = 33.3
+// The end of it. As the smoke comes the picture moves up, pot and all, and the line
+// under the pot stays in sight: `under(lift)` in front of the smoke, just where it
+// was. By then it is one line from the top of the screen (`deep` px) to the bottom;
+// it starts to wave and gathers into the tag, [x, y, scale] of its string hole.
+const SMOKES = 32
+export const lifted = (t) => ease(t, 32.12, 33.25)
 export const TAGGED = 35.95 // from here on the tag itself is there
-export function createEnding(n, tag, W, H, deep, tall) {
+export function createEnding(under, tag, W, H, deep, u, tall) {
+  const n = under(0).points.length - 1
   const [tx, ty, s] = tag
   const side = tall ? -1 : 1
   const outline = [[284, 84], [276, 128], [150, 136], [24, 128], [16, 84], [62, 20], [150, 8], [238, 20], [284, 84]].map(([x, y]) => [tx + side * (x - 150) * s, ty + (y - 25) * s])
@@ -111,18 +116,23 @@ export function createEnding(n, tag, W, H, deep, tall) {
   const [start] = outline
   const last = shape([[edge, ty - 0.2 * H], [mix(edge, start[0], 0.35), ty - 0.02 * H], [mix(edge, start[0], 0.72), ty + 118 * s]], outline, n)
   const from = tall ? 0.3 : 0.8
-  return (t) => {
-    if (t < FALLS || t > TAGGED + 0.2) return null
-    const points = last.map((_, i) => {
+  return (t, hint) => {
+    if (t < SMOKES || t > TAGGED + 0.2) return null
+    const { points: hangs, tip } = under(H * lifted(t))
+    const loose = ease(t, 33.05, 34.1)
+    const points = hangs.map(([x, y], i) => {
       const k = i / n
       // running down through the smoke: the waves travel with the scrolling
       const wave = Math.sin(k * 9 - (t - 33) * 5) * mix(0.05, 0.1, k) * Math.min(W, H)
-      return [mix(from, 0.5, k) * W + wave, k * (deep + 24)]
+      return [mix(x, mix(from, 0.5, k) * W + wave, loose), mix(y, k * (deep + 48) - 24, loose)]
     })
     return {
       points: pulled(points, last, ease(t, 34.55, 35.45)),
       from: GATHERED * ease(t, 35.2, 35.8),
-      to: ease(t, FALLS, 34.05),
+      to: mix(tip, 1, 1 - hint),
+      // where it comes out from under the pot it melts into the smoke: there the
+      // line behind the smoke still joins it to the pot
+      melts: loose < 1 ? [hangs[0][1], hangs[0][1] + mix(80, 190, lifted(t)) * u] : null,
       alpha: 1 - range(t, TAGGED - 0.05, TAGGED + 0.15),
     }
   }
