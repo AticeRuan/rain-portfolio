@@ -196,13 +196,14 @@ export default function DoodleBag() {
       if (!quiet && bag) {
         const copy = await fly(el, bag)
         setLanding(id)
+        if (special !== 'all') play('collect') // as it slips in
         await wait(20)
         copy.remove()
         await wait(480)
       }
       keep()
       if (special === 'all') play('all-found', { over: true })
-      else play('collect')
+      else if (quiet || !bag) play('collect')
       setLanding(null)
       setPlus((n) => n + 1)
       if (!special) return

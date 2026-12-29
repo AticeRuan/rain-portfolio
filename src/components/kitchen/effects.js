@@ -15,6 +15,7 @@ const names = [
   'letter-out', 'letter-in', 'seal', 'letter-off', 'kiwi-drop', 'chirp', 'scribble',
   'cup-up', 'cup-down', 'tea', 'milk',
 ]
+const LEVEL = 1 // all of these sounds together, but for the chime: 0.7 is a clear step softer
 const AT_ONCE = 5 // no more than this many together, however fast the clicks
 const buffers = {}
 let sounding = []
@@ -57,7 +58,7 @@ export function play(name, { rate = 1, level = 1, after = 0, gap, over = false }
   source.buffer = buffer
   // never exactly the same twice
   source.playbackRate.value = rate * (over ? 1 : 0.97 + Math.random() * 0.06)
-  gain.gain.value = level
+  gain.gain.value = over ? level : level * LEVEL
   source.connect(gain).connect(master)
   source.start(start)
   const one = {

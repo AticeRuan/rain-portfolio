@@ -267,6 +267,8 @@ const KitchenStory = ({ children }) => {
         {/* automate; fresh out of the kitchen; create */}
         <div data-s="set-pot" className="kitchen-set">
           <Counter />
+          {/* the red line again, behind everything that happens here */}
+          <canvas data-s="thread" className="kitchen-ink" aria-hidden="true"></canvas>
           <div data-s="peel-group" aria-hidden="true">
             {paints(17, ['machine-back', 'roller'])}
             {paints(17, copies('spud#in', 5))}
@@ -287,6 +289,7 @@ const KitchenStory = ({ children }) => {
             {paints(17, ['pot-front', 'lid'])}
           </div>
           <Doodle id="pie" data-s="pie" />
+          <Written s="more" text="One more thing, keep scrolling." className="kitchen-more" />
           <div data-s="peel-group-2" aria-hidden="true">
             {paints(17, ['hand-left', 'basket-back'])}
             {paints(17, copies('heap', 7).map((n, i) => `${i % 2 ? 'spud-b' : 'spud'}#${n}`))}

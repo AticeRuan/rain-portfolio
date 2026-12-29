@@ -27,7 +27,7 @@ imagination) are gone.
 - The closing screen has the same bench as the scenes before it, and none of
   Rain's drawings, no floor and no footer drawings (other pages keep theirs; the
   files stay for other scenes). A teapot and two cups, "You" and "Rain", are
-  already there when the smoke clears. The red line has no part in it.
+  already there when the smoke clears; the red line only makes the tag.
 - "Email me" is the paper tag of the visitor's tea bag. Its place is one line in
   `teaWide` and one in `teaTall` (`director.js`), so it can move.
 - Only "Rain Ruan" has a cream outline. "Email me" beats and swings a
@@ -46,17 +46,28 @@ imagination) are gone.
 | Beats | Scene |
 | --- | --- |
 | 0 to 1.2 | Opening. "Rain" comes undone into the red line, which runs to the laptop as the camera moves in on it. |
-| 1.2 to 7 | A little bit about me: seven pictures, one unbroken line. It draws the chart, a house, a turner in the pan, half a watering can, a stave, three flashes over the camera's own flash, a road. |
+| 1.2 to 7 | A little bit about me: seven pictures, one unbroken line. It draws the chart, a house, a turner over the pan (touching it nowhere), a watering can tipped over the plant (one stroke, what it pours is the line itself), a stave, three flashes over the camera's own flash, a road. |
 | 7 to 8.5 | The camera turns down after the line. |
 | 8.5 to 13.9 | Make things simpler: the red line tangles and comes undone in front of the wall (a stop); then it comes down, turns into spaghetti on the way and curls up on a plate. |
 | 13.9 to 18 | Problem first. Tool second: the plate shrinks, bottles rise, the right one comes forward, then seasons it. |
-| 18 to 24.6 | Automate the boring stuff: three potatoes by hand, five by machine. |
+| 18 to 24.6 | Automate the boring stuff: three potatoes by hand (one push or swipe), five by machine (the next). Their stretch of the page is short; `unhurried` in `director.js` keeps their pace. |
 | 24.7 to 29.8 | Fresh out of the kitchen: the three newest projects by `createdAt`; then the title pops in from the left as a speech bubble. A glide does not wait here. |
 | 29.9 to 32 | Create out of curiosity: the same pot, its lid, a rattle. |
 | 32.1 to 35.7 | Smoke fills the screen; only then does Let's Talk show, behind it; the smoke clears, and tea for two is on the bench. |
 
-The light on the wall changes slowly over the whole page: window, `</>`,
-database, cloud, cat, arrow, atom.
+The light on the wall goes by the clock, not by the scrolling (`createLight` in
+`light.js`, at the pace of the other scenes: `REST` and `CHANGE` in
+`room/roomLight.js`). At the opening it is the window and stands still. As soon as
+the page is scrolled it leaves, and goes round its drawn shapes. Back at the
+opening it melts into the window again. With reduced motion it stays the window.
+
+After the seasoning one end of the spaghetti is a red line again (`thread.js`,
+drawn by `inkLeaves`, `inkThread` and `inkEnding` in `director.js`). It leaves the
+plate, runs on down behind the potatoes and the projects, and points on there with
+an arrow and "One more thing, keep scrolling.", so that nobody takes "View all
+projects" for the end of the page. It stays in sight in front of the smoke, and
+once the smoke lifts it gathers into the "Email me" tag. The teapot and the cups
+are simply there; the line has no part in them.
 
 Three dots half way down the right edge (`actDots.jsx`; `acts` in `timeline.js`)
 go straight to an act's finished picture: Hello ("A little bit about me"), How I
@@ -114,7 +125,7 @@ something else sounds.
 
 - Short sounds are matched by measurement: the loudest tenth of a second of each
   comes out at about -16 LUFS (`loudness` in `sound.js`; the magnets in
-  `fridge/doorThing.jsx`). Longer ones are softer.
+  `fridge/doorThing.jsx` are softer). Longer ones are softer.
 - Scene changes: `raiseSteam` plays one soft breath of steam, fullest when the
   screen is covered, a little lower on the way back to the whole kitchen. The
   smoke inside the home story stays silent.
@@ -141,6 +152,8 @@ something else sounds.
   sound, `data-sound=""` none. The same sound pressed quickly takes its own place
   instead of piling up, and no more than five sound together.
 - `page-*.mp3` come from `tools/page-sounds/make.py`, where each one's loudness is
-  set by measurement: from about -16 LUFS down to -23.5 for what is heard all the time.
-- `steam-whoosh` and `tea-pour` come from `tools/kitchen-sounds/make.py new`; for
+  set. They are meant to be about as loud as the music (Rain's wish), so they lie
+  5 to 12 dB below the story's own; so do the steam, the magnets and the pouring.
+  To turn all of them up or down at once: `LEVEL` in `effects.js`.
+- `steam-whoosh` comes from `tools/kitchen-sounds/make.py new`; for
   the other files see `public/sound/README.md`.

@@ -18,6 +18,8 @@ export const cue = {
   clear: 34.2,
   end: 36.3,
 }
+export const POTATOES = [18.0, 23.9]
+const PEELED = 21.04 // all three are done, and the hands about to go
 const TANGLE = 9.6 // the whole line is one tangle, about to come undone
 // The acts, for the dots at the side: where each begins, and the finished
 // picture that its dot shows (the last: the end of the page). The opening
@@ -35,7 +37,7 @@ export const stills = [
   [cue.turn + 0.6, TANGLE],
   [10.3, 13.6],
   [cue.tools + 0.2, 17.7],
-  [cue.automate + 0.4, 20.6],
+  [cue.automate + 0.4, PEELED],
   [cue.machine, 22.75],
   [cue.projects - 0.4, 27.5],
   [cue.curious - 0.3, 31.6],
@@ -54,8 +56,12 @@ export const holds = [
   [13.4, 13.72, 1.1, 'pasta'],
   [15.66, 15.66, 1.7, 'tool'],
   [17.6, 17.7, 1.4, 'seasoned'],
-  [19.4, 21.0, 0.5, 'by-hand'],
-  [22.72, 23.9, 1.4, 'by-machine'],
+  // less scroll than story: one swipe for the potatoes peeled by hand, one for
+  // the machine (`unhurried` in director.js keeps the pace)
+  [POTATOES[0], PEELED, POTATOES[0] - PEELED + 0.45],
+  [PEELED, PEELED, 1.05, 'by-hand'],
+  [PEELED, 23.4, PEELED - 23.4 + 0.6],
+  [23.4, POTATOES[1], 0.6, 'by-machine'],
   [26.2, 28.6, 1, 'projects'],
   [31.6, 31.6, 2.4, 'pot'],
 ]
@@ -125,7 +131,7 @@ export const stops = [
   13.6, // on its plate
   TOOL + COMES, // the right tool, forward
   after(17.65), // the pasta seasoned
-  after(20.32), // by hand
+  after(PEELED), // by hand
   after(23.4), // by machine
   after(27), // the projects
   after(31.6), // the pot

@@ -1,12 +1,14 @@
 import { arc, clamp, ease, mix, pulse, range, smooth } from './math.js'
 import { COUNT, nestTone, strand } from './noodle.js'
-import { lightAt } from './light.js'
+import { createLight } from './light.js'
 import { NAME, dot, traceName } from './name.js'
 import { sizes } from './sizes.js'
 import { createPushes, glideEase, glideTime, nextStop } from './glide.js'
 import { createSound } from './sound.js'
-import { DONE, DRAWN, PANEL, actAt, acts, cue, held, length, playAt, scrollAt, scrollFor, stills, stops, storyAt } from './timeline.js'
+import { DONE, DRAWN, PANEL, POTATOES, actAt, acts, cue, held, length, playAt, scrollAt, scrollFor, stills, stops, storyAt } from './timeline.js'
+import { TAGGED, createEnding, createWay, curve } from './thread.js'
 import { createWriting } from './write.js'
+import { CHANGE, REST } from '../room/roomLight.js'
 
 const PI = Math.PI
 const EDGE = 0.465 // of the screen's width from its middle: as far as the line goes
@@ -125,25 +127,27 @@ function drawAbout(pitch, k, turnX, turnR) {
   for (const q of at(1, [[-250, -212], [-292, -186], [-12, -398], [4, -400], [118, -314], [118, -372], [158, -374], [160, -284], [292, -184], [252, -212], [256, -40]])) p.to(...q)
   p.through(at(1, [[300, rest + 20], [400, rest]]))
   ends.push(p.points.length)
-  // cooking: a turner at work, its head down in the pan
   const turned = (cx, cy, angle, list) => {
     const [c, s] = [Math.cos(angle), Math.sin(angle)]
     return list.map(([x, y]) => [cx + x * c - y * s, cy + x * s + y * c])
   }
-  const grip = Array.from({ length: 9 }, (_, n) => [-11 * Math.cos((n / 8) * PI), -282 - 11 * Math.sin((n / 8) * PI)])
-  // both sides of its head end at the soup
-  const turner = turned(-14, -146, 0.42, [[-48, 17], [-46, -72], [-38, -84], [-15, -92], [-7, -104], [-7, -190], ...grip, [7, -190], [7, -104], [15, -92], [38, -84], [46, -72], [48, -26]])
-  p.through(at(2, [[-400, rest - 10], [-270, rest - 6], [-180, -196], [-108, -190], turner[0]]), true)
+  // cooking: a turner held over the pan, clear of it all round
+  const grip = Array.from({ length: 9 }, (_, n) => [-10 * Math.cos((n / 8) * PI), -236 - 10 * Math.sin((n / 8) * PI)])
+  const turner = turned(-34, -226, 0.5, [[-40, 0], [-40, -62], [-32, -74], [-14, -82], [-7, -94], [-7, -160], ...grip, [7, -160], [7, -94], [14, -82], [32, -74], [40, -62], [40, 0]])
+  p.through(at(2, [[-400, rest - 10], [-270, rest - 12], [-190, -232], [-134, -262], [-100, -262], turner[0]]), true)
   for (const q of at(2, turner)) p.to(...q)
-  p.through(at(2, [[70, -178], [112, -200], [190, -198], [290, rest - 14], [400, rest]]))
+  p.through(at(2, [[60, -222], [120, -236], [200, -226], [290, -196], [360, rest - 14], [420, rest]]))
   ends.push(p.points.length)
-  // plants: just half a watering can (handle, back, front, spout and rose),
-  // then on over the top of the plant
-  p.through(at(3, [[-400, rest + 6], [-300, rest + 2], [-172, -166]]), true)
-  for (const q of at(3, [[-172, -200]])) p.to(...q)
-  p.through(at(3, [[-206, -206], [-226, -238], [-220, -276], [-196, -294], [-172, -290]]))
-  for (const q of at(3, [[-172, -200], [-172, -290], [-86, -290], [-82, -172], [-83, -204], [-31, -290], [-50, -326], [6, -304]])) p.to(...q)
-  p.through(at(3, [[24, -370], [58, -430], [112, -452], [172, -430], [220, -356], [258, -252], [320, -182], [420, rest]]))
+  // plants: a watering can tipped over the plant, one stroke from its back
+  // round the handle, over the rim and out along the spout. Its floor and the
+  // lines inside are left out, so the stroke never doubles back; what is poured
+  // is the line itself
+  const tilted = (list) => turned(-150, -338, 0.42, list)
+  p.through(at(3, [[-380, rest], [-310, rest - 6], [-220, -164], [-138, -188], [-112, -222], ...tilted([[42, 84]])]), true)
+  for (const q of at(3, tilted([[-46, 82], [-48, 34]]))) p.to(...q)
+  p.through(at(3, tilted([[-76, 30], [-100, 4], [-102, -38], [-84, -70], [-62, -74], [-48, -60]])))
+  for (const q of at(3, tilted([[48, -60], [47, 38], [118, -54], [102, -90], [170, -40], [142, -38]]))) p.to(...q)
+  p.through(at(3, [[-16, -246], [6, -200], [46, -180], [104, -176], [190, -172], [300, rest - 6], [420, rest]]))
   ends.push(p.points.length)
   // music: five lines of a stave, drawn without lifting the pen
   const stave = [[-430, rest - 10], [-350, -250], [-318, -424]]
@@ -213,6 +217,9 @@ export function createDirector(root, onAct = () => {}) {
   const nameInk = els.name.getContext('2d')
   const nameText = root.querySelector('.hero-rain')
   let L = {}
+  // [name, x, y, scale] on the bench of the closing screen: wide, tall
+  const teaWide = [['teapot', -352, -86, 1.08], ['cup-rain', 348, -80, 1.14], ['cup-you', 0, -58, 1.3], ['tea-tag', 0, -20, 0.98]]
+  const teaTall = [['teapot', -146, -108, 0.74], ['cup-rain', 178, -98, 0.74], ['cup-you', 10, -8, 1.12], ['tea-tag', 10, 25, 0.96]]
   let line = null
   let frame = 0
   let shown = null
@@ -258,6 +265,7 @@ export function createDirector(root, onAct = () => {}) {
     ['boring', 19.05, 24.4],
     ['boring-sub', 22.4, 24.4],
     ['fresh', SAID, 28.8],
+    ['more', 26.1, 28.6],
     ['curious', 30.6, 32.1],
     ['curious-sub', 31.2, 32.1],
   ].map(([name, from, to]) => [createWriting(els[name], reduced), from, to])
@@ -271,14 +279,28 @@ export function createDirector(root, onAct = () => {}) {
     const beat = run.offsetHeight / length
     const ratio = Math.min(2, window.devicePixelRatio || 1)
     L = { W, H, tall, u, beat, cx: W / 2, by: tall ? H * 0.75 : H * 0.765, ratio }
-    canvas.width = els.name.width = Math.round(W * ratio)
-    canvas.height = els.name.height = Math.round(H * ratio)
+    for (const c of [canvas, els.name, els.thread]) {
+      c.width = Math.round(W * ratio)
+      c.height = Math.round(H * ratio)
+    }
     // counters: the far edge, the near edge, and the cupboards under it
     L.back = 138
     L.front = tall ? 150 : 112
     css(root, '--u', `${u}px`)
     css(root, '--counter-top', `${L.by - L.back * u}px`)
     css(root, '--counter-deep', `${(L.back + L.front) * u}px`)
+
+    // a phone on its side has no room for that: the title is just above the pot
+    L.teaUp = tall ? 60 : H < 520 ? -30 : 24
+    // the bench of the closing screen stands a little higher than the others
+    css(els['set-tea'], '--counter-top', `${L.by - (L.back + L.teaUp) * u}px`)
+
+    // the red line after the spaghetti
+    const [, tagX, tagY, tagS] = (tall ? teaTall : teaWide)[3]
+    L.way = createWay(W, H, tall)
+    L.ending = createEnding(L.way, [L.cx + tagX * u, L.by + (tagY - L.teaUp) * u, tagS * u], W, H, tall)
+    css(els.more, 'left', `${L.way.end[0] + 34 * u}px`)
+    css(els.more, 'top', `${L.way.end[1]}px`)
 
     // the projects and the paper label stop just above the small pot
     const [potY, potS] = SMALL_POT[+tall]
@@ -460,6 +482,8 @@ export function createDirector(root, onAct = () => {}) {
     const above = text && t < 0.62
     show(els.name, above)
     if (above) {
+      css(els.name, 'zIndex', '')
+      css(els.name, 'opacity', '1')
       nameInk.setTransform(1, 0, 0, 1, 0, 0)
       nameInk.clearRect(0, 0, canvas.width, canvas.height)
       nameInk.setTransform(L.ratio, 0, 0, L.ratio, 0, 0)
@@ -675,6 +699,95 @@ export function createDirector(root, onAct = () => {}) {
     }
   }
 
+  // Seasoned, one end of the spaghetti is a red line again and leaves the plate.
+  const LEAVES = 17.12
+  // the camera leans in on the right tool, and stands on this point
+  const leaning = (t) => pulse(t, 17.1, 17.58, 17.72, 18.05)
+  const eye = [8, -210]
+  function inkLeaves(t) {
+    const { W, H, u, tall, way } = L
+    const zoom = 1 + 0.2 * leaning(t)
+    const side = tall ? -1 : 1
+    const [ex, ey] = [L.cx + eye[0] * u, L.by + eye[1] * u]
+    const s = tall ? 0.62 : 0.66
+    const plate = ([x, y]) => [ex + (L.cx + side * x * s * u - ex) * zoom, ey + (L.by + ((tall ? 74 : 58) + y * s) * u - ey) * zoom]
+    const [x0] = way.points[0]
+    const points = curve([
+      ...[[30, -62], [96, -26], [170, -2], [262, 4], [330, 50]].map(plate),
+      ...(tall ? [[-0.01, 0.95], [-0.06, 0.985]] : [[0.78, 0.93], [0.88, 0.955]]).map(([x, y]) => [x * W, y * H]),
+      [x0, H],
+    ])
+    const up = -H * ease(t, cue.automate - 0.05, cue.automate + 0.85)
+    stroke(ink, points.map(([x, y]) => [x, y + up]), 0, ease(t, LEAVES, 17.6), { food: 0.34, thick: NEST * s * zoom })
+  }
+  let redInk = null
+  // One length of the red line, from share `a` to share `b` of its points. The
+  // first `food` of it is still spaghetti, `thick` times as wide.
+  function stroke(g, points, a, b, { food = 0, thick = 1, head = 0 } = {}) {
+    const n = points.length - 1
+    const [i0, i1] = [Math.round(a * n), Math.round(b * n)]
+    if (i1 <= i0) return
+    redInk ??= paints(0)?.[0]
+    const red = redInk ?? '#dc382d'
+    const { u } = L
+    g.lineJoin = 'round'
+    g.lineCap = 'round'
+    const last = Math.min(i1, Math.round(food * n))
+    const run = (from, to, width, colour) => {
+      g.beginPath()
+      g.moveTo(...points[from])
+      for (let i = from + 1; i <= to; i++) g.lineTo(...points[i])
+      g.lineWidth = width * u
+      g.strokeStyle = colour
+      g.stroke()
+    }
+    for (const [pasta, wide, thin] of [[[168, 109, 42], 12, 7.4], [[239, 189, 97], 8.8, 5.4]]) {
+      if (i1 > last) {
+        run(Math.max(i0, last), i1, thin, thin > 6 ? `rgb(${RED_D})` : red)
+        if (head) {
+          const [x, y] = points[i1]
+          g.beginPath()
+          g.moveTo(x - 15 * u * head, y - 17 * u * head)
+          g.lineTo(x, y)
+          g.lineTo(x + 15 * u * head, y - 17 * u * head)
+          g.stroke()
+        }
+      }
+      for (let i = i0; i < last; i++) {
+        const k = smooth(range(i / n, food * 0.35, food))
+        run(i, i + 1, mix(wide * thick, thin, k), lerpColour(pasta, thin > 6 ? RED_D : [220, 56, 45], k))
+      }
+    }
+  }
+  const clean = (c) => {
+    const g = c.getContext('2d')
+    g.setTransform(1, 0, 0, 1, 0, 0)
+    g.clearRect(0, 0, c.width, c.height)
+    g.setTransform(L.ratio, 0, 0, L.ratio, 0, 0)
+    return g
+  }
+  // Behind the potatoes, the projects and the pot. Under the projects it points
+  // on: this is not the end of the page.
+  function inkThread(t) {
+    const { way, u } = L
+    const head = way.arrow(t)
+    const to = way.upTo(t)
+    // pointing: down and up again, on the clock
+    const nudge = head * (reduced.matches ? 0 : 9 - 9 * Math.cos(steam * 3.2)) * u
+    const n = way.points.length - 1
+    const tip = Math.round(to * n)
+    stroke(clean(els.thread), way.points.map(([x, y], i) => [x, y + nudge * smooth(clamp(1 - (tip - i) / (n * 0.12)))]), 0, to, { head: head * 1.35 })
+  }
+  // In front of the smoke, and into the tag on the closing screen.
+  function inkEnding(t) {
+    const now = !reduced.matches && L.ending(t)
+    if (!now) return t > 2 && show(els.name, false)
+    show(els.name, true)
+    css(els.name, 'zIndex', '41')
+    css(els.name, 'opacity', now.alpha.toFixed(3))
+    stroke(clean(els.name), now.points, now.from, now.to)
+  }
+
   // ---- scenes -------------------------------------------------------------
   // Rain's drawings among the pictures about me, and in which one each is
   const hidden = [['mask-framed', 1], ['strawberry', 3], ['cactus-sombrero', 4], ['campervan', 6]]
@@ -724,6 +837,12 @@ export function createDirector(root, onAct = () => {}) {
       if (camX < L.pitch * 1.2) inkName(t, screen)
       else show(els.name, false)
       if (t > cue.turn && t < 12.98) inkStrand(t, camX, camY)
+    } else if (t > LEAVES && t < 18.95) {
+      show(canvas, true)
+      ink.clearRect(0, 0, canvas.width, canvas.height)
+      ink.setTransform(L.ratio, 0, 0, L.ratio, 0, 0)
+      inkLeaves(t)
+      show(els.name, false)
     } else {
       show(canvas, false)
       inkName(t, screen)
@@ -758,9 +877,8 @@ export function createDirector(root, onAct = () => {}) {
     const rise = L.H - camY - L.H * up
     slide(layers[1], 0, rise)
     // seasoned: the camera leans in on the right tool, the rest goes soft
-    const focus = pulse(t, 17.1, 17.58, 17.72, 18.05)
+    const focus = leaning(t)
     const zoom = 1 + 0.2 * focus
-    const eye = [8, -210]
     const px = L.cx + eye[0] * L.u
     const py = L.by + eye[1] * L.u
     const soft = focus > 0.01 ? `blur(${(focus * 5 * L.u).toFixed(1)}px)` : 'none'
@@ -896,19 +1014,17 @@ export function createDirector(root, onAct = () => {}) {
     return { at, hold, basket, hs, machineLeaves }
   }
 
-  // [name, x, y, scale] on the bench of the closing screen
-  const teaWide = [['teapot', -352, 0, 1.08], ['cup-rain', 348, 6, 1.14], ['cup-you', 0, 28, 1.3], ['tea-tag', 0, 66, 0.98]]
-  const teaTall = [['teapot', -146, -48, 0.74], ['cup-rain', 178, -38, 0.74], ['cup-you', 10, 62, 1.12], ['tea-tag', 10, 95, 0.96]]
   const teaOn = (t) => t > cue.covered
   function tea(t) {
     const on = teaOn(t)
     show(els['set-tea'].parentElement, on)
     show(els['set-tea'], on)
     // the button stays reachable by keyboard, so it does not hide with the rest
-    css(els['tea-tag'], 'pointerEvents', on ? 'auto' : 'none')
-    const places = L.tall ? teaTall : teaWide
+    css(els['tea-tag'], 'pointerEvents', t > TAGGED - 0.2 ? 'auto' : 'none')
+    const places = (L.tall ? teaTall : teaWide).map(([name, x, y, s]) => [name, x, y - L.teaUp, s])
     for (const [name, x, y, s] of places) put(name, x, y, { s })
-    css(els['tea-tag'], 'opacity', on ? '1' : '0')
+    // the red line has gathered into it
+    css(els['tea-tag'], 'opacity', range(t, TAGGED - 0.2, TAGGED).toFixed(3))
     css(els['tea-tag'], 'visibility', 'visible')
     if (!on) return
     // the two cups steam towards each other, as if they were talking
@@ -935,6 +1051,7 @@ export function createDirector(root, onAct = () => {}) {
     const { tall } = L
     const up = ease(t, cue.automate - 0.05, cue.automate + 0.85)
     slide(els['set-pot'], 0, L.H * (1 - up))
+    inkThread(t)
 
     // ---- the pot: one pot from here to the smoke
     const pot = tall ? [178, 122, 0.52] : [404, 104, 0.74]
@@ -1097,12 +1214,46 @@ export function createDirector(root, onAct = () => {}) {
     })
   }
 
-  function light(t) {
-    const k = (t - 0.5) / (cue.clear - 0.8)
-    const { d, away, blur, alpha } = lightAt(k)
+  // The light on the wall. It has a clock and frames of its own, so the rest of
+  // the page may stand still while it changes.
+  const glow = createLight(REST, CHANGE)
+  let lightFrame = 0
+  let lightLast = 0
+  let lightNext = 0
+  const setOff = () => !reduced.matches && shown > L.open + 0.04
+  function shine(time) {
+    lightFrame = 0
+    const passed = lightLast ? time - lightLast : 0
+    if (lightLast && passed < 30) return (lightFrame = requestAnimationFrame(shine))
+    lightLast = time
+    const quiet = glow.step(Math.min(100, passed) / 1000, setOff())
+    light()
+    if (!quiet) return (lightFrame = requestAnimationFrame(shine))
+    lightLast = 0
+    if (quiet < Infinity) lightNext = setTimeout(() => {
+      lightNext = 0
+      glow.step(quiet, setOff())
+      wakeLight()
+    }, quiet * 1000)
+  }
+  function wakeLight() {
+    if (!lightFrame && !lightNext) lightFrame = requestAnimationFrame(shine)
+  }
+  // leaving the opening, or coming back to it
+  let gone = false
+  function mindLight() {
+    if (setOff() === gone) return
+    gone = !gone
+    clearTimeout(lightNext)
+    lightNext = 0
+    wakeLight()
+  }
+  function light() {
+    if (!line) return
+    const { d, away, blur, alpha } = glow.look()
     const { x, y, w, h, restW, restX, restY } = L.light
     const el = els.light
-    const a = smooth(away)
+    const a = away
     const width = mix(w, restW, a)
     const height = mix(h, restW, a)
     el.firstElementChild.setAttribute('d', d)
@@ -1137,7 +1288,6 @@ export function createDirector(root, onAct = () => {}) {
       if (raw >= cue.covered - 0.6) t = cue.end + 1
     }
     load(raw)
-    light(t)
     const stage = root.querySelector('.kitchen-stage')
     const on = t < cue.covered + 0.25
     show(stage, on)
@@ -1154,12 +1304,14 @@ export function createDirector(root, onAct = () => {}) {
     } else show(els.name, false)
     tea(t)
     smoke(t)
+    inkEnding(t)
     // the closing screen waits until the smoke hides everything, however far
     // it has already been scrolled in
     css(talk, 'opacity', t < cue.covered ? '0' : '1')
     css(talk.firstElementChild, 'pointerEvents', t < cue.covered ? 'none' : '')
     for (const [w, from, to] of writing) w.turn(t >= from && t < to)
     shown = t
+    mindLight()
     if (actAt(raw) !== act) onAct((act = actAt(raw)))
   }
 
@@ -1190,6 +1342,14 @@ export function createDirector(root, onAct = () => {}) {
     const way = pushes(e.deltaY * [1, 33, 800][e.deltaMode], e.timeStamp)
     if (way) push(way)
   }
+  // The potatoes take one swipe by hand and one by machine, so their stretch of
+  // the page is short; they still take their time, and catch up afterwards.
+  function unhurried(from, to, gap, dt) {
+    const [a, b] = [storyAt(from), storyAt(to)]
+    if (Math.max(a, b) <= POTATOES[0] || Math.min(a, b) >= POTATOES[1]) return to
+    const most = 1.7 * Math.max(1, gap / 1.5) * dt
+    return Math.abs(b - a) <= most ? to : scrollAt(a + Math.sign(b - a) * most)
+  }
   const letGo = () => {
     glide = null
   }
@@ -1217,7 +1377,8 @@ export function createDirector(root, onAct = () => {}) {
     else arrow = clamp(arrow + (idle > (wheel.matches ? 0.1 : 0.22) ? dt / 0.35 : -dt / 0.25))
     pointing = arrow ? pointing + (reduced.matches ? 0 : dt) : 0
     const gap = target - now
-    now = Math.abs(gap) < 0.002 || Math.abs(gap) > (wheel.matches ? 7 : 2.5) || reduced.matches ? target : now + gap * follow
+    const next = Math.abs(gap) < 0.002 || Math.abs(gap) > (wheel.matches ? 7 : 4) || reduced.matches ? target : now + gap * follow
+    now = glide || reduced.matches ? next : unhurried(now, next, Math.abs(gap), dt || 1 / 60)
     render(now)
     sound.move(shown, dt, !wheel.matches || reduced.matches)
     const busy = writing.filter(([w]) => w.play(dt)).length
@@ -1252,6 +1413,7 @@ export function createDirector(root, onAct = () => {}) {
     L.menu = parseFloat(getComputedStyle(talk).top) || 0
     target = now = position()
     render(now)
+    light()
     onScroll()
   }
   // Straight to an act, one picture dissolving into the other: nothing in
@@ -1316,6 +1478,8 @@ export function createDirector(root, onAct = () => {}) {
     },
     destroy() {
       cancelAnimationFrame(frame)
+      cancelAnimationFrame(lightFrame)
+      clearTimeout(lightNext)
       sound.destroy()
       line = null
       window.removeEventListener('scroll', onScroll)

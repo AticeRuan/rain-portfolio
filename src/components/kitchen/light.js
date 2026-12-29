@@ -1,4 +1,4 @@
-import { clamp, ease, mix, smooth } from './math.js'
+import { clamp, mix, smooth } from './math.js'
 
 // Sunlight on the wall. Every picture is the same four pieces with the same
 // number of points, so one can melt into the next. Drawn in a 100 x 100 box.
@@ -108,13 +108,48 @@ export const lights = [
   { pieces: [piece(oval(26, 60, 25, 19)), piece(oval(47, 43, 25, 27)), piece(oval(74, 57, 24, 22)), piece([[20, 60], [80, 60], [80, 79], [20, 79]])], blur: 1.8, alpha: 0.6 },
 ]
 
-// Where the light is in its slow change, for a story position from 0 to 1.
-export function lightAt(k) {
-  const at = clamp(k) * (lights.length - 1)
-  const i = Math.min(lights.length - 2, Math.floor(at))
-  const t = ease(at - i, 0.34, 0.98)
-  // 0 while it is still the window, 1 once it has left it
-  return { ...melt(lights[i], lights[i + 1], t), away: i ? 1 : t }
+// The light on the home page's wall goes by the clock, not by the scrolling. It
+// is the window, and still, until the visitor sets off (`away` in `step`). Then
+// it leaves at once and goes round the drawn shapes, resting `rest` seconds on
+// each and taking `change` to become the next. Back at the opening it melts
+// into the window again.
+const HOME = 2.5 // seconds that takes
+export function createLight(rest, change) {
+  let from = 0
+  let to = 0
+  let t = 0
+  let wait = 0
+  const arrive = () => {
+    from = to
+    t = 0
+    wait = from ? rest : 0
+  }
+  return {
+    // `dt` in seconds. Returns how long nothing will happen now: 0 while it
+    // changes, Infinity while it is the window at the opening.
+    step(dt, away) {
+      if (!away && from === 0 && t > 0) {
+        t = Math.max(0, t - dt / HOME)
+        return t ? 0 : Infinity
+      }
+      if (t === 0) {
+        if (!away && from === 0) return Infinity
+        wait = away ? wait - dt : 0
+        if (wait > 0) return wait
+        if (away) dt = -wait // only what is left over
+        to = !away ? 0 : from === lights.length - 1 ? 1 : from + 1
+      }
+      t += dt / (away ? change : HOME)
+      if (t >= 1) arrive()
+      if (t || (!away && from)) return 0
+      return from ? wait : away ? 0 : Infinity
+    },
+    // the picture, and `away`: 0 while it is the window, 1 for the shapes
+    look() {
+      const s = smooth(clamp(t))
+      return { ...melt(lights[from], lights[to], s), away: (from ? 1 - s : 0) + (to ? s : 0) }
+    },
+  }
 }
 
 // One picture part of the way (t, 0 to 1) into the next. The room's light

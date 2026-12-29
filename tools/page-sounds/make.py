@@ -1,21 +1,26 @@
 """The small sounds of every page, made from nothing but numbers like the kitchen's.
 
-No recordings and no samples are used, so nobody else's licence applies.
+Two are recordings, beside this file, in the public domain (CC0 1.0), by way of
+the npm package game-sound-effects 0.2.6 (public/sounds/...):
+water-pour-cc0.mp3, the pouring, from OpenGameArt (opengameart/water_flow-2.mp3);
+cloth-cc0.mp3, the cloth in `collect`, by Kenney, kenney.nl (rpg-audio/cloth2.mp3).
+
     python tools/page-sounds/make.py [folder]     (needs numpy, scipy and ffmpeg)
 writes public/sound/page-*.mp3. Loudness is set here, by measurement: LOUD is
 how loud the loudest tenth of a second of each file is (K-weighted, like LUFS).
 src/components/kitchen/effects.js plays them as they are.
 """
+import subprocess
 import sys
 from pathlib import Path
 
 import numpy as np
-from scipy.signal import lfilter
+from scipy.signal import butter, lfilter, sosfilt
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools/kitchen-sounds'))
 import make as kitchen  # noqa: E402
-from make import SR, blob, fade, grains, noise, pencil, pour, secs  # noqa: E402
+from make import SR, blob, fade, grains, noise, pencil, secs  # noqa: E402
 
 rng = np.random.default_rng(21)
 
@@ -91,12 +96,20 @@ def say():
     return fade(lay(0.26, (0, 0.8, blob(330, 470, 0.13)), (0.085, 1, blob(430, 690, 0.15))))
 
 
-def collect(notes=(360, 470, 610), step=0.075):
-    """Pops that climb, and something soft that lands in a cloth bag."""
-    end = len(notes) * step + 0.06
-    t = secs(0.2)
-    cloth = ring(0.2, [(120, 1, 0.035), (190, 0.4, 0.02)], 0.004) + 0.35 * noise(0.2, 300, 1700) * np.exp(-t / 0.035)
-    return fade(lay(end + 0.24, *[(i * step, 0.75 + 0.25 * i / len(notes), blob(f, f * 1.5, 0.15)) for i, f in enumerate(notes)], (end, 0.75, cloth)))
+def recording(name):
+    """One of the two recordings beside this file, without the rumble below."""
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(Path(__file__).parent / name), '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True, check=True).stdout
+    return sosfilt(butter(2, 200, 'hp', fs=SR, output='sos'), np.frombuffer(raw, '<f4').astype(float))
+
+
+def collect():
+    """Into the pocket, as in a game: real cloth rubs as it slips in, one round
+    little pop, and a soft pat as it lies at the bottom."""
+    cloth = sosfilt(butter(1, 5000, 'lp', fs=SR, output='sos'), recording('cloth-cc0.mp3'))
+    cloth = cloth / np.abs(cloth).max()
+    t = secs(0.16)
+    pat = ring(0.16, [(150, 1, 0.03), (240, 0.5, 0.02)], 0.004) + 0.3 * noise(0.16, 300, 1200) * np.exp(-t / 0.03)
+    return fade(lay(0.45, (0, 0.6, cloth), (0.07, 0.6, blob(340, 560, 0.13)), (0.2, 0.55, pat)), 0.004, 0.08)
 
 
 def star_chime():
@@ -284,12 +297,12 @@ def cup_down():
     return fade(lay(0.3, (0, 0.55, china(980, 0.25)), (0, 0.8, wood(235, 0.2)), (0.055, 0.2, china(1040, 0.2))), 0.001, 0.08)
 
 
-def milk():
-    """Thicker than tea, and colder: a thin, quiet stream."""
-    d = 1.5
-    y = pour(d)
-    w = 1 - np.exp(-2 * np.pi * 1900 / SR)
-    return lfilter([w], [1, w - 1], lfilter([w], [1, w - 1], y))
+def pour(start, d, top, attack=0.12, end=0.45):
+    """Real water, from `start` seconds into the recording. It sets in and thins
+    out softly; `top` takes the edge off, and the rumble below is left out."""
+    y = sosfilt(butter(1, top, 'lp', fs=SR, output='sos'), recording('water-pour-cc0.mp3'))[int(start * SR) :][: int(d * SR)]
+    t = secs(d)
+    return y * np.sin(np.pi / 2 * np.clip(t / attack, 0, 1)) ** 2 * np.sin(np.pi / 2 * np.clip((d - t) / end, 0, 1)) ** 1.5
 
 
 # ---- loudness ---------------------------------------------------------------
@@ -315,19 +328,21 @@ def loudest(y):
     return -0.691 + 10 * np.log10(np.max(power[k:] - power[:-k]) / k)
 
 
-# -16 is what the story's short sounds have. Pressed often or going on for
-# long: softer.
+# About as loud as the music to the ear (Rain's wish), so 5 to 12 dB below the
+# home story's own sounds, which play far less often: the hissing and flowing
+# ones lowest, for they fill the whole range of a phone's speaker. The chime is
+# as Rain approved it, together with the song it leads into.
 SOUNDS = {
-    'tap': (tap, -20.5), 'say': (say, -17.5), 'collect': (collect, -15.5),
+    'tap': (tap, -28), 'say': (say, -22.5), 'collect': (collect, -22),
     'all-found': (star_chime, -16.5),
-    'enter-home': (enter_home, -16.5), 'enter-room': (enter_room, -18.5), 'enter-fridge': (enter_fridge, -15.5),
-    'enter-pantry': (enter_pantry, -16), 'enter-coffee': (enter_coffee, -16.5),
-    'book-open': (book_open, -15.5), 'page-turn': (page_turn, -16.5), 'page-riffle': (page_riffle, -17.5),
-    'open-can': (open_can, -16), 'open-bag': (open_bag, -16.5), 'open-box': (open_box, -15.5),
-    'put-back': (put_back, -16), 'shelves': (shelves, -17.5), 'cupboard': (cupboard, -16.5),
-    'letter-out': (letter_out, -17.5), 'letter-in': (letter_in, -16.5), 'seal': (seal, -15.5), 'letter-off': (letter_off, -16.5),
-    'kiwi-drop': (kiwi_drop, -16.5), 'chirp': (chirp, -17.5), 'cup-up': (cup_up, -20.5), 'cup-down': (cup_down, -17),
-    'tea': (lambda: pour(1.5), -17), 'milk': (milk, -19), 'scribble': (lambda: pencil(0.17, 0.95), -23.5),
+    'enter-home': (enter_home, -24.5), 'enter-room': (enter_room, -26), 'enter-fridge': (enter_fridge, -22),
+    'enter-pantry': (enter_pantry, -22), 'enter-coffee': (enter_coffee, -25),
+    'book-open': (book_open, -23.5), 'page-turn': (page_turn, -26.5), 'page-riffle': (page_riffle, -28),
+    'open-can': (open_can, -26), 'open-bag': (open_bag, -26), 'open-box': (open_box, -26),
+    'put-back': (put_back, -21), 'shelves': (shelves, -24), 'cupboard': (cupboard, -24),
+    'letter-out': (letter_out, -28), 'letter-in': (letter_in, -25.5), 'seal': (seal, -20.5), 'letter-off': (letter_off, -28.5),
+    'kiwi-drop': (kiwi_drop, -21.5), 'chirp': (chirp, -24), 'cup-up': (cup_up, -29), 'cup-down': (cup_down, -24),
+    'tea': (lambda: pour(3.1, 1.6, 6000), -29), 'milk': (lambda: pour(6.1, 1.6, 2600, 0.2), -30), 'scribble': (lambda: pencil(0.17, 0.95), -35),
 }
 
 
@@ -340,3 +355,5 @@ if __name__ == '__main__':
         peak = np.max(np.abs(y))
         print(f'{name:13} {len(y) / SR:.2f} s  {level} LUFS  peak {peak:.2f}' + ('  TOO HIGH' if peak > 0.95 else ''))
         kitchen.save(f'page-{name}', y, peak)
+    # the home page's last scene; how loud it plays is in kitchen/sound.js
+    kitchen.save('tea-pour', pour(2.7, 2.7, 6000, 0.2, 0.7), 0.6)

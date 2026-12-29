@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { createPushes, nextStop } from '../src/components/kitchen/glide.js'
 import { createCues, effects, pencilPush } from '../src/components/kitchen/soundCues.js'
-import { lightAt } from '../src/components/kitchen/light.js'
+import { createLight } from '../src/components/kitchen/light.js'
 import { COUNT, strand } from '../src/components/kitchen/noodle.js'
 import { actAt, acts, cue, holds, length, playAt, scrollAt, scrollFor, stills, stops, storyAt } from '../src/components/kitchen/timeline.js'
 
@@ -30,15 +30,42 @@ test('untangled it is one long, nearly level strand; coiled it is a raised nest'
   assert.ok(span(nest, 1) > 90, 'it has height, not a flat coil')
 })
 
-test('the light changes without a jump and always has the same points', () => {
-  const numbers = (k) => lightAt(k).d.match(/-?[\d.]+/g).map(Number)
-  let before = numbers(0)
-  for (let k = 0.002; k <= 1; k += 0.002) {
-    const now = numbers(k)
-    assert.equal(now.length, before.length)
-    assert.ok(now.every((v, i) => Math.abs(v - before[i]) < 6), `jump at ${k.toFixed(3)}`)
-    before = now
+test('the light goes by the clock: still at the opening, then without a jump', () => {
+  const light = createLight(14, 8)
+  const numbers = () => light.look().d.match(/-?[\d.]+/g).map(Number)
+  const window = light.look().d
+  assert.equal(light.step(60, false), Infinity)
+  assert.equal(light.look().d, window, 'it stands still until somebody sets off')
+  let before = numbers()
+  const run = (seconds, away) => {
+    let moved = 0
+    for (let i = 0; i < seconds * 30; i++) {
+      light.step(1 / 30, away)
+      const now = numbers()
+      assert.equal(now.length, before.length)
+      assert.ok(now.every((v, n) => Math.abs(v - before[n]) < 6), `jump at ${(i / 30).toFixed(2)}`)
+      if (now.some((v, n) => v !== before[n])) moved++
+      before = now
+    }
+    return moved / 30
   }
+  assert.equal(light.step(0, true), 0, 'a first frame without time does not stop it')
+  assert.ok(run(2, true) > 1.5, 'it sets off at once')
+  assert.ok(run(5.9, true) > 5)
+  assert.ok(run(0.5, true) < 0.5)
+  assert.equal(run(12, true), 0, 'and rests on the shape')
+  assert.ok(light.step(1.7, true) === 0 && light.look().away === 1)
+  assert.ok(numbers().every((v, n) => Math.abs(v - before[n]) < 6), 'waking up is no jump either')
+  before = numbers()
+  run(156, true)
+  assert.notEqual(light.look().d, window)
+  while (!light.step(0, true) === false) light.step(0.5, true) // and in the middle of a change
+  run(5, false)
+  assert.equal(light.look().d, window, 'back at the opening it is the window again')
+  assert.equal(light.look().away, 0)
+  run(3, true)
+  run(3, false)
+  assert.equal(light.look().d, window, 'also when it had only just left')
 })
 
 test('the running order matches the lengths in kitchen.css', () => {

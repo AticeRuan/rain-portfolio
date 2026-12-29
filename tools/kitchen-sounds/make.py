@@ -137,39 +137,6 @@ def whoosh():
     return fade(y * swell * breath, 0.02, 0.35)
 
 
-def pour(d=2.7):
-    """Hot water into a cup: the stream, the bubbles it drags under, and the
-    hollow of the cup, whose note climbs as it fills. Hot water sounds low."""
-    n = int(d * SR)
-    t = secs(d)[:n]
-    flow = np.clip(t / 0.16, 0, 1) ** 1.5 * np.clip((d - 0.3 - t) / 0.35, 0, 1)
-    wobble = 1 + 0.22 * np.interp(t, np.linspace(0, d, 34), rng.normal(size=34))
-    y = (0.5 * noise(d, 420, 1900, 0.5)[:n] + 0.13 * noise(d, 2000, 6000, 0.5)[:n]) * wobble
-    bubbles = np.zeros(n)
-    for _ in range(round(620 * d / 2.7)):
-        at = rng.uniform(0.05, d - 0.35)
-        f = np.exp(rng.normal(np.log(620 + 330 * at / d), 0.42))
-        b = blob(f, f * rng.uniform(1.05, 1.5), rng.uniform(0.02, 0.075)) * rng.exponential(0.32)
-        i = int(at * SR)
-        b = b[: n - i]
-        bubbles[i : i + len(b)] += b
-    y = (y + bubbles) * flow
-    # the hollow above the water
-    hollow, step = np.zeros(n + 2048), 1024
-    window = np.hanning(2048)
-    for i in range(0, n - 2048, step):
-        w = 2 * np.pi * (430 + 620 * (i / n) ** 1.3) / SR
-        a = np.sin(w) / 9
-        piece = np.concatenate([y[max(0, i - 2048) : i], y[i : i + 2048]])
-        hollow[i : i + 2048] += lfilter([a, 0, -a], [1 + a, -2 * np.cos(w), 1 - a], piece)[-2048:] * window
-    y = 0.7 * y + 1.5 * hollow[:n]
-    for at, f in [(d - 0.27, 900), (d - 0.12, 1050)]:  # the last drops
-        b = blob(f, f * 1.7, 0.08) * 0.55 * np.max(np.abs(y))
-        i = int(at * SR)
-        y[i : i + len(b)] += b
-    return fade(y, 0.01, 0.03)
-
-
 # ---- the plate --------------------------------------------------------------
 def plop():
     y = np.zeros(int(0.5 * SR))
@@ -273,11 +240,10 @@ def ukulele():
 
 def new():
     save('steam-whoosh', whoosh(), 0.5)
-    save('tea-pour', pour(), 0.6)
 
 
 if __name__ == '__main__':
-    if sys.argv[1:] == ['new']:  # only the two later sounds
+    if sys.argv[1:] == ['new']:  # only the later one
         new()
         sys.exit()
     new()
