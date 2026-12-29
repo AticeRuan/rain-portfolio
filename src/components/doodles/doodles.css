@@ -80,11 +80,12 @@
 .bag-stage::before { content: ''; position: absolute; inset: 0; background: #17352ec4; animation: bag-dark .35s ease-out; transition: opacity .45s; }
 .bag-stage > * { position: relative; }
 .bag-stage > .tote { width: min(190px, 26svh); transform-origin: 0 0; animation: doodle-say .4s cubic-bezier(.3, 1.4, .5, 1); }
+.bag-stage > .bag-confetti { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: opacity .45s; }
 .bag-words { min-height: 118px; }
 .bag-words h2 { font-size: clamp(28px, 5vw, 44px); line-height: 1.1; font-weight: 400; animation: bag-dark .4s ease-out; }
 .bag-words p { margin-top: 8px; font-size: 18px; font-weight: 600; line-height: 1.45; }
 .bag-words { transition: opacity .25s; }
-.bag-stage[data-leaving]::before, .bag-stage[data-leaving] .bag-words { opacity: 0; }
+.bag-stage[data-leaving]::before, .bag-stage[data-leaving] .bag-confetti, .bag-stage[data-leaving] .bag-words { opacity: 0; }
 @keyframes bag-dark { from { opacity: 0; } }
 .bag-flights { position: fixed; inset: 0; z-index: 65; pointer-events: none; overflow: hidden; }
 .bag-flights .drawing > span { animation: none; }

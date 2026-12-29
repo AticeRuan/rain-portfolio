@@ -9,6 +9,7 @@ import Drawing from '../gouache/drawing'
 import { byId, doodles } from './doodles'
 import { stickers } from './stickers'
 import { collection, onSay } from './collection'
+import Confetti, { prepareConfetti } from './confetti'
 import './doodles.css'
 
 const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -135,7 +136,7 @@ export default function DoodleBag() {
 
   // once everything is found the site plays another tune, at once
   const nearly = count >= total - 3
-  useEffect(() => { if (nearly) prepareMusic('music-found') }, [nearly])
+  useEffect(() => { if (nearly) { prepareMusic('music-found'); prepareConfetti() } }, [nearly])
   useEffect(() => setMusic(full ? 'music-found' : 'music'), [full])
 
   const hush = useCallback(() => setSaid(null), [])
@@ -245,6 +246,8 @@ export default function DoodleBag() {
       </div>
       {big && (
         <div ref={stage} className="bag-stage">
+          {/* comes with the chime, behind the bag and the words */}
+          {big.kind === 'all' && shown === total && <Confetti quiet={still()} />}
           <Bag full={big.kind === 'all' && shown === total}>{landing && <Drawing name={landing} />}</Bag>
           <div className="bag-words" role="status">
             {shown > 0 && (
