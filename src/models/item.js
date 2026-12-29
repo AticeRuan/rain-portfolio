@@ -68,10 +68,4 @@ const PortfolioItem =
     ),
   )
 
-// Create indexes for common query fields
-if (!PortfolioItem.collection.indexes().length) {
-  PortfolioItem.collection.createIndex({ category: 1 })
-  PortfolioItem.collection.createIndex({ title: 'text' })
-}
-
 export default PortfolioItem

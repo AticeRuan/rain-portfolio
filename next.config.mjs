@@ -12,8 +12,6 @@ const nextConfig = {
       { protocol: 'https', hostname: 'i.ytimg.com', port: '', pathname: '/vi/**' },
     ],
   },
-  // the packages are painted on the server from these pictures
-  outputFileTracingIncludes: { '/**': ['./public/assets/projects/**'] },
 }
 
 export default nextConfig
