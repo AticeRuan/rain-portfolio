@@ -9,6 +9,7 @@ import { canSteam, raiseSteam, steamArt } from './steam'
 import { pauseForRoom } from '../kitchen/sound'
 import SoundButton from '../kitchen/soundButton'
 import HomeName from '../homeName'
+import { beginAgain } from './beginning'
 import { GROW, scenes } from './scenes'
 import { drawn, handOn, homeLayers, offerPassage, potIn, sleep, takeOver } from './journey'
 import { Disc } from './signs'
@@ -85,7 +86,7 @@ export default function RoomExplorer() {
   const router=useRouter()
   const openRef=useRef(false), busyRef=useRef(false), assets=useRef(null)
   const homeButton=useRef(null), overlay=useRef(null), visible=useRef(null)
-  const lock=useRef(null), mounted=useRef(true), benchEntry=useRef(false)
+  const lock=useRef(null), mounted=useRef(true), benchEntry=useRef(false), again=useRef(false)
   const loadArt=()=>{
     if (!assets.current) assets.current=Promise.allSettled(allArt.map(src=>{
       const img=new Image(); img.src=src; return img.decode()
@@ -175,6 +176,7 @@ export default function RoomExplorer() {
       await steam?.covered
       if(!mounted.current)return
       if(benchEntry.current){window.scrollTo({top:0,behavior:'instant'});benchEntry.current=false}
+      if(again.current){again.current=false;flushSync(beginAgain)}
       flushSync(hide)
       if(steam){
         home=homeArrives(homeButton.current?.closest('.area'))
@@ -280,6 +282,8 @@ export default function RoomExplorer() {
   const goHome=e=>{
     if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
     e.preventDefault()
+    if(busyRef.current)return
+    again.current=true // the name leads to the very beginning
     choose('bench')
   }
   const onKeyDown=e=>{

@@ -1,3 +1,5 @@
+import { flushSync } from 'react-dom'
+import { beginAgain } from './beginning'
 import { awayEase, roomMotion } from './roomLayout'
 import { canSteam, raiseSteam, steamArt } from './steam'
 import { GROW, landingOf, scenes } from './scenes'
@@ -124,10 +126,9 @@ export function prepareTurn(router, to, pictures = true) {
 // towards the disc, so the furniture slides the other way, before a wall that
 // stands still. The steam comes out meanwhile, and nothing stops before all is
 // covered. The next scene's furniture then slides in from the disc's side.
-export async function turnTo(router, to, disc) {
+export async function turnTo(router, to, disc, go = () => router.push(scenes[to]?.href ?? '/')) {
   if (leaving || under) return
-  const href = scenes[to]?.href ?? '/'
-  if (!canSteam()) return router.push(href)
+  if (!canSteam()) return go()
   leaving = true
   prepareTurn(router, to)
   const { innerWidth: W, innerHeight: H } = window
@@ -155,7 +156,22 @@ export async function turnTo(router, to, disc) {
     sliding.forEach((a) => a.cancel())
     if (home?.isConnected) home.toggleAttribute('data-arriving', false)
   }, 8000)
-  handOn(steam, to, 'page', () => router.push(href), turn)
+  handOn(steam, to, 'page', go, turn)
+}
+
+// By Rain's name to the very beginning, as on a first visit: from another page
+// the way the bench's disc goes, on the home page to the same page made anew.
+export function startOver(router, isHome) {
+  if (!isHome)
+    return turnTo(router, 'bench', document.querySelector('.sign-bench'), () => {
+      beginAgain()
+      router.push('/')
+    })
+  return turnTo(router, 'bench', null, () => {
+    window.scrollTo({ top: 0, behavior: 'instant' })
+    flushSync(beginAgain)
+    arrive()
+  })
 }
 
 // A page that was reached through the steam: once its pictures are ready it

@@ -100,6 +100,14 @@ export function toggle() {
   listeners.forEach((listener) => listener())
 }
 
+// From its first note again. With the sound off it stays silent, and will start
+// there once it is turned on.
+export function restartMusic() {
+  if (!tune) return
+  tune.stop(0.3)
+  tune = sounding('music', { loop: true, fadeIn: 0.7 })
+}
+
 // The music steps back at once and returns after `seconds`.
 function makeRoom(seconds) {
   tune?.level(loudness.music * UNDER, 0.06)

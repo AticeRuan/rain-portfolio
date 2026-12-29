@@ -4,17 +4,17 @@ import Link from 'next/link'
 import { motion } from 'framer-motion'
 import Logo from './svg/logo'
 
-// Rain's name (on a phone the logo), the way home.
+// Rain's name (on a phone the logo), the way to the very beginning.
 export default function HomeName({ onClick }) {
   const [nameHover, setNameHover] = useState(false)
   return (
     <>
-      <Link href="/" onClick={onClick} className="block md:hidden" aria-label="Rain Ruan, home">
+      <Link href="/" onClick={onClick} className="block md:hidden" aria-label="Rain Ruan, start from the beginning">
         <Logo />
       </Link>
       <Link
         href="/"
-        aria-label="Rain Ruan, home"
+        aria-label="Rain Ruan, start from the beginning"
         onClick={onClick}
         className="hidden md:flex h-fit text-sm gouache-ink rounded-[12px_10px_13px_9px] p-1 font-semibold items-center justify-center group w-[108px] relative"
         onPointerEnter={() => setNameHover(true)}

@@ -2,9 +2,9 @@
 import { usePathname, useRouter } from 'next/navigation'
 import HomeName from './homeName'
 import SoundButton from './kitchen/soundButton'
-import { turnTo } from './room/journey'
+import { startOver } from './room/journey'
 
-// Rain's name, which leads home, and the speaker. The way to the whole kitchen
+// Rain's name, which leads to the very beginning, and the speaker. The way to the whole kitchen
 // is beside it (roomDoor.jsx, roomExplorer.jsx), the ways to the other scenes
 // are on the page itself (signs.jsx); the social links are on the fridge.
 const Navbar = () => {
@@ -12,10 +12,9 @@ const Navbar = () => {
   const pathname = usePathname()
   const isHome = pathname === '/'
   const goHome = (e) => {
-    if (isHome || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
     e.preventDefault()
-    // the same way as the bench's own disc
-    turnTo(router, 'bench', document.querySelector('.sign-bench'))
+    startOver(router, isHome)
   }
   return (
     <div className="h-full flex items-center justify-between pl-4 md:pl-10 z-[100]">
