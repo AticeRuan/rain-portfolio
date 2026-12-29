@@ -6,6 +6,11 @@
 html {
   overflow-x: clip;
 }
+/* Behind the paintings: a phone's browser shows it around them. As strong as
+   this, for the component library makes the root white. */
+html:root {
+  background-color: #f6c53a;
+}
 
 body {
   /* the title font has one weight, so never let the browser fake a bold */
@@ -332,18 +337,7 @@ body {
   background: linear-gradient(#fffefb, #fffefb) 6px 6px / calc(100% - 26px)
     calc(100% - 24px) no-repeat;
 }
-.gouache-door {
-  border: 14px solid transparent;
-  border-radius: 46px;
-  background: #b5dfce url('/paint/mintx.webp') 0 0 / 380px;
-  background-clip: padding-box;
-  border-image: url('/paint/fmint.webp') 112 / 56px round;
-  padding: 2.5rem 1rem 4rem;
-}
 @media (min-width: 768px) {
-  .gouache-door {
-    padding: 3rem 3.5rem 5rem;
-  }
 }
 .gouache-chip,
 .gouache-button {
@@ -418,12 +412,6 @@ body {
   left: calc(50% - 20px);
   width: 40px;
   height: 40px;
-}
-.gouache-pinboard > :nth-child(odd) {
-  transform: rotate(-1.2deg);
-}
-.gouache-pinboard > :nth-child(3n + 2) {
-  transform: rotate(1.4deg);
 }
 .gouache-big-magnet {
   color: #fff;
@@ -604,117 +592,6 @@ body {
   right: 7%;
   bottom: 70px;
 }
-/* sits on the top edge of the letter with its boots and beak over the paper */
-.drawing.letter-kiwi {
-  position: absolute;
-  width: 300px;
-  right: 7%;
-  bottom: calc(100% - 96px);
-  transform: scaleX(-1);
-}
-/* it has left the floor to read the letter */
-body:has(.letter-kiwi) .floor-kiwi {
-  display: none;
-}
-.hello-sheep {
-  width: min(64vw, 340px);
-  z-index: 0;
-}
-.hello-sheep::before {
-  content: '';
-  position: absolute;
-  inset: 12% 18% -3% 8%;
-  border-radius: 52% 48% 46% 54% / 50% 53% 47% 50%;
-  background: #b5dfce url('/paint/mintx.webp') 0 0 / 380px;
-  z-index: -1;
-}
-/* parked on top of the fridge */
-.door-top {
-  position: absolute;
-  right: 6%;
-  bottom: calc(100% + 4px);
-  display: flex;
-  align-items: flex-end;
-  gap: 0.5rem;
-  pointer-events: none;
-}
-.top-van {
-  width: 215px;
-}
-.top-cactus {
-  width: 150px;
-}
-body:has(.door-top) .floor-campervan {
-  display: none;
-}
-
-/* the sky behind "Let's talk about your project!" */
-.talk-sky {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-.drifter {
-  position: absolute;
-  left: 0;
-  animation: sky-drift var(--time) linear var(--delay) infinite;
-}
-/* narrow screens keep a wider track, so neighbours stay apart */
-@keyframes sky-drift {
-  from {
-    transform: translateX(-110%);
-  }
-  to {
-    transform: translateX(max(102vw, 720px));
-  }
-}
-.sky-cloud {
-  width: clamp(120px, 15vw, 220px);
-}
-/* the lanes run below the heading, so nothing passes behind the words */
-.sky-top {
-  top: 26%;
-}
-.sky-middle {
-  top: 47%;
-}
-.sky-bottom {
-  bottom: 3%;
-}
-.sky-shelf {
-  padding-bottom: 20px;
-}
-.sky-shelf::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 0;
-  height: 30px;
-  border: 0 solid transparent;
-  border-image: url('/paint/chip_mint.webp') 45 fill / 14px stretch;
-  z-index: -1;
-}
-.sky-shelf-items {
-  display: flex;
-  align-items: flex-end;
-  gap: 0.75rem;
-  padding: 0 1.75rem;
-}
-.sky-shelf-items > div {
-  width: calc(var(--w) * var(--k, 1));
-}
-
-@media (max-height: 760px) and (min-width: 768px) {
-  .sky-shelf-items {
-    --k: 0.72;
-  }
-  .sky-cloud {
-    width: 130px;
-  }
-  .sky-top {
-    top: 28%;
-  }
-}
 
 /* the "Fun fact" bubble beside the page title */
 .fun-fact {
@@ -725,31 +602,31 @@ body:has(.door-top) .floor-campervan {
 }
 .fun-bubble {
   position: relative;
-  padding: 0.7rem 1.1rem;
+  padding: 0.7rem 1.4rem 1.35rem;
   white-space: nowrap;
   font-weight: 700;
   color: #17352e;
-  background: #fffefb;
-  border: 3px solid #17352e;
-  border-radius: 58% 42% 48% 52% / 60% 54% 46% 40%;
   animation: draw-bob 3s ease-in-out infinite;
 }
-.fun-bubble:hover {
-  background: #b5dfce;
-}
-/* the tail, pointing back at the title */
-.fun-bubble::after {
-  content: '';
+.fun-bubble svg {
   position: absolute;
-  left: 12px;
-  bottom: -9px;
-  width: 14px;
-  height: 14px;
-  background: inherit;
-  border: solid #17352e;
-  border-width: 0 0 3px 3px;
-  border-radius: 0 0 0 5px;
-  transform: skew(-18deg, 8deg);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.fun-bubble path {
+  fill: #fffefb;
+  stroke: #17352e;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.fun-bubble:hover path {
+  fill: #b5dfce;
+}
+.fun-bubble span {
+  position: relative;
 }
 .fun-note {
   position: absolute;
@@ -759,6 +636,7 @@ body:has(.door-top) .floor-campervan {
   padding: 1.5rem 2.6rem 1.8rem 1.6rem;
   font-weight: 600;
   line-height: 1.45;
+  text-wrap: balance;
   transform-origin: 20% 0;
 }
 .fun-close {
@@ -776,15 +654,6 @@ body:has(.door-top) .floor-campervan {
   }
 }
 @media (max-width: 1279px) {
-  .gouache-door {
-    margin-top: 7rem;
-  }
-  .top-van {
-    width: 165px;
-  }
-  .top-cactus {
-    width: 112px;
-  }
   .floor-sombrero,
   .floor-campervan {
     display: none;
@@ -797,26 +666,13 @@ body:has(.door-top) .floor-campervan {
     top: -2.1rem;
   }
   .fun-bubble {
-    padding: 0.45rem 0.9rem;
+    padding: 0.5rem 0.95rem 1.05rem;
     font-size: 0.85rem;
-  }
-  .fun-bubble::after {
-    left: 20px;
   }
   .fun-note {
     left: auto;
     right: 0;
     transform-origin: 80% 0;
-  }
-  .sky-top {
-    top: 35%;
-  }
-  .sky-middle {
-    top: 49%;
-  }
-  .drawing.letter-kiwi {
-    width: 200px;
-    bottom: calc(100% - 64px);
   }
   .floor-penguin {
     width: 190px;
@@ -829,12 +685,6 @@ body:has(.door-top) .floor-campervan {
   }
 }
 @media (max-width: 767px) {
-  .sky-shelf-items {
-    --k: 0.72;
-  }
-  .sky-top {
-    top: 30%;
-  }
   .gouache-floor {
     align-items: flex-start;
     min-height: 178px;
@@ -1228,12 +1078,8 @@ body:has(.door-top) .floor-campervan {
 }
 @media (prefers-reduced-motion: reduce) {
   .drawing > span,
-  .fun-bubble,
-  .drifter {
+  .fun-bubble {
     animation: none !important;
-  }
-  .drifter {
-    left: calc(var(--start) * 100% - 60px);
   }
 }
 /*
@@ -1254,126 +1100,6 @@ body:has(.door-top) .floor-campervan {
     margin-bottom: 4rem;
     max-height: calc(min(var(--visual-viewport-height, 100dvh), 100dvh) - 6rem);
   }
-}
-
-/* A diagonal paper roll opens from the kiwi's corner towards the lower
-   left. One shared progress value keeps the paper and its rolled edge aligned,
-   without changing the layout or moving the kiwi. */
-@property --letter-unroll-progress {
-  syntax: '<number>';
-  inherits: true;
-  initial-value: 1;
-}
-.contact-letter {
-  --unroll-duration: 1.35s;
-  --unroll-ease: cubic-bezier(0.22, 0.65, 0.35, 1);
-  --roll-diameter: clamp(64px, 8vw, 112px);
-  isolation: isolate;
-}
-.contact-letter .letter-kiwi {
-  z-index: 3;
-}
-.contact-paper {
-  isolation: isolate;
-}
-/* The same hand-painted paper, with a subtle dry, fibrous surface. */
-.contact-paper::before {
-  content: '';
-  position: absolute;
-  inset: 5px;
-  pointer-events: none;
-  background: url('/paint/mintx.webp') center / 240px;
-  filter: grayscale(1);
-  mix-blend-mode: multiply;
-  opacity: 0.18;
-  z-index: -1;
-}
-.letter-roll {
-  display: none;
-}
-@supports (width: hypot(1px, 1px)) and (transform: rotate(atan2(1px, 1px))) {
-  .contact-letter {
-    animation: letter-unroll var(--unroll-duration) var(--unroll-ease) both;
-  }
-  .contact-paper {
-    clip-path: polygon(
-      calc(100% + 12px - (200% + 48px) * var(--letter-unroll-progress)) -12px,
-      calc(100% + 12px) -12px,
-      calc(100% + 12px) calc(-12px + (200% + 48px) * var(--letter-unroll-progress))
-    );
-  }
-  .letter-roll {
-    display: block;
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    z-index: 2;
-    container-type: size;
-  }
-  .letter-roll::before {
-    content: '';
-    position: absolute;
-    --travel: clamp(0, var(--letter-unroll-progress), 1);
-    --chord: calc(2 * min(var(--travel), 1 - var(--travel)));
-    left: calc(100% * (1 - var(--travel)));
-    top: calc(100% * var(--travel));
-    width: max(var(--roll-diameter), calc(hypot(100cqw, 100cqh) * var(--chord) + 22px));
-    height: calc(var(--roll-diameter) * (1 - 0.45 * var(--travel)));
-    transform: translate(-50%, -50%) rotate(atan2(100cqh, 100cqw));
-    /* Use the site's actual painted cream swatch as the reverse of the
-       letter, keeping its irregular edge, brush marks and dry pigment. */
-    border-radius: 14px / 48%;
-    background:
-      linear-gradient(180deg, #94784c30, #fffdf200 35%, #fffdf200 55%, #9d805b40),
-      url('/paint/chip_cream.webp') center / 100% 100% no-repeat;
-    background-blend-mode: multiply, normal;
-    mask: url('/paint/chip_cream.webp') center / 100% 100% no-repeat;
-    filter: url('#gouache-edge-small');
-    opacity: clamp(0, calc((1 - var(--travel)) * 9), 1);
-  }
-}
-@keyframes letter-unroll {
-  from { --letter-unroll-progress: 0; }
-  to { --letter-unroll-progress: 1.02; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .contact-letter {
-    animation: none;
-  }
-  .contact-paper {
-    clip-path: none;
-  }
-  .letter-roll {
-    display: none;
-  }
-}
-
-@media (max-width: 1023px) {
-  .contact-layout .contact-greeting {
-    margin-bottom: 4.5rem;
-  }
-  .contact-letter .contact-form {
-    width: 94%;
-    max-width: 620px;
-    padding: clamp(28px, 6vw, 54px) clamp(14px, 5vw, 40px);
-    gap: 20px;
-  }
-  .contact-form textarea {
-    height: clamp(140px, 25svh, 240px);
-  }
-  .contact-form input {
-    margin-top: 0;
-  }
-}
-
-/* Keep the projects, invitation and footer in the document's single scroll
-   flow. overflow-x:hidden would implicitly compute overflow-y:auto and create
-   an inner scroll container; the root already clips horizontal overflow. */
-.portfolio-page {
-  height: auto;
-  /* Clip drifting artwork horizontally without creating a vertical scroller. */
-  overflow-x: clip;
-  overflow-y: visible;
 }
 
 /* Keep each desktop closing scene and the shared footer within one viewport.
@@ -1456,49 +1182,6 @@ body:has(.door-top) .floor-campervan {
     height: auto;
     aspect-ratio: 1;
   }
-  .portfolio-talk .sky-shelf-items {
-    --k: 0.72;
-  }
-
-  .contact-page .contact-layout {
-    min-height: max(390px, var(--ending-main-height));
-    align-items: center;
-    padding: 0 clamp(2rem, 7vw, 12rem) 12px;
-    gap: clamp(1rem, 3vw, 3rem);
-  }
-  .contact-page .contact-greeting {
-    min-height: 0;
-    gap: clamp(0.5rem, 2svh, 1.5rem);
-    font-size: clamp(3.25rem, 9svh, 6rem);
-    line-height: 1;
-  }
-  .contact-greeting .hello-sheep {
-    width: min(340px, 37svh);
-  }
-  .contact-page .contact-letter {
-    margin-top: clamp(48px, 8svh, 88px);
-  }
-  .contact-letter .letter-kiwi {
-    width: clamp(140px, 23svh, 245px);
-    bottom: calc(100% - clamp(44px, 7.4svh, 78px));
-  }
-  .contact-letter .contact-form {
-    width: 94%;
-    max-width: 540px;
-    padding: clamp(18px, 3svh, 44px) clamp(12px, 2.8vw, 36px);
-    gap: clamp(8px, 1.7svh, 22px);
-  }
-  .contact-form textarea {
-    height: clamp(90px, 18svh, 190px);
-  }
-  .contact-form input {
-    margin-top: 0;
-  }
-}
-@media (min-width: 1024px) and (max-height: 700px) {
-  .contact-form textarea {
-    height: clamp(80px, 16svh, 112px);
-  }
 }
 @media (min-width: 1280px) {
   .area:has(.home-intro-screen, .portfolio-talk, .contact-page) .floor-campervan {
@@ -1524,5 +1207,21 @@ body:has(.door-top) .floor-campervan {
   /* Leave space for the fixed back-to-top magnet on narrow desktops. */
   .area:has(.home-intro-screen, .portfolio-talk) .floor-kiwi {
     right: 13%;
+  }
+}
+
+/* On a phone in the size of its ordinary text, and no larger than that needs.
+   What the doodles say follows the same rule in doodles/doodles.css. */
+@media (max-width: 767px), (max-height: 500px) {
+  :root .fun-note {
+    max-width: min(190px, 60vw);
+    padding: 0.45rem 0.8rem 0.5rem;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.3;
+    border-width: 2.5px;
+  }
+  :root .fun-note {
+    padding: 0.7rem 2.3rem 0.8rem 1rem;
   }
 }

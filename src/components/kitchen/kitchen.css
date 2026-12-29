@@ -1,0 +1,1036 @@
+/* The home page's scroll story. director.js sets every transform; this file
+   only holds what stays still: layers, type and the project cards. */
+.kitchen-home {
+  --beat: 78svh;
+  --u: 1px;
+  position: relative;
+  width: 100%;
+  color: #17352e;
+}
+/* a wheel turns in steps: less to scroll from scene to scene than by touch */
+@media (hover: hover) and (pointer: fine) {
+  .kitchen-home {
+    --beat: 34svh;
+  }
+}
+.kitchen-run {
+  height: calc(var(--beat) * 42.97); /* length in timeline.js */
+}
+.kitchen-talk-pause {
+  height: calc(var(--beat) * 2.4); /* cue.end - cue.join */
+}
+.kitchen-talk {
+  position: sticky;
+  top: 6rem;
+  overflow: clip;
+}
+.kitchen-probe {
+  position: fixed;
+  top: 0;
+  width: 0;
+  height: 100svh;
+  visibility: hidden;
+}
+
+/* the same painted wall, without the light: that is a layer of its own */
+.kitchen-wall {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: url('/paint/kitchen/wall.webp') center top / cover no-repeat;
+  pointer-events: none;
+}
+.kitchen-wall svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.kitchen-stage {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 100lvh;
+  overflow: hidden;
+  /* clip: a focused cactus must not scroll the stage sideways */
+  overflow: clip;
+  pointer-events: none;
+}
+/* a phone's screen can go on below 100lvh, under Safari's glass bar */
+@media (hover: none) {
+  .kitchen-stage {
+    height: calc(100lvh + 6rem);
+  }
+}
+.kitchen-set,
+.about-strip {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+.about-note {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+}
+.about-note img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  transform-origin: 30% 85%;
+  animation: note-sway 2.6s ease-in-out infinite alternate;
+}
+.about-note:nth-child(2n) img {
+  animation-duration: 3.1s;
+  animation-delay: -1.7s;
+}
+.about-note:nth-child(3n) img {
+  animation-duration: 2.2s;
+  animation-delay: -0.9s;
+}
+@keyframes note-sway {
+  from {
+    translate: 0 6%;
+    rotate: -5deg;
+  }
+  to {
+    translate: 0 -10%;
+    rotate: 5deg;
+  }
+}
+.kitchen-stage img[data-s],
+.kitchen-bottle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: none;
+  visibility: hidden;
+}
+.kitchen-stage img[data-from],
+.kitchen-smoke img[data-from] {
+  opacity: 0;
+}
+/* Rain's own drawings among the painted things */
+.kitchen-stage .doodle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+}
+.kitchen-ink {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100svh;
+}
+/* above the opening's title: "Rain" comes undone here */
+.kitchen-name {
+  position: fixed;
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* beside the tail of "Rain", which points down when nobody scrolls; it may stand
+   on the title, so it has the names' cream edge */
+.kitchen-down {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 5;
+  visibility: hidden;
+  pointer-events: none;
+  color: #17352e;
+  font-size: clamp(0.7rem, 1.5svh, 0.85rem);
+  -webkit-text-stroke: 5px #fffdf2;
+  paint-order: stroke fill;
+  line-height: 1;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* the opening desk; the camera lowers it and moves along it */
+.kitchen-desk {
+  --pan: 0px;
+  --roll: 0px;
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100svh;
+}
+.kitchen-desk .gouache-desk {
+  position: absolute;
+}
+.kitchen-desk .desk-top {
+  /* one spare tile to roll over; the painting is 230px deep, so the part
+     below the opening's edge shows once the camera moves down past it */
+  inset: 0 -1200px auto 0;
+  height: 230px;
+  transform: translateX(var(--roll));
+}
+.desk-things {
+  inset: 0;
+  transform: translateX(var(--pan));
+}
+.desk-things > * {
+  position: absolute;
+}
+.gouache-desk .desk-cactus .drawing {
+  position: relative;
+}
+.desk-cactus button {
+  display: block;
+  width: 100%;
+  border-radius: 1.5rem;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.desk-cactus button:focus-visible {
+  outline: 3px solid #17352e;
+  outline-offset: 2px;
+}
+.desk-pots {
+  display: none;
+}
+@media (min-width: 1500px) and (min-height: 761px) {
+  .desk-pots {
+    display: block;
+    width: 215px;
+    left: 38%;
+    bottom: 100px;
+  }
+}
+
+/* the deeper counter the cooking happens on: same paint, seen from higher up */
+.kitchen-counter {
+  position: absolute;
+  inset: var(--counter-top) 0 0;
+}
+.counter-surface {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--counter-deep) + 2px);
+  background: url('/paint/kitchen/surface.webp') center top / auto 100% repeat-x;
+}
+.counter-front {
+  position: absolute;
+  inset: var(--counter-deep) 0 0;
+  background: #8cc3b1 url('/paint/desk.webp') center calc(var(--u) * -96) / auto
+    calc(var(--u) * 300) repeat-x;
+}
+
+/* Arriving from the room, the stage starts a little small and grows into its
+   place: until then its counters carry on past both sides. Equal on each side,
+   so the painting stays where it was. */
+.kitchen-home[data-arriving] .kitchen-stage {
+  overflow: visible;
+}
+.kitchen-home[data-arriving] .desk-top {
+  left: -400px;
+  right: -1600px;
+}
+.kitchen-home[data-arriving] :is(.counter-surface, .counter-front) {
+  left: -50%;
+  right: -50%;
+}
+
+/* words */
+.kitchen-words {
+  position: absolute;
+  inset: calc(4rem + min(3svh, 26px)) 5% auto;
+  text-align: center;
+}
+.kitchen-words h2 {
+  font-size: clamp(1.7rem, min(8.6vw, 9svh), 5rem);
+  line-height: 1.08;
+  text-wrap: balance;
+  letter-spacing: -0.02em;
+}
+.kitchen-words p,
+.about-copy {
+  margin-top: clamp(0.3rem, 1.4svh, 0.9rem);
+  font-size: clamp(0.95rem, min(4.4vw, 3svh), 1.55rem);
+  line-height: 1.35;
+}
+/* the dots that jump between the acts, half way down the right edge */
+.act-dots {
+  position: fixed;
+  z-index: 50;
+  right: env(safe-area-inset-right, 0px);
+  top: 50svh;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+}
+.act-dots button {
+  position: relative;
+  display: block;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+}
+.act-dots button::before {
+  content: '';
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  background: #fffdf2;
+  border: 2px solid #17352e;
+  /* cut out by hand */
+  border-radius: 52% 48% 55% 45% / 47% 54% 46% 53%;
+  transform: translateY(-50%);
+  transition: transform 0.25s, background 0.25s;
+}
+.act-dots button[aria-current]::before {
+  background: #d6322f;
+  transform: translateY(-50%) scale(1.5);
+}
+.act-dots button:focus-visible {
+  outline: 3px solid #17352e;
+  outline-offset: -4px;
+  border-radius: 12px;
+}
+.act-name {
+  position: absolute;
+  right: 34px;
+  top: 50%;
+  padding: 0.15rem 0.8rem 0.3rem;
+  font-size: 1.15rem;
+  white-space: nowrap;
+  color: #17352e;
+  background: #fffefb;
+  border: 2px solid #17352e;
+  border-radius: 12px 10px 13px 9px;
+  transform: translate(10px, -50%) scale(0.8);
+  transform-origin: 100% 50%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.25s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.act-dots button[aria-current] .act-name {
+  color: #fffefb;
+  background: #d6322f;
+}
+/* open: all the names at once, each a button as wide as it looks */
+.act-dots:has(:focus-visible) .act-name {
+  opacity: 1;
+  transform: translateY(-50%);
+}
+@media (hover: hover) {
+  .act-dots:hover .act-name {
+    opacity: 1;
+    transform: translateY(-50%);
+    pointer-events: auto;
+  }
+  .act-dots button:hover .act-name {
+    transform: translate(-4px, -50%);
+  }
+}
+@media (min-width: 1024px) {
+  .act-dots {
+    right: 10px;
+  }
+}
+::view-transition-group(root) {
+  animation-duration: 0.45s;
+}
+
+/* a speech bubble that pops in from the left */
+.kitchen-words.kitchen-speech {
+  inset: calc(4rem + min(1.2svh, 10px)) auto auto 3.5%;
+}
+.speech {
+  position: relative;
+  padding: clamp(0.25rem, 0.9svh, 0.55rem) clamp(1.1rem, 2vw, 1.9rem) clamp(0.4rem, 1.2svh, 0.75rem);
+  background: #fffefb;
+  border: 3px solid #17352e;
+  border-radius: 2.1rem 2.6rem 2.2rem 2.4rem / 2.4rem 2.1rem 2.5rem 2rem;
+  transform: translateX(-125%) rotate(-10deg) scale(0.6);
+  transform-origin: 0 100%;
+  transition: transform 0.4s ease-in;
+}
+.speech[data-said] {
+  transform: rotate(-1.2deg);
+  transition: transform 0.75s cubic-bezier(0.3, 1.45, 0.5, 1);
+}
+/* the tail, towards whoever is speaking; its top covers the border */
+.speech::after {
+  content: '';
+  position: absolute;
+  left: 1.6rem;
+  top: 100%;
+  width: 34px;
+  height: 24px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 24'%3E%3Cpath d='M8 0C9 9 6 16 2 21C15 20 27 12 32 0' fill='%23fffefb' stroke='%2317352e' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M9.5 0H30.5V2.5H9.5Z' fill='%23fffefb'/%3E%3C/svg%3E")
+    0 0 / 100% 100% no-repeat;
+}
+.kitchen-words .speech h2 {
+  font-size: clamp(1.35rem, min(6.6vw, 5.6svh), 3.2rem);
+  white-space: nowrap;
+}
+/* right under the title, like the lines of the later scenes */
+.about-copy {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  text-wrap: balance;
+  text-align: center;
+}
+.written {
+  visibility: hidden;
+}
+.written > span:not(.sr-only) {
+  display: block;
+}
+.about-copy.written,
+.written-ink {
+  position: relative;
+}
+.about-copy.written {
+  position: absolute;
+}
+.written-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+.wl {
+  display: inline-block;
+}
+.wl-pen {
+  display: none;
+  position: absolute;
+  width: 1em;
+  height: 0;
+}
+.written .wl-pen {
+  display: none;
+}
+.wl svg {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 1em;
+  height: 1em;
+  max-width: none;
+  overflow: visible;
+  letter-spacing: 0;
+  fill: #17352e;
+}
+.story-laptop {
+  position: absolute;
+  left: 0;
+  top: 0;
+  aspect-ratio: 400 / 280;
+  transform-origin: 0 0;
+  visibility: hidden;
+}
+.story-laptop img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+.story-laptop .laptop-chart {
+  position: absolute;
+  left: 18.9%;
+  top: 6.7%;
+  width: 63.7%;
+  height: 66.6%;
+}
+/* the stage's laptop stands in for the desk's own as soon as it is in place */
+.kitchen-home[data-ready] .desk-laptop {
+  visibility: hidden;
+}
+
+/* a cream line round the name, as thick on every side */
+.kitchen-home .gouache-signature {
+  --edge: 0.036em;
+  text-shadow: calc(var(--edge) * 1.0) calc(var(--edge) * 0.0) #fffdf2,
+    calc(var(--edge) * 0.92) calc(var(--edge) * 0.38) #fffdf2,
+    calc(var(--edge) * 0.71) calc(var(--edge) * 0.71) #fffdf2,
+    calc(var(--edge) * 0.38) calc(var(--edge) * 0.92) #fffdf2,
+    calc(var(--edge) * 0.0) calc(var(--edge) * 1.0) #fffdf2,
+    calc(var(--edge) * -0.38) calc(var(--edge) * 0.92) #fffdf2,
+    calc(var(--edge) * -0.71) calc(var(--edge) * 0.71) #fffdf2,
+    calc(var(--edge) * -0.92) calc(var(--edge) * 0.38) #fffdf2,
+    calc(var(--edge) * -1.0) calc(var(--edge) * 0.0) #fffdf2,
+    calc(var(--edge) * -0.92) calc(var(--edge) * -0.38) #fffdf2,
+    calc(var(--edge) * -0.71) calc(var(--edge) * -0.71) #fffdf2,
+    calc(var(--edge) * -0.38) calc(var(--edge) * -0.92) #fffdf2,
+    calc(var(--edge) * -0.0) calc(var(--edge) * -1.0) #fffdf2,
+    calc(var(--edge) * 0.38) calc(var(--edge) * -0.92) #fffdf2,
+    calc(var(--edge) * 0.71) calc(var(--edge) * -0.71) #fffdf2,
+    calc(var(--edge) * 0.92) calc(var(--edge) * -0.38) #fffdf2;
+}
+.kitchen-words p,
+.about-copy {
+  font-weight: 700;
+}
+/* the small joke at the end of the second line: it belongs to the letters, so
+   it grows and fades with them */
+.hero-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+}
+.hero-kitchen {
+  flex: none;
+  margin-left: -0.05em;
+  font-size: clamp(1.3rem, min(1.25rem + 1.45vw, 5.5vh), 3rem);
+  line-height: 1;
+  white-space: nowrap;
+  color: #dc2f24;
+  -webkit-text-stroke: 0.018em #dc2f24;
+  transform: translateY(-0.55em) rotate(-4deg);
+}
+
+@media (min-width: 768px) {
+  .kitchen-words {
+    inset-block-start: calc(5rem + min(3svh, 26px));
+  }
+  .kitchen-words.kitchen-speech {
+    inset-block-start: calc(5rem + min(1.6svh, 14px));
+  }
+}
+
+/* names on the bottles: real text over the painted blank labels */
+.kitchen-bottle img {
+  width: 100%;
+  height: 100%;
+}
+.kitchen-bottle span {
+  position: absolute;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  line-height: 1.02;
+  font-size: calc(var(--u) * 30);
+}
+.bottle-oil-tall span {
+  inset: 55.5% 36% 23% 24%;
+}
+.bottle-jar-herb span {
+  inset: 53% 27% 21% 19%;
+  font-size: calc(var(--u) * 27);
+}
+.bottle-tin span {
+  inset: 50% 32% 20% 18%;
+}
+.bottle-oil-clear span {
+  inset: 60.5% 35% 18% 23%;
+}
+.bottle-jar-chilli span {
+  inset: 54.5% 17% 18%;
+}
+.bottle-mill span {
+  inset: 73% 34% 12.5% 11%;
+  font-size: calc(var(--u) * 24);
+}
+.bottle-jug span {
+  inset: 52% 28% 19% 25%;
+  font-size: calc(var(--u) * 23);
+}
+
+/* the latest projects, on paper; unseen rather than hidden while they are off
+   stage, so the Tab key can still reach them and call them up */
+.kitchen-projects {
+  visibility: visible;
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  height: 100svh;
+  padding: calc(5rem + min(3svh, 26px) + min(9.5svh, 5.6rem) + 1svh) 4% var(--above-pot, 28svh);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.4rem, 2.2svh, 1.4rem);
+}
+.kitchen-cards {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  gap: clamp(0.75rem, 2.6vw, 2.4rem);
+  width: min(100%, 1120px);
+  min-height: 0;
+}
+.kitchen-card {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.4rem, 1.4svh, 0.9rem);
+  padding: clamp(0.9rem, 2.4svh, 1.5rem) clamp(0.9rem, 1.7vw, 1.6rem) clamp(1.2rem, 3svh, 1.9rem);
+  text-align: left;
+  color: inherit;
+  opacity: 0;
+}
+.kitchen-card-note {
+  align-items: center;
+  text-align: center;
+}
+.card-cover {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: clamp(60px, 21svh, 210px);
+  background: #fffefb;
+  overflow: hidden;
+  border-radius: 3px;
+}
+.card-cover img {
+  object-fit: cover;
+  transition: transform 0.5s;
+}
+button.kitchen-card:hover .card-cover img {
+  transform: scale(1.05);
+}
+.card-media {
+  display: grid;
+  place-content: center;
+  height: 100%;
+  font-size: 2rem;
+  background: #b5dfce;
+}
+.card-words {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+.card-words strong {
+  font-size: clamp(0.95rem, 1.35vw, 1.2rem);
+  line-height: 1.25;
+}
+.card-words small {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #b3231f;
+}
+.card-words > span {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+/* a strip of paper with a note on it, not a button */
+.kitchen-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex: none;
+  padding: 0.5rem 1.3rem 0.65rem 1.1rem;
+  font-size: clamp(1rem, 2.4svh, 1.3rem);
+  line-height: 1.2;
+  border: 0 solid transparent;
+  border-image: url('/paint/chip_cream.webp') 45 fill / 15px stretch;
+  opacity: 0;
+}
+.kitchen-all svg {
+  width: 2.3em;
+  fill: none;
+  stroke: #17352e;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.25s;
+}
+/* a tiny bubble, said by the red line at its arrow, so nobody takes the
+   projects for the end. Bubble and tail are one outline, like the Fun fact's */
+.kitchen-more {
+  position: absolute;
+  visibility: hidden;
+  translate: 0 -100%;
+  transform-origin: 15% 100%;
+  padding: 0.3rem 0.75rem 0.75rem;
+  color: #17352e;
+  font-size: clamp(0.75rem, 1.6svh, 0.95rem);
+  line-height: 1.15;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.kitchen-more svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.kitchen-more path {
+  fill: #fffefb;
+  stroke: #17352e;
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.kitchen-more span {
+  position: relative;
+}
+.kitchen-all:hover svg {
+  transform: translateX(6px);
+}
+@media (max-width: 767px) {
+  .kitchen-projects {
+    padding-top: calc(4rem + min(3svh, 26px) + min(9.5vw, 9.5svh) + 1.4svh);
+    padding-inline: 5%;
+  }
+}
+/* phones held upright: three wide notes, one above another */
+@media (max-width: 767px) and (orientation: portrait) {
+  .kitchen-cards {
+    flex-direction: column;
+    gap: clamp(0.3rem, 1.2svh, 0.8rem);
+  }
+  .kitchen-card {
+    flex: 0 1 auto;
+    max-width: none;
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.9rem;
+    padding: clamp(0.7rem, 1.7svh, 1rem) 1.3rem clamp(0.9rem, 2.1svh, 1.3rem) 1rem;
+  }
+  .card-cover {
+    flex: 0 0 42%;
+    width: 42%;
+    height: clamp(66px, 12.4svh, 118px);
+  }
+  .card-words strong {
+    font-size: 0.98rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .card-words > span {
+    font-size: 0.8rem;
+  }
+}
+@media (max-height: 760px) {
+  .card-cover {
+    height: 16svh;
+  }
+}
+@media (max-width: 767px) and (orientation: portrait) and (max-height: 740px) {
+  .kitchen-card {
+    padding: 0.55rem 1rem 0.85rem 0.75rem;
+  }
+  .card-cover {
+    height: 62px;
+  }
+  .card-words small {
+    display: none;
+  }
+  .card-words {
+    gap: 0.05rem;
+  }
+  .card-words strong {
+    font-size: 0.9rem;
+    -webkit-line-clamp: 1;
+  }
+  .card-words > span {
+    font-size: 0.75rem;
+  }
+  .kitchen-all {
+    padding-block: 0.3rem 0.45rem;
+  }
+}
+/* phones on their side: three small notes in a row, picture beside words */
+@media (max-height: 520px) and (orientation: landscape) {
+  .kitchen-words {
+    inset-block-start: 5rem;
+  }
+  .kitchen-words.kitchen-speech {
+    inset-block-start: 4.7rem;
+  }
+  .kitchen-words .speech {
+    padding-block: 0.1rem 0.3rem;
+  }
+  .kitchen-words h2 {
+    font-size: 8svh;
+  }
+  .kitchen-words p,
+  .about-copy {
+    margin-top: 0;
+    font-size: 0.9rem;
+  }
+  .kitchen-projects {
+    padding-top: calc(5rem + 9.5svh);
+    padding-inline: 2%;
+  }
+  .kitchen-card {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.6rem 0.8rem 0.8rem;
+  }
+  .card-cover {
+    flex: 0 0 36%;
+    width: 36%;
+    height: 20svh;
+  }
+  .card-words small {
+    display: none;
+  }
+  .card-words strong {
+    font-size: 0.8rem;
+  }
+  .card-words > span {
+    font-size: 0.7rem;
+  }
+  .kitchen-all {
+    padding-block: 0.15rem 0.3rem;
+    font-size: 0.95rem;
+  }
+}
+
+/* smoke, over everything but the menu */
+.kitchen-smoke {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 40;
+  pointer-events: none;
+  visibility: hidden;
+}
+.kitchen-smoke img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 320px;
+  height: 270px;
+  max-width: none;
+}
+
+/* nothing passes under the menu until the closing screen, so the wall and
+   the smoke can run behind it unbroken; there the strip is cut from this
+   page's wall */
+.area:has(.kitchen-home:not([data-clear])) .menu-strip {
+  opacity: 0;
+}
+.area:has(.kitchen-home) .menu-strip::before {
+  background-image: url('/paint/kitchen/wall.webp');
+}
+@media (max-width: 767px) {
+  .kitchen-wall,
+  .area:has(.kitchen-home) .menu-strip::before {
+    background-image: url('/paint/kitchen/wallm.webp');
+  }
+}
+
+/* the opening's title stays in place, faded out, over the whole story: it must
+   not catch clicks meant for what is behind it */
+.kitchen-home .gouache-hero-spot {
+  pointer-events: none;
+}
+
+/* "Let's talk": the whole closing screen, footer included, is one screen */
+.area:has(.kitchen-home) {
+  --ending-footer-height: clamp(84px, 12svh, 190px);
+  --ending-main-height: calc(100svh - 6rem - var(--ending-footer-height));
+}
+@media (min-width: 1024px) {
+  .area:has(.kitchen-home) {
+    --ending-footer-height: clamp(116px, 18svh, 190px);
+  }
+}
+.area:has(.kitchen-home) .gouache-floor {
+  min-height: var(--ending-footer-height);
+  margin-top: 0;
+  padding-bottom: clamp(3px, 0.9svh, 10px);
+  font-size: clamp(0.62rem, 1.5svh, 0.85rem);
+  line-height: 1.2;
+  background: none; /* the bench goes on down to the bottom of the screen */
+  align-items: flex-end;
+  pointer-events: none; /* the button hangs behind it */
+}
+.area:has(.kitchen-home) .gouache-floor .drawing {
+  display: none;
+}
+/* a wide screen is low: the line stands beside the button, not under it */
+@media (min-aspect-ratio: 82 / 100) {
+  .area:has(.kitchen-home) .gouache-floor {
+    justify-content: flex-start;
+    padding-inline: 1.5rem;
+  }
+}
+/* the copyright line stays on one line */
+@media (max-width: 359px) {
+  .area:has(.kitchen-home) .gouache-floor {
+    font-size: 0.62rem;
+  }
+}
+.kitchen-talk.kitchen-talk {
+  height: max(200px, var(--ending-main-height));
+  min-height: 0;
+  padding: 0;
+  gap: 0;
+  pointer-events: none; /* the tea stands behind it */
+  justify-content: flex-start;
+}
+.talk-heading {
+  position: relative;
+  pointer-events: auto;
+  z-index: 4;
+  width: fit-content;
+  max-width: 92%;
+  padding-top: 1.2svh;
+}
+.kitchen-talk .portfolio-talk-title {
+  margin: 0;
+  font-size: clamp(1.7rem, min(8.6vw, 7svh), 5rem);
+  line-height: 1.1;
+}
+/* tea for two on the bench. The button is the tag of the visitor's tea bag:
+   it swings a little from its string, and beats towards the reader and back */
+.kitchen-cup {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+}
+.kitchen-cup img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+.kitchen-cup span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 47%;
+  text-align: center;
+  line-height: 1;
+  font-size: calc(var(--u) * 42);
+}
+.kitchen-cup[data-s='cup-you'] span {
+  right: 3%;
+}
+.kitchen-cup[data-s='cup-rain'] span {
+  right: 10%;
+}
+.tea-tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.talk-button {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-top: 11%;
+  color: #fff;
+  font-size: calc(var(--u) * 47);
+  line-height: 1;
+  font-weight: 700;
+  white-space: nowrap;
+  background: url('/paint/kitchen/tea-tag.webp') center / 100% 100% no-repeat;
+  transform-origin: 50% 17%;
+  animation: button-beat 1.9s ease-in-out infinite, tag-swing 4.4s ease-in-out infinite;
+}
+.talk-button:focus-visible {
+  outline: 3px solid #17352e;
+  outline-offset: 3px;
+  border-radius: 14px;
+}
+@keyframes tag-swing {
+  0%,
+  100% {
+    rotate: -1.6deg;
+  }
+  50% {
+    rotate: 1.6deg;
+  }
+}
+@keyframes button-beat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  38% {
+    transform: scale(1.07);
+  }
+  62% {
+    transform: scale(0.985);
+  }
+  80% {
+    transform: scale(1.02);
+  }
+}
+/* under the title's end, clear of the menu and of the way to the room */
+.talk-heading .fun-fact {
+  top: calc(100% + 0.2rem);
+  left: auto;
+  right: -3rem;
+}
+.talk-heading .fun-note {
+  text-align: left;
+  left: auto;
+  right: 0;
+  transform-origin: 80% 0;
+}
+@media (max-aspect-ratio: 82 / 100) {
+  /* the title takes two lines: the bubble hangs below its end */
+  .talk-heading .fun-fact {
+    top: calc(100% - 1.5rem);
+    left: auto;
+    right: 0;
+  }
+}
+/* phones on their side */
+@media (max-height: 520px) and (orientation: landscape) {
+  .area:has(.kitchen-home) {
+    --ending-footer-height: 66px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .speech {
+    transition: none !important;
+  }
+  .about-note img {
+    animation: none;
+  }
+  .act-dots button::before,
+  .act-name {
+    transition: none;
+  }
+  .talk-button {
+    animation: none;
+  }
+}
+
+/* Opening bench: the distant room shares this left-to-right arrangement.
+   Retain the original painted surface and its continuous scrolling strip. */
+.kitchen-desk .desk-pots {
+  display:block;
+  width:clamp(110px,15vw,215px);
+  left:36%;
+  bottom:110px;
+}
+@media (min-width:1280px) {
+  .kitchen-desk .desk-juggler {left:3%}
+  .kitchen-desk .desk-guitarist {left:calc(3% + 165px * var(--k))}
+  .kitchen-desk .desk-tubes {left:26%;width:calc(120px * var(--k))}
+  .kitchen-desk .desk-camera {right:calc(2.5% + 445px * var(--k));width:calc(97px * var(--k))}
+  .kitchen-desk .desk-jar {right:calc(2.5% + 327px * var(--k));width:calc(76px * var(--k))}
+  .kitchen-desk .desk-laptop {right:3%}
+}
+@media (min-width:768px) and (max-width:1279px) {
+  .kitchen-desk .desk-pots {left:41%;width:clamp(90px,12vw,145px)}
+}
+@media (max-width:767px) {
+  .kitchen-desk .desk-pots {width:clamp(70px,19vw,100px);left:44%;bottom:106px}
+  .kitchen-desk .desk-laptop {--w:285px}
+}
+
+@media (max-height:500px) and (min-width:768px) {
+  .kitchen-desk .desk-pots {width:clamp(78px,11vw,110px)}
+}

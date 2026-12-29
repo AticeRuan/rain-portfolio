@@ -35,7 +35,8 @@ function pinColourForId(id) {
   return colours[(hash >>> 0) % colours.length]
 }
 
-const PortfolioItem = ({ data }) => {
+// `card` draws a different card for the same details window: card(open).
+const PortfolioItem = ({ data, card }) => {
   const { isOpen, onOpen, onOpenChange } = useDisclosure()
 
   const renderIconByLink = (site) => {
@@ -48,7 +49,7 @@ const PortfolioItem = ({ data }) => {
 
   return (
     <>
-      <div
+      {card ? card(onOpen) : <div
         className="gouache-paper gouache-pinned flex flex-col gap-3 items-center justify-center group hover:cursor-pointer w-[280px] sm:w-[310px] h-[290px] px-6 pt-10 pb-6"
         style={{ '--portfolio-pin': `url('/paint/mag_${pinColourForId(data._id)}.webp')` }}
         onClick={onOpen}
@@ -72,7 +73,7 @@ const PortfolioItem = ({ data }) => {
         <p className={`${hand.className} capitalize font-semibold text-base leading-tight text-center`}>
           {data.title}
         </p>
-      </div>
+      </div>}
       <Modal
         isOpen={isOpen}
         onOpenChange={onOpenChange}

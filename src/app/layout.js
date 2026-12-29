@@ -1,13 +1,24 @@
 import { hand } from '@/app/fonts'
 import './globals.css'
 import TransitionProvider from '../components/transitionProvider'
+import Edges from '@/components/room/edges'
 import Raindrop from '@/components/raindrop'
+import DoodleBag from '@/components/doodles/doodleBag'
 import { NextUIProvider } from '@nextui-org/system'
 
 export const metadata = {
   title: 'Rain Ruan | Designer and Developer',
   description:
     'A portfolio website for Rain Ruan, a designer and developer based in New Zealand.',
+}
+
+// The paintings reach under a phone's own bars and round its notch; what has to
+// be seen or pressed keeps clear with env(safe-area-inset-*).
+export const viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#f9d565',
 }
 
 export default function RootLayout({ children }) {
@@ -40,11 +51,13 @@ export default function RootLayout({ children }) {
                 <feDisplacementMap in="SourceGraphic" scale="3" />
               </filter>
             </svg>
+            <Edges />
             <TransitionProvider>
               {' '}
               {children}
               <Raindrop />
             </TransitionProvider>
+            <DoodleBag />
           </div>{' '}
         </NextUIProvider>
       </body>

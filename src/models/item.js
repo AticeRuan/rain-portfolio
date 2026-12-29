@@ -49,6 +49,11 @@ const PortfolioItem =
             required: true,
           },
         ],
+        // The rest is optional; lib/portfolio/schema.js says what each may hold.
+        name: String, // printed on the package; made from the title without it
+        date: Date, // when the project was finished; the shelves go by it
+        fill: String, // the package's colour; chosen from the picture without it
+        blocks: { type: [Schema.Types.Mixed], default: undefined }, // its page
       },
       {
         timestamps: true,

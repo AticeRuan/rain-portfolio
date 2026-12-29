@@ -1,17 +1,21 @@
 import React from 'react'
-import Drawing from './drawing'
+import DeskCactus from './deskCactus'
 
-// The painted desk along the bottom of the home page. Decorative only.
-const DeskScene = () => {
+// The painted desk along the bottom of the home page. Decorative, but
+// for the two cacti, which speak when clicked. The things on it share one layer, so the camera can leave them behind.
+const DeskScene = ({ children }) => {
   return (
-    <div className="gouache-desk" aria-hidden="true">
+    <div className="gouache-desk">
       <span className="desk-top"></span>
-      <Drawing name="cactus-juggler" className="desk-juggler" />
-      <Drawing name="cactus-guitar" className="desk-guitarist" />
-      <span className="desk-prop desk-jar"></span>
-      <span className="desk-prop desk-tubes"></span>
-      <span className="desk-prop desk-laptop"></span>
-      <span className="desk-prop desk-camera"></span>
+      <div className="desk-things">
+        <DeskCactus id="cactus-juggler" className="desk-juggler" />
+        <DeskCactus id="cactus-guitar" className="desk-guitarist" />
+        {children}
+        <span className="desk-prop desk-jar"></span>
+        <span className="desk-prop desk-tubes"></span>
+        <span className="desk-prop desk-laptop"></span>
+        <span className="desk-prop desk-camera"></span>
+      </div>
     </div>
   )
 }

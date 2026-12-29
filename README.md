@@ -1,6 +1,6 @@
 # Rain Portfolio
 
-A personal portfolio website built with Next.js, React and MongoDB. The site showcases portfolio work and includes a MongoDB-backed API for portfolio content.
+A personal portfolio website built with Next.js, React and MongoDB. The site showcases portfolio work and includes a MongoDB-backed API for portfolio content and for the letters sent from the contact page.
 
 ## Tech Stack
 
@@ -59,6 +59,7 @@ The application requires:
 | Variable | Purpose |
 | --- | --- |
 | `MONGODB_URI` | Server-side connection string for the MongoDB portfolio database |
+| `PORTFOLIO_KEY` | Optional. Opens adding and changing projects, for the API and for an AI. At least 20 characters, best a random one from a password manager; without it nothing can be changed from outside |
 
 `MONGODB_URI` is intentionally server-only and should not use the `NEXT_PUBLIC_` prefix.
 
@@ -86,20 +87,19 @@ This repository is actively maintained as both a personal portfolio and a practi
 ## Resume
 
 The Resume navigation item opens `/resume`, a responsive HTML CV in the site's gouache style.
-Edit `src/lib/resume/content.js` to update the resume. Both the gouache-style page and
-the downloadable `Rain_Ruan_Resume.pdf` use a shared content model. The page uses concise
-`webSummary` descriptions and curated `webItems` skill tags; the PDF retains full bullets,
-skills and coursework. The static download route
-generates a formal, text-selectable A4 PDF with clickable contact links, cream paper,
-brown serif headings and two columns, inspired by the 2024 CV. It embeds open-licence Liberation Serif and Sans
-fonts rather than the original CV’s custom fonts.
+Edit `src/lib/resume/content.js` to update the resume. The page and the downloadable
+`Rain_Ruan_Resume.pdf` hold the same facts in two voices: `bullets` and `profile` are the PDF's
+formal words, each `page` is the recipe book's short, friendly version. Change a fact in both.
+The page shows curated `webItems` skill tags; the PDF lists every skill and adds the projects.
+The PDF is a formal, text-selectable A4 document on white, work first and projects on page two, with clickable contact
+links and the embedded open-licence fonts Liberation Serif and Sans, so it can be sent anywhere.
 The updated resume preserves the 2024 development history and adds generalised current-role
 experience focused on software development, digital design and technical problem-solving.
 The current BI Analyst role explicitly covers data engineering across SAP BW and AWS,
 including SQL, dbt and database design; the profile highlights ongoing analytics engineering learning.
 The current role also describes collaboration on the Next Gen Data programme and enterprise problem-solving.
 The newest projects are Danzi (in development) and HupCast. The skills include MCP configuration
-and integration, prompt engineering and AI-assisted development.
+and integration, context engineering and AI-assisted development.
 The profile also describes AI-assisted development (vibe coding) as a human-led practice,
 with user-centred evaluation, code review, testing and iterative UX refinement.
 Recheck employment dates, prototype status and public wording with Rain when updating future editions.
@@ -135,6 +135,109 @@ The `next` branch combines the desktop closing-screen, resume page, home footer 
 diagonal contact-letter updates, random portfolio pins and formal PDF resume. Overlapping layout rules use the newer tested implementations
 rather than stacking conflicting rules. Publish only with Rain’s approval.
 
-## Portfolio pinboard
+## Pantry: the portfolio
 
-Project pins use a stable pseudorandom colour derived from each project's ID. The four existing painted magnets are retained, with no positional colour cycle; filtering and sorting keep each project's assigned colour.
+`/portfolio` is a cupboard with a package for every project, and
+`/portfolio/<name>` the same page with that package opened. Development stands
+there as tins, design as snack bags, media as cartons, newest first. Everything
+comes from the database: adding a project needs no code and no drawing.
+
+- The package is painted from the project's picture when it is first shown
+  (`/api/item/<id>/label`), and kept from then on. A media project uses the
+  cover of its YouTube film. Its colour is chosen from the picture.
+- The page is one screen and never scrolls. `shelves.js` picks the cupboard and
+  the number of shelves that show the most packages at a size one can read; what
+  is left stands in further cupboards beside it, reached by a swipe or the
+  buttons on the drawers. On a computer all of it fits until there are many more.
+- The page of a project is made of blocks, or, without any, of its picture,
+  description, links and skills.
+
+`src/components/pantry/` is the page: `shelves.js` where things stand,
+`unpack.js` and `opening.js` how a package opens, `projectPage.jsx` the blocks.
+`src/lib/portfolio/` is what lies behind it: `schema.js` the rules, `projects.js`
+reading and saving, `gouache.js` the painting. `written.js` holds the pages of
+the projects from before there were blocks; saving `blocks` for one of them in
+the database replaces its page there. The blank packages and the cupboard are
+painted by `tools/pantry-painting`.
+
+### What a project holds
+
+`title`, `desc`, `category` and `img` are needed; projects with only the fields
+from before work as they are.
+
+| Field | |
+| --- | --- |
+| `title`, `desc` | the full title; the project in a paragraph |
+| `category` | `development`, `design` or `media` |
+| `img` | a picture (see below), or for `media` the address of a YouTube film |
+| `name` | what is printed on the package, at most 24 characters. Made from the title without it |
+| `date` | when it was finished, such as `2024-05-31`. The shelves go by it, or by the day it was added |
+| `hashtag`, `link`, `skills` | as before. `link` is a list of `{ site, url }`, `site` one of `website`, `github`, `figma`, `youtube` |
+| `fill` | the package's colour, to choose it yourself: `red orange yellow green teal blue plum pink navy` |
+| `blocks` | its page, from top to bottom |
+
+| Block | |
+| --- | --- |
+| `{ type: 'picture' }` | the project's own picture or film. `src` and `alt` for another one; `beside: true` puts all that follows next to it |
+| `{ type: 'video', url, title }` | a YouTube film |
+| `{ type: 'lead', text }` | a sentence or two in large letters |
+| `{ type: 'text', title, text }` | a paragraph; an empty line starts a new one |
+| `{ type: 'list', title, items }` | points |
+| `{ type: 'steps', title, items }` | numbered points |
+| `{ type: 'cards', title, cards: [{ title, text }] }` | short pieces side by side |
+| `{ type: 'note', text }` | a remark on a slip of paper |
+| `{ type: 'skills' }`, `{ type: 'links' }` | where the ingredients and the buttons go |
+
+Every `title` is optional, except in a card.
+
+### The API
+
+An admin page needs only this. Reading is open; everything else takes the header
+`Authorization: Bearer <PORTFOLIO_KEY>`.
+
+| | |
+| --- | --- |
+| `GET /api/item`, `GET /api/item/<id>` | all projects, or one |
+| `POST /api/item` | adds one |
+| `PATCH /api/item/<id>` | changes the fields it is given; `null` takes an optional one away |
+| `DELETE /api/item/<id>` | removes one |
+| `POST /api/picture` | takes a picture as the body, up to 4 MB, and answers with its `src` for `img` or a block |
+
+What does not fit is refused as a whole with status 422 and a list in `errors`
+saying what and where. Changes show on the site within a minute. Keep the key out
+of the browser: an admin page should ask for it, or hold it on its server.
+
+### Connecting an AI
+
+`https://<the site>/api/mcp` is an MCP server. Set `PORTFOLIO_KEY`, add the
+address as a custom connector in the AI's settings, and type the key on the page
+that opens. The AI can then list, read, add and change projects, and make a link
+for adding a picture; it cannot delete. A connection lasts until it has not been
+used for 60 days. A new `PORTFOLIO_KEY` ends all of them at once.
+
+Preview deployments use the same database as the live site if they have the same
+`MONGODB_URI`: what is saved there is saved for real.
+
+`npm run test:portfolio` checks the rules and the painting.
+
+## Kitchen home (preview branch)
+
+The home page is one scroll-driven story: the opening, "A little bit about me",
+pasta, bottles, potatoes, the three newest projects, a pot, smoke, and then the
+existing Let's Talk section. [HOME_REDESIGN.md](HOME_REDESIGN.md) records the
+approved direction, what was built and how it was checked.
+
+- `src/components/kitchen/`: `timeline.js` is the running order, `director.js`
+  moves the layers from the scroll position, `noodle.js` is the red line and
+  pasta, `light.js` the light on the wall, `kitchenStory.jsx` the markup.
+- `public/paint/kitchen/`: the painted layers. They are made by
+  [`tools/kitchen-painting`](tools/kitchen-painting/README.md) from code, and
+  contain none of Rain's original drawings.
+- `npm run test:kitchen` checks the strand, the light and the running order.
+
+No extra runtime dependencies. Other pages keep their design for a later round.
+
+
+### Room exploration (development preview)
+
+See [room painting and camera notes](tools/room-painting/README.md). The temporary homepage Explore the Kitchen link opens the layered room at /#menu and returns to the same scroll position. The other page designs and the final Explore menu have not been integrated.

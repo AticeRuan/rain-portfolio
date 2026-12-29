@@ -1,0 +1,174 @@
+/* they lie under the menu bar, which is see-through at the top of a page */
+header { pointer-events: none; }
+header :is(a, button) { pointer-events: auto; }
+
+/* The paper discs. --d is a disc's size; --x and --y the middle of it, on the
+   page's first screen. They scroll away with that screen, except at home. */
+.signs, .room-entry { --d: 68px; }
+.sign {
+  position: absolute; z-index: 55; left: var(--x); top: var(--y);
+  width: var(--d); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2);
+}
+:is(.sign, .room-entry) { cursor: pointer; color: #17352e; transition: opacity .3s; -webkit-tap-highlight-color: transparent; }
+:is(.sign, .room-entry) .sign-cut { display: block; position: relative; width: 100%; height: 100%; pointer-events: none; transition: scale .2s; }
+.sign-cut img { display: block; position: relative; width: 100%; height: 100%; max-width: none; }
+/* the bubble's tail, of the disc's own paper, points to where the place really
+   is in the kitchen (wayTo in roomLayout.js) */
+.sign { --way: var(--wide); }
+.sign-tail { position: absolute; inset: 0; filter: drop-shadow(1px 1.5px .8px #3c260c4d); }
+.sign-tail svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.sign-tail path { fill: #fffdf2; transform-box: view-box; transform-origin: 100px 100px; rotate: var(--way); }
+/* a little more to press than there is to see */
+:is(.sign, .room-entry)::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; }
+:is(.sign, .room-entry):is(:hover, :focus-visible) .sign-cut { scale: 1.09; }
+:is(.sign, .room-entry):focus-visible { outline: 3px solid #17352e; outline-offset: 2px; border-radius: 50%; }
+.sign-words {
+  position: absolute; left: 50%; top: calc(100% - 1px); translate: -50% 0; width: max-content; max-width: 160px;
+  padding: 0 .5em .1em; font-size: 14px; font-weight: 600; line-height: 1.35; text-align: center;
+  background: #fffdf2; border-radius: 9px 7px 8px 6px; box-shadow: 1px 2px 0 #17352e26;
+}
+
+/* Only a very large screen has the room for the names. Under a pointer, or for
+   the keyboard, the name fades and a bubble like the drawings' own says what
+   the page is. signs.jsx picks its side. */
+.sign-words { opacity: 0; transition: opacity .3s; pointer-events: none; }
+@media (min-width: 1900px) { .sign-words { opacity: 1; } }
+.sign-say {
+  position: absolute; width: max-content; padding: .45rem .95rem .5rem; pointer-events: none;
+  font-size: 16px; font-weight: 700; line-height: 1.3; color: #17352e;
+  background: #fffefb; border: 3px solid #17352e; border-radius: 1.3rem 1.6rem 1.4rem 1.5rem / 1.5rem 1.3rem 1.6rem 1.2rem;
+  opacity: 0; scale: .6; transition: opacity .15s, scale .15s;
+  /* the middle of the disc, from its own edge */
+  --mid: calc(var(--d) / 2); --tail: 50%;
+  left: 50%; top: calc(100% + 14px); translate: -50% 0; transform-origin: var(--tail) 0;
+}
+/* the tail: a corner of the same paper */
+.sign-say::after {
+  content: ''; position: absolute; left: var(--tail); top: -9.5px; width: 14px; height: 14px; margin-left: -7px;
+  background: inherit; border: solid #17352e; border-width: 3px 0 0 3px; border-radius: 3px 0 0; rotate: 45deg;
+}
+[data-say='above'] .sign-say { top: auto; bottom: calc(100% + 14px); transform-origin: var(--tail) 100%; }
+[data-say='above'] .sign-say::after { top: auto; bottom: -9.5px; rotate: 225deg; }
+[data-edge='left'] .sign-say { left: 0; translate: none; --tail: calc(var(--mid) - 3px); }
+[data-edge='right'] .sign-say { left: auto; right: 0; translate: none; --tail: calc(100% - var(--mid) + 3px); }
+[data-say='beside'] .sign-say { top: 50%; bottom: auto; translate: 0 -50%; }
+[data-say='beside'] .sign-say::after { top: 50%; margin: -7px 0 0; }
+[data-say='beside'][data-edge='left'] .sign-say { left: calc(100% + 14px); transform-origin: 0 50%; }
+[data-say='beside'][data-edge='left'] .sign-say::after { left: -9.5px; rotate: -45deg; }
+[data-say='beside'][data-edge='right'] .sign-say { right: calc(100% + 14px); transform-origin: 100% 50%; }
+[data-say='beside'][data-edge='right'] .sign-say::after { left: auto; right: -9.5px; rotate: 135deg; }
+:is(.sign, .room-entry):focus-visible { z-index: 62; }
+:is(.sign, .room-entry):focus-visible .sign-words { opacity: 0; }
+:is(.sign, .room-entry):focus-visible .sign-say { opacity: 1; scale: 1; transition: opacity .2s .12s, scale .3s .12s cubic-bezier(.3, 1.6, .5, 1); }
+@media (hover: hover) {
+  :is(.sign, .room-entry):hover { z-index: 62; }
+  :is(.sign, .room-entry):hover .sign-words { opacity: 0; }
+  :is(.sign, .room-entry):hover .sign-say { opacity: 1; scale: 1; transition: opacity .2s .12s, scale .3s .12s cubic-bezier(.3, 1.6, .5, 1); }
+}
+
+/* a shy little wriggle, one disc after another, then a rest. The names keep
+   still, and so does everything while a letter is being written. */
+:is(.sign, .room-entry) .sign-cut { animation: sign-wriggle 12s ease-in-out infinite; }
+.sign:nth-child(2) .sign-cut { animation-delay: 1.8s; }
+.sign:nth-child(3) .sign-cut { animation-delay: 3.6s; }
+.sign:nth-child(4) .sign-cut { animation-delay: 5.4s; }
+.room-entry .sign-cut { animation-delay: 7.2s; }
+@keyframes sign-wriggle {
+  0%, 15%, 100% { transform: none; }
+  2.5% { transform: translateX(-2%) rotate(-7deg); }
+  5.5% { transform: translateX(2%) rotate(7deg); }
+  8.5% { transform: translateX(-1%) rotate(-4deg); }
+  11.5% { transform: rotate(2.5deg); }
+}
+.area:has(form :focus) :is(.sign, .room-entry) .sign-cut, :is(.sign, .room-entry):hover .sign-cut { animation: none; }
+
+/* The four stand in one line, always in the same order (signs.jsx); which way
+   each place lies, the tails say. The way to the whole kitchen (.room-entry)
+   comes last. --n counts them, --step is from one to the next. */
+.sign:nth-child(1) { --n: 0; }
+.sign:nth-child(2) { --n: 1; }
+.sign:nth-child(3) { --n: 2; }
+.sign:nth-child(4) { --n: 3; }
+.room-entry { --n: 4; }
+/* ---- wide screens: a row at the top of every page, at the same place */
+:is(.signs, .room-entry) { --d: 60px; --row: 44px; --step: 96px; }
+:is(.sign, .room-entry) { --x: calc(50vw + (var(--n) - 2) * var(--step)); --y: var(--row); }
+@media (min-aspect-ratio: 95/100) and (min-height: 481px) {
+  /* twice, to win over room.css in whichever order the two are loaded */
+  .room-entry.room-entry { left: 0; right: auto; top: 0; translate: calc(var(--x) - 50%) calc(var(--y) - 50%); }
+}
+
+/* Home: once the story begins the row draws back, half over the top edge and
+   half see-through, and a disc comes out for a pointer, the keyboard or a first
+   tap (signs.jsx). Only here: on the other pages they never hide or fade. */
+[data-at='bench'] .sign { position: fixed; left: 0; top: 0; margin: 0; translate: calc(var(--x) - 50%) calc(var(--y) - 50%); }
+[data-at='bench'] .sign, .area:has([data-at='bench']) .room-entry {
+  transition: translate .6s cubic-bezier(.3, .8, .3, 1), opacity .3s;
+}
+[data-aside='true'] .sign, .area:has([data-aside='true']) .room-entry { --y: 3px; opacity: .5; }
+:is([data-aside='true'] .sign, .area:has([data-aside='true']) .room-entry) .sign-cut { animation: none; }
+:is([data-aside='true'], .area:has([data-aside='true']) .room-entry) .sign-words { opacity: 0; }
+[data-aside='true'] .sign:focus-visible, .area:has([data-aside='true']) .room-entry:focus-visible, [data-out='fridge'] .sign-fridge, [data-out='recipe'] .sign-recipe, [data-out='pantry'] .sign-pantry, [data-out='coffee-table'] .sign-coffee-table { --y: var(--row); opacity: 1; }
+@media (hover: hover) { :is([data-aside='true'] .sign, .area:has([data-aside='true']) .room-entry):hover { --y: var(--row); opacity: 1; } }
+
+/* on a computer, one after another, a puff of the scenes' own smoke comes out
+   from behind a drawn-back disc and the disc stirs */
+@media (hover: hover) and (min-aspect-ratio: 95/100) and (prefers-reduced-motion: no-preference) {
+  [data-aside='true'] .sign { --lean: 1; --wait: calc(2s + var(--n) * 4s); }
+  [data-aside='true'] .sign:nth-child(even) { --lean: -1; }
+  [data-aside='true'] .sign::before {
+    content: ''; position: absolute; z-index: -1; left: 50%; top: 50%; width: 64px; height: 54px; margin: -27px 0 0 -32px; opacity: 0;
+    background: url(/paint/kitchen/smoke-a.webp) 0 100% / 44px auto no-repeat, url(/paint/kitchen/smoke-c.webp) 100% 0 / 38px auto no-repeat;
+    animation: sign-puff 16s ease-out var(--wait) infinite;
+  }
+  [data-aside='true'] .sign:not(:hover, :focus-visible) .sign-cut { animation: sign-stir 16s ease-in-out var(--wait) infinite; }
+  [data-aside='true'] .sign:is(:hover, :focus-visible)::before { visibility: hidden; }
+}
+@keyframes sign-puff {
+  0% { opacity: 0; transform: scale(.4); }
+  5%, 12% { opacity: 1; }
+  21%, 100% { opacity: 0; transform: translate(calc(var(--lean) * 38px), 26px) scale(1.15) rotate(calc(var(--lean) * 14deg)); }
+}
+@keyframes sign-stir {
+  0%, 12%, 100% { transform: none; }
+  3% { transform: translateY(6%) rotate(-5deg); }
+  7% { transform: translateY(4%) rotate(4deg); }
+}
+
+/* the names under them end before what the page shows */
+@media (min-width: 1900px) { :is(.signs, .room-entry) { --row: 41px; --step: 116px; } }
+@media (min-aspect-ratio: 95/100) and (max-width: 1199px) {
+  :is(.signs, .room-entry) { --d: 54px; --step: 76px; }
+}
+@media (min-aspect-ratio: 95/100) and (max-width: 899px) { :is(.signs, .room-entry) { --d: 46px; --step: 54px; } }
+@media (min-aspect-ratio: 95/100) and (max-height: 760px) { :is(.signs, .room-entry) { --d: 50px; --row: 36px; } }
+@media (min-aspect-ratio: 95/100) and (max-width: 899px) and (max-height: 760px) { :is(.signs, .room-entry) { --d: 46px; } }
+
+/* ---- a phone: smaller, without names, in the bar between the logo and the
+   speaker, at the same place on every page (Rain's wish) */
+@media (max-aspect-ratio: 95/100) {
+  .signs.signs { --d: 46px; --row: 32px; --step: max(14vw, 47px); }
+  .signs .sign { --x: calc(48vw + (var(--n) - 1.5) * var(--step)); --way: var(--tall); }
+  .sign-words, .sign-say { display: none; }
+  /* the way to the whole kitchen: low at the right but off the corner, a little
+     larger, and lifted off the painting it lies on */
+  .room-entry.room-entry { --d: 56px; --off: 18px; right: calc(var(--off) + env(safe-area-inset-right)); top: calc(100svh - var(--off) - 2px - var(--d)); }
+  .room-entry .sign-cut { filter: drop-shadow(0 0 1px #17352eb0) drop-shadow(1px 4px 5px #3c260c80); }
+  .area:has([data-aside='true']) .room-entry:not(:focus-visible) { translate: calc(var(--off) + var(--d) * .45) 0; }
+  /* the copyright line ends before it, and at home begins after the button
+     back to the top */
+  .area .gouache-floor { padding-left: 8px; padding-right: 82px; }
+  .area:has([data-at='bench']) .gouache-floor { padding-left: 60px; }
+  /* it would lie on the letter when the keyboard is up */
+  .area:has(form :focus) .room-entry { visibility: hidden; }
+}
+@media (max-aspect-ratio: 95/100) and (min-width: 768px) {
+  .signs.signs { --d: 58px; --row: 41px; --step: 84px; }
+  .room-entry.room-entry { --d: 66px; --off: 23px; }
+}
+/* a phone on its side: only the way to the whole kitchen */
+@media (max-height: 480px) and (min-aspect-ratio: 95/100) { .signs, .sign-words, .sign-say { display: none; } .room-entry { --d: 46px; } }
+@media (prefers-reduced-motion: reduce) { [data-at='bench'] .sign, .area .room-entry { transition: none !important; } .signs .sign .sign-say, .room-entry .sign-say { transition: none !important; } :is(.sign, .room-entry) .sign-cut { animation: none; transition: none; } }
+
+/* while the eye turns towards one of them (turnTo in journey.js) */
+[data-turning] .signs .sign { opacity: 0 !important; }

@@ -4,8 +4,9 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { resume } from './content.js'
 
-// Formal, text-selectable A4 layout inspired by Rain's 2024 CV. The PDF
-// uses the same content as the site, with its own typography and pagination.
+// Formal, text-selectable A4 resume that Rain can send anywhere: plain fonts,
+// white paper, work before projects. It holds the same facts as the recipe
+// book on /resume, in its own formal words.
 const PAGE = { width: 595.28, height: 841.89 }
 const MARGIN = { left: 34, right: 30, top: 31, bottom: 39 }
 const DIVIDER = 369
@@ -13,8 +14,8 @@ const LEFT = { x: MARGIN.left, width: DIVIDER - MARGIN.left - 15 }
 const RIGHT = { x: DIVIDER + 15, width: PAGE.width - MARGIN.right - DIVIDER - 15 }
 const FULL_WIDTH = PAGE.width - MARGIN.left - MARGIN.right
 const palette = {
-  paper: rgb(0.987, 0.974, 0.951),
-  heading: rgb(0.53, 0.38, 0.22),
+  paper: rgb(1, 1, 1),
+  heading: rgb(0.071, 0.204, 0.184),
   ink: rgb(0.12, 0.12, 0.12),
   muted: rgb(0.34, 0.34, 0.34),
   line: rgb(0.64, 0.7, 0.72),
@@ -77,18 +78,15 @@ function makeLayout(fonts) {
     spacer(4),
   ]))
   const { education } = resume
-  const educationBlocks = (width) => section('Education History', [[
+  const educationBlocks = (width) => section('Education', [[
     ...text(education.institution, width, { font: fonts.bold, size: 10.1, leading: 12.8 }),
     ...text(education.location, width, { size: 9.1, leading: 11.4, colour: palette.muted }),
     spacer(6),
     ...text(education.degree, width, { font: fonts.italic, size: 9.8, leading: 12.3 }),
     ...text(education.date, width, { size: 9.4, leading: 12 }),
-    spacer(5),
-    ...text('Relevant Coursework:', width, { font: fonts.bold, size: 9.4, leading: 12 }),
-    ...text(education.coursework, width, { size: 9.35, leading: 12 }),
     spacer(11),
   ]])
-  const skills = (width, groups, continued = false) => section(continued ? 'More Technical Skills' : 'Technical Skills', groups.map(({ group, items }) => [
+  const skills = (width, groups) => section('Technical Skills', groups.map(({ group, items }) => [
     ...text(group, width, { font: fonts.bold, size: 9.5, leading: 12 }),
     ...text(items.join(', '), width, { size: 9.25, leading: 11.9 }),
     spacer(7),
@@ -139,7 +137,7 @@ export async function generateResumePdf() {
   const layout = makeLayout(fonts)
   const pages = []
 
-  const startPage = (withProfile) => {
+  const startPage = (withProfile, columns) => {
     const page = doc.addPage([PAGE.width, PAGE.height])
     pages.push(page)
     page.drawRectangle({ x: 0, y: 0, width: PAGE.width, height: PAGE.height, color: palette.paper })
@@ -160,7 +158,7 @@ export async function generateResumePdf() {
       }
     }
     page.drawLine({ start: { x: 0, y }, end: { x: PAGE.width, y }, thickness: 0.6, color: palette.line })
-    page.drawLine({ start: { x: DIVIDER, y }, end: { x: DIVIDER, y: MARGIN.bottom }, thickness: 0.6, color: palette.line })
+    if (columns) page.drawLine({ start: { x: DIVIDER, y }, end: { x: DIVIDER, y: MARGIN.bottom }, thickness: 0.6, color: palette.line })
     return { page, top: y - 12 }
   }
 
@@ -184,9 +182,9 @@ export async function generateResumePdf() {
     return blocks.slice(index)
   }
 
-  const spread = (left, right, withProfile = false) => {
+  const spread = (left, right = [], withProfile = false) => {
     do {
-      const { page, top } = startPage(withProfile)
+      const { page, top } = startPage(withProfile, right.length > 0)
       const remainingLeft = drawColumn(page, top, LEFT, left)
       const remainingRight = drawColumn(page, top, RIGHT, right)
       if (remainingLeft.length === left.length && remainingRight.length === right.length && (left.length || right.length)) {
@@ -200,34 +198,15 @@ export async function generateResumePdf() {
     } while (left.length || right.length)
   }
 
-  const recent = resume.projects.filter((item) => item.recent)
-  const earlier = resume.projects.filter((item) => !item.recent)
-  const currentWork = resume.work.slice(0, 1)
-  const earlierWork = resume.work.slice(1)
   const projectBlocks = (title, items, width) => layout.section(title, items.map((item) => layout.entry(item, width)))
 
-  const primaryGroups = ['Data Engineering & Analytics', 'Development & Automation', 'Design & Prototyping', 'Frontend & Mobile Development']
-  const primarySkills = primaryGroups.map((group) => resume.skills.find((skill) => skill.group === group)).filter(Boolean)
-  const remainingSkills = resume.skills.filter((skill) => !primaryGroups.includes(skill.group))
-
-  // Put recent product work and current data engineering experience on
-  // the opening page, with earlier projects and work on the following page.
-  spread([
-    ...projectBlocks('Recent Project Experience', recent, LEFT.width),
-    ...projectBlocks('Work Experience', currentWork, LEFT.width),
-  ], [
+  // Work comes first; the projects follow across the whole next page.
+  spread(projectBlocks('Work Experience', resume.work, LEFT.width), [
     ...layout.contact(RIGHT.width),
     ...layout.educationBlocks(RIGHT.width),
-    ...layout.skills(RIGHT.width, primarySkills),
+    ...layout.skills(RIGHT.width, resume.skills),
   ], true)
-  if (earlier.length || earlierWork.length) {
-    spread([
-      ...projectBlocks('Earlier Project Experience', earlier, LEFT.width),
-    ], [
-      ...projectBlocks('Earlier Work Experience', earlierWork, RIGHT.width),
-      ...layout.skills(RIGHT.width, remainingSkills, true),
-    ])
-  }
+  spread(projectBlocks('Project Experience', resume.projects, FULL_WIDTH))
 
   pages.forEach((page, index) => {
     const number = `${index + 1} / ${pages.length}`

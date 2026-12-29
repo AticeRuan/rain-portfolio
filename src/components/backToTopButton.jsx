@@ -1,7 +1,6 @@
 'use client'
 import React, { useState, useEffect } from 'react'
 import { Close } from './svg/expand'
-import { color } from 'framer-motion'
 
 const BackToTopButton = () => {
   const [isVisible, setIsVisible] = useState(false)
@@ -32,13 +31,12 @@ const BackToTopButton = () => {
 
   return (
     <button
-      //   color="#478c07"
-      aria-label="back-to-top"
+      aria-label="Back to top"
       onClick={scrollToTop}
       style={{
         display: isVisible ? 'block' : 'none',
       }}
-      className="gouache-round-magnet fixed bottom-4 md:bottom-11 md:right-11 right-4 w-fit h-fit p-3 md:p-5 flex flex-col items-center justify-center z-50"
+      className="gouache-round-magnet fixed bottom-[10px] left-[calc(10px+env(safe-area-inset-left))] md:bottom-11 md:left-[calc(2.25rem+env(safe-area-inset-left))] w-fit h-fit p-3 md:p-4 flex flex-col items-center justify-center z-50"
     >
       <Close />
     </button>

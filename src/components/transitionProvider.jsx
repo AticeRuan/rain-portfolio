@@ -1,19 +1,30 @@
 'use client'
-import { AnimatePresence, motion } from 'framer-motion'
-import React from 'react'
+import { motion } from 'framer-motion'
+import React, { useEffect, useState } from 'react'
 import Navbar from './navbar'
 import MenuBar from './gouache/menuBar'
+import Signs from './room/signs'
 import { usePathname } from 'next/navigation'
 import Footer from './footer'
+import { arrive, travelling } from './room/journey'
 
 
 const TransitionProvider = ({ children }) => {
-  const pathName = usePathname()
+  const path = usePathname()
+  // the shelves and the projects on them are one page
+  const pathName = path.startsWith('/portfolio/') ? '/portfolio' : path
+  // Reached through the room's steam, a page needs no wipe of its own: the
+  // steam lifts from it instead. Decided once per page.
+  const [entry, setEntry] = useState({ pathName, steamed: false })
+  if (entry.pathName !== pathName) setEntry({ pathName, steamed: travelling() })
+  useEffect(() => {
+    arrive()
+  }, [pathName])
   const scene = (
     <div key={pathName} className="w-full h-auto area">
-      {/* Contact's paper unroll is its entrance animation. Do not cover
+      {/* On Contact the letter coming up is the entrance. Do not cover
           it with the site wipe or delay it while the page hydrates. */}
-      {pathName !== '/contact' && (
+      {pathName !== '/contact' && !entry.steamed && (
         <>
           <motion.div
               className="absolute  top-0 bottom-0 right-full h-screen w-screen z-[73] rounded-r-[100px] gouache-mint-wash"
@@ -50,6 +61,7 @@ const TransitionProvider = ({ children }) => {
       <MenuBar showDivider={pathName !== '/' && pathName !== '/contact'}>
         <Navbar />
       </MenuBar>
+      <Signs path={pathName} />
       <div className=" md:h-auto z-20">
         {children}
         <Footer />
@@ -57,11 +69,9 @@ const TransitionProvider = ({ children }) => {
     </div>
   )
 
-  // The letter is already animated on entry, so mount Contact directly to
-  // prevent the previous route's retained transition from replaying it.
-  return pathName === '/contact' ? scene : (
-    <AnimatePresence>{scene}</AnimatePresence>
-  )
+  // Only the present page is ever mounted. Kept on for a leaving transition,
+  // the old one would show the new route a second time, room and all.
+  return scene
 }
 
 export default TransitionProvider

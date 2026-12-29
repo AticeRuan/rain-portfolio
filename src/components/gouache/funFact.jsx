@@ -3,7 +3,7 @@ import React, { useState, useEffect, useRef } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 
 // A small speech bubble that opens a note about the drawings.
-const FunFact = () => {
+const FunFact = ({ children }) => {
   const [open, setOpen] = useState(false)
   const boxRef = useRef()
   const buttonRef = useRef()
@@ -32,11 +32,16 @@ const FunFact = () => {
         ref={buttonRef}
         type="button"
         className="fun-bubble"
+        data-sound="say"
         aria-expanded={open}
         aria-controls="fun-fact-note"
         onClick={() => setOpen((prev) => !prev)}
       >
-        Fun fact
+        {/* bubble and tail are one outline, so it closes everywhere */}
+        <svg viewBox="0 0 120 62" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M43 49.5C34 49 27 47.6 21 45.2C10 41 2.5 34.5 2.6 26C2.8 11.5 28 2.6 62 2.7C95 2.8 117.4 11 117.4 26C117.4 41 94 50.4 58 50C52 55 38 60.6 25 60.4C33.5 58 40 54.5 43 49.5Z" />
+        </svg>
+        <span>Fun fact</span>
       </button>
       <AnimatePresence>
         {open && (
@@ -60,8 +65,7 @@ const FunFact = () => {
             >
               ×
             </button>
-            The little doodles you see around this site are all hand-drawn by
-            me!
+            {children}
           </motion.div>
         )}
       </AnimatePresence>

@@ -21,37 +21,59 @@ test('latest projects and AI integration skills remain in the shared data', () =
   assert.ok(resume.projects.some((project) => project.title.startsWith('Danzi') && project.organisation.includes('In development')))
   assert.ok(resume.projects.some((project) => project.title.startsWith('HupCast') && project.bullets.some((bullet) => bullet.includes('Model Context Protocol'))))
   const items = resume.skills.flatMap((group) => group.items)
-  for (const skill of ['Vibe Coding', 'MCP Configuration & Integration', 'Prompt Engineering', 'SAP BW', 'SQL', 'dbt', 'Database Design', 'AWS', 'Amazon Athena']) {
+  for (const skill of ['Enterprise Solutions', 'Vibe Coding', 'MCP Configuration & Integration', 'Context Engineering', 'SAP BW', 'SQL', 'dbt Cloud', 'ETL', 'Power BI', 'Database Design', 'AWS', 'Amazon Athena']) {
     assert.ok(items.includes(skill))
   }
   assert.ok(resume.work[0].title.includes('Data Engineering'))
   assert.ok(resume.work[0].bullets.some((bullet) => bullet.includes('Next Gen Data programme') && bullet.includes('business stakeholders')))
-  assert.ok(resume.profile.join(' ').includes('analytics engineering skills'))
+  assert.ok(resume.profile.join(' ').includes('analytics engineering'))
   assert.equal('awards' in resume, false)
 })
 
-test('web resume summarises every entry and preserves key skills', async () => {
-  const { renderResume } = await import('../src/lib/resume/markup.js')
-  const html = renderResume()
-  const entries = [...resume.work, ...resume.projects]
-  assert.equal((html.match(/class="resume-summary"/g) || []).length, entries.length)
-  for (const entry of entries) {
-    assert.ok(entry.webSummary)
-    assert.ok(entry.webSummary.length < entry.bullets.join(' ').length)
+test('the recipe book holds the same facts on both kinds of page', async () => {
+  const { makePages } = await import('../src/lib/resume/pages.js')
+  const spread = makePages(false)
+  const phone = makePages(true)
+  assert.equal(spread.copy.length % 2, 0, 'an open book shows two pages')
+  for (const { where, copy } of [spread, phone]) {
+    const html = copy.join('')
+    for (const job of resume.work) for (const text of [job.title, job.organisation, job.date]) assert.ok(html.includes(text), text)
+    for (const group of resume.skills) {
+      assert.ok(group.webItems.every((item) => group.items.includes(item)))
+      for (const item of group.webItems) assert.ok(html.includes(`<li>${item.replaceAll('&', '&amp;')}</li>`), item)
+    }
+    for (const text of [resume.name, resume.title, resume.page.profileHighlight, resume.education.degree, resume.education.institution]) assert.ok(html.includes(text.replaceAll('&', '&amp;')), text)
+    assert.ok(html.includes('href="/resume/download"'))
+    // the contents page leads to the chapters
+    for (const id of ['work', 'skills', 'education', 'away']) assert.match(copy[1], new RegExp(`data-go="${id}".*?<span>${where[id] + 1}</span>`))
+    assert.ok(!html.includes('undefined'))
   }
-  for (const skill of ['SAP BW', 'SQL', 'dbt', 'Database Design', 'AWS', 'Amazon Athena', 'Vibe Coding', 'MCP Configuration &amp; Integration', 'Prompt Engineering']) {
-    assert.ok(html.includes(skill), `Missing online skill: ${skill}`)
+})
+
+test('on a small screen the words go on to more pages, none lost', async () => {
+  const { makePages } = await import('../src/lib/resume/pages.js')
+  const words = (book) => new Set(book.copy.join(' ').replace(/<[^>]+>/g, ' ').split(/\s+/).filter((w) => w && !/^\d+$/.test(w)))
+  // a rough measure: the length of the words, on ever smaller pages
+  for (const phone of [false, true]) for (const room of [900, 420, 260, 160]) {
+    const heightOf = (html) => html.replace(/<[^>]+>/g, '').length / room
+    const book = makePages(phone, heightOf)
+    assert.ok(book.copy.every((html) => heightOf(html) <= 1), `${room}: every page fits`)
+    if (!phone) assert.equal(book.copy.length % 2, 0)
+    const have = words(book)
+    for (const word of words(makePages(phone))) assert.ok(have.has(word), `${room}: ${word}`)
+    for (const n of Object.values(book.where)) assert.ok(n < book.copy.length)
   }
-  assert.ok(html.includes('<strong>' + resume.profileHighlight + '</strong>'))
-  assert.ok(resume.profileHighlight.includes('automating repetitive tasks'))
-  assert.ok(html.includes('Next Gen Data programme'))
-  assert.ok(html.includes('In development'))
-  assert.ok(!html.includes('Relevant Coursework'))
-  assert.ok(!html.includes('full-refresh testing'))
-  assert.ok(!html.includes('server-side input validation'))
-  assert.ok(resume.work[0].bullets.some((bullet) => bullet.includes('full-refresh testing')))
-  assert.ok(resume.projects.find((item) => item.title.startsWith('HupCast')).bullets.some((bullet) => bullet.includes('server-side input validation')))
-  for (const group of resume.skills) {
-    assert.ok(group.webItems.every((item) => group.items.includes(item)))
+})
+
+test('the page starts with the book where the room leaves it', async () => {
+  const { closedBook, placeBook } = await import('../src/components/recipe/place.js')
+  const { scenes } = await import('../src/components/room/scenes.js')
+  for (const [W, H] of [[1440, 900], [1280, 640], [390, 664], [375, 553], [844, 390], [1024, 1366]]) {
+    const book = closedBook(W, H)
+    const land = scenes.recipe.wide(W, H)
+    assert.ok(Math.abs(land.y * H - book.y) < 1e-6 && Math.abs(land.h * H - book.h) < 1e-6)
+    assert.ok(book.y - book.h / 2 > 0 && book.y + book.h / 2 < H, `${W}x${H} fits`)
+    const { vars } = placeBook(W, H, true)
+    assert.ok(parseFloat(vars['--by']) + parseFloat(vars['--PH']) <= H, `${W}x${H} open`)
   }
 })
