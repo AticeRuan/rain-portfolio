@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { layouts, sizes, boxFor, camera, depth, pose, backdropPose, timing, fitRoom, roomMotion, inFocus, sunlight } from '../src/components/room/roomLayout.js'
+import { layouts, sizes, boxFor, camera, depth, pose, backdropPose, timing, fitRoom, roomMotion, inFocus, sunlight, wayTo } from '../src/components/room/roomLayout.js'
 import { landingOf, scenes } from '../src/components/room/scenes.js'
 import { billows } from '../src/components/room/steam.js'
 import { placeLight, roomLightAt, REST, CHANGE, lightSeconds, runLight } from '../src/components/room/roomLight.js'
@@ -8,6 +8,16 @@ import { placeLight, roomLightAt, REST, CHANGE, lightSeconds, runLight } from '.
 const targets=['bench','pantry','fridge','recipe','coffee-table']
 const ratios=[.39,.46,.7,.94,1,1.33,1.6,1.78,2.17,3]
 
+test('a tail points one way there and the opposite way back',()=>{
+  for(const mode of Object.keys(layouts)){
+    for(const a of targets)for(const b of targets)if(a!==b){
+      const [x,y]=wayTo(a,b,mode),[u,v]=wayTo(b,a,mode)
+      assert.ok(Math.abs(Math.hypot(x,y)-1)<1e-9&&Math.abs(x+u)<1e-9&&Math.abs(y+v)<1e-9)
+    }
+    assert.ok(wayTo('bench','fridge',mode)[0]<0&&wayTo('fridge','pantry',mode)[0]>.9)
+    assert.ok(wayTo('bench','coffee-table',mode)[1]>0&&wayTo('bench','recipe',mode)[1]<0)
+  }
+})
 test('both compositions contain every room object within the artwork',()=>{
   for(const layout of Object.values(layouts)){
     for(const name of Object.keys(sizes)){

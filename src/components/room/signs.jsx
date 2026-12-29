@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { prepareTurn, turnTo } from './journey'
+import { wayTo } from './roomLayout'
 import { names } from './roomPicture'
 import './signs.css'
 
@@ -12,10 +13,20 @@ const pages = { bench: 'Home', pantry: 'Portfolio', fridge: 'Social links', reci
 const pictures = { bench: 'kitchen' }
 const sceneOf = { '/': 'bench', '/contact': 'coffee-table', '/fridge': 'fridge', '/resume': 'recipe', '/portfolio': 'pantry' }
 
-export const Disc = ({ picture, say, children }) => (
+// `tail`: the disc is a bubble, with a small pointed tail of the same paper
+export const Disc = ({ picture, say, tail, children }) => (
   <>
-    {/* eslint-disable-next-line @next/next/no-img-element */}
-    <img src={`/paint/ways/${picture}.webp`} alt="" draggable={false} />
+    <span className="sign-cut">
+      {tail && (
+        <span className="sign-tail">
+          <svg viewBox="0 0 200 200" aria-hidden="true">
+            <path d="M170 73Q200 80 233 103Q235 106 231 107Q204 113 172 125Z" />
+          </svg>
+        </span>
+      )}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={`/paint/ways/${picture}.webp`} alt="" draggable={false} />
+    </span>
     <span className="sign-words">{children}</span>
     <span className="sign-say" aria-hidden="true">{say}</span>
   </>
@@ -31,9 +42,16 @@ const lean = ({ currentTarget: disc }) => {
   disc.dataset.say = bottom > H - 100 ? 'above' : side && top > 100 ? 'beside' : top < H / 2 ? 'below' : 'above'
 }
 
-// Small paper discs that lead to the other scenes, each roughly on the side
-// where that place stands in the Room, and apart from each other. A press turns
-// the eye that way, straight to the other scene (turnTo in journey.js). Every scene has its own
+// The tail's turn, in both of the room's compositions (signs.css picks one)
+const degrees = (from, to, mode) => {
+  const [x, y] = wayTo(from, to, mode)
+  return `${Math.round((Math.atan2(y, x) * 180) / Math.PI)}deg`
+}
+const tails = (from, to) => ({ '--wide': degrees(from, to, 'wide'), '--tall': degrees(from, to, 'tall') })
+
+// Small paper bubbles that lead to the other scenes, each roughly on the side
+// where that place stands in the Room, its tail pointing there, and apart from
+// each other. A press turns the eye the way the tail points, straight to the other scene (turnTo in journey.js). Every scene has its own
 // arrangement in signs.css. On a phone their names are only read out.
 export default function Signs({ path }) {
   const router = useRouter()
@@ -79,11 +97,11 @@ export default function Signs({ path }) {
   return (
     <nav ref={nav} className="signs" data-at={here} aria-label="Other places in the kitchen">
       {order.filter((id) => id !== here).map((id) => (
-        <button key={id} type="button" className={`sign sign-${id}`} aria-label={`${names[id]}: ${pages[id]}`} onPointerEnter={(e) => {
+        <button key={id} type="button" className={`sign sign-${id}`} style={tails(here, id)} aria-label={`${names[id]}: ${pages[id]}`} onPointerEnter={(e) => {
             lean(e)
             prepareTurn(router, id)
           }} onFocus={lean} onClick={(e) => go(id, e.currentTarget)}>
-          <Disc picture={`${pictures[id] ?? id}-${paper}`} say={pages[id]}>{names[id]}</Disc>
+          <Disc tail picture={`${pictures[id] ?? id}-${paper}`} say={pages[id]}>{names[id]}</Disc>
         </button>
       ))}
     </nav>

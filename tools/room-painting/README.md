@@ -84,8 +84,9 @@ both sides meanwhile, so no edge shows.
 ### The buttons between the places
 
 They replace the menu. `Signs` (`signs.jsx`, put on every page by
-`TransitionProvider`) shows a paper disc for each other place, roughly in the
-direction it stands in the room, and `.room-entry` is the same disc for the
+`TransitionProvider`) shows a paper bubble for each other place, roughly in the
+direction it stands in the room, with a small tail that points exactly there
+(`wayTo` in `roomLayout.js`). `.room-entry` is a disc without a tail for the
 whole kitchen, always in the bottom right corner. Back to top (home page) is
 bottom left. Names stand under them only on
 screens from 1900px wide. Under the pointer or for the keyboard a bubble says
@@ -101,9 +102,9 @@ tap; on a computer a puff of smoke rises from one of them now and then (`data-as
 right edge is left to the story's own dots.
 
 `turnTo(router, to, disc)` in `journey.js` is what a press does: the furniture
-slides away from the disc while the wall and floor stand still, steam comes out
-of the disc and covers it all, and the next scene's furniture slides in from the
-disc's side. What slides is `data-scene-grow`, plus `data-scene-slide` for what
+slides the opposite way of the bubble's tail while the wall and floor stand still, steam comes out
+of the disc and covers it all, and the next scene's furniture slides in from
+the side the tail points to. What slides is `data-scene-grow`, plus `data-scene-slide` for what
 should not grow (a title, say). Rain's rule: only these discs go straight from
 scene to scene. "View all projects" and "Email me" pass through the whole
 kitchen (`throughRoom`), so that visitors find out about it.

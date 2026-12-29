@@ -62,6 +62,13 @@ export function boxFor(layout,id){
   const [sw,sh]=sizes[id]
   return {x,y,w,h:w*sh/sw}
 }
+// Which way `to` lies from `from` in the room: [x, y], one long. The tails of
+// the paper bubbles point there and the eye turns there (signs.jsx, turnTo).
+export function wayTo(from,to,mode){
+  const [a,b]=[from,to].map(id=>boxFor(layouts[mode],id))
+  const x=b.x+b.w/2-a.x-a.w/2,y=b.y+b.h/2-a.y-a.h/2,far=Math.hypot(x,y)||1
+  return [x/far,y/far]
+}
 // How near each piece stands: nearer ones move further and leave sooner.
 export const depth={picture:.77,recipe:.8,pantry:.92,fridge:.92,'side-table':.94,bench:1,rug:1.1,chair:1.12,'coffee-table':1.18}
 const WALL=.7

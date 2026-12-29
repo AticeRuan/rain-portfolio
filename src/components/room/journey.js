@@ -1,9 +1,9 @@
 import { flushSync } from 'react-dom'
 import { entrance } from '../kitchen/effects'
 import { beginAgain } from './beginning'
-import { awayEase, roomMotion } from './roomLayout'
+import { awayEase, roomMotion, wayTo } from './roomLayout'
 import { canSteam, raiseSteam, steamArt } from './steam'
-import { GROW, landingOf, scenes } from './scenes'
+import { GROW, landingOf, modeOf, scenes } from './scenes'
 
 // Going from one page of the site to another behind the steam. The steam hangs
 // on the document itself, so it outlives the page that raised it; whichever
@@ -123,10 +123,10 @@ export function prepareTurn(router, to, pictures = true) {
   if (pictures && scenes[to]) prepareScene(to)
 }
 
-// From one scene straight to another by one of the paper discs: the eye turns
-// towards the disc, so the furniture slides the other way, before a wall that
+// From one scene straight to another by one of the paper bubbles: the eye turns
+// the way its tail points, so the furniture slides the other way, before a wall that
 // stands still. The steam comes out meanwhile, and nothing stops before all is
-// covered. The next scene's furniture then slides in from the disc's side.
+// covered. The next scene's furniture then slides in from that side.
 export async function turnTo(router, to, disc, go = () => router.push(scenes[to]?.href ?? '/')) {
   if (leaving || under) return
   if (!canSteam()) return go()
@@ -135,18 +135,22 @@ export async function turnTo(router, to, disc, go = () => router.push(scenes[to]
   const { innerWidth: W, innerHeight: H } = window
   const r = disc?.getBoundingClientRect()
   const at = r ? [r.left + r.width / 2, r.top + r.height / 2] : [W / 2, 0]
-  const x = at[0] / W - 0.5
-  const y = at[1] / H - 0.5
-  const long = Math.hypot(x, y) || 1
-  const turn = [x / long, y / long]
+  const here = document.querySelector('.signs')?.dataset.at
+  const turn = here && here !== to ? wayTo(here, to, modeOf(W, H)) : [0, -1]
   const { home, things } = furniture()
   const root = document.documentElement
   root.toggleAttribute('data-turning', true)
   home?.toggleAttribute('data-arriving', true)
   const [dx, dy] = reach([-turn[0], -turn[1]], TURN)
-  const sliding = things.map((el) =>
-    el.animate([{ translate: '0 0' }, { translate: `${dx}px ${dy}px` }], { duration: LEAD + COVER, easing: awayEase, fill: 'forwards' })
-  )
+  // the home page's counter cannot rise, so on the way down it comes closer
+  const nearer = home ? 1 + 0.16 * Math.max(0, turn[1]) : 1
+  const sliding = things.map((el) => {
+    if (nearer > 1) {
+      const { left, top } = el.getBoundingClientRect()
+      el.style.transformOrigin = `${W / 2 - left}px ${H - top}px`
+    }
+    return el.animate([{ translate: '0 0', scale: 1 }, { translate: `${dx}px ${dy}px`, scale: nearer }], { duration: LEAD + COVER, easing: awayEase, fill: 'forwards' })
+  })
   await sleep(LEAD)
   const steam = raiseSteam(at, { cover: COVER })
   await Promise.race([steam.covered, sleep(COVER - EARLY)])
@@ -155,6 +159,7 @@ export async function turnTo(router, to, disc, go = () => router.push(scenes[to]
   // still there only if the next page never comes
   setTimeout(() => {
     sliding.forEach((a) => a.cancel())
+    if (nearer > 1) things.forEach((el) => (el.style.transformOrigin = ''))
     if (home?.isConnected) home.toggleAttribute('data-arriving', false)
   }, 8000)
   handOn(steam, to, 'page', go, turn)
