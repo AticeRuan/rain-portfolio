@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import { brush } from '@/app/fonts'
 import Drawing from '../gouache/drawing'
 import { byId, doodles } from './doodles'
+import { stickers } from './stickers'
 import { collection, onSay } from './collection'
 import './doodles.css'
 
@@ -15,7 +16,7 @@ const useBeforePaint = typeof window === 'undefined' ? useEffect : useLayoutEffe
 /* eslint-disable @next/next/no-img-element */
 // `inside` goes between the bag's two halves
 const Bag = ({ full, children }) => (
-  <span className="bag" aria-hidden="true">
+  <span className="tote" aria-hidden="true">
     <img src={`/paint/doodles/bag${full ? '-full' : ''}-back.webp`} alt="" draggable={false} />
     <span className="bag-mouth">{children}</span>
     <img src={`/paint/doodles/bag${full ? '-full' : ''}-front.webp`} alt="" draggable={false} />
@@ -92,12 +93,9 @@ function Album({ found, onClose, onEmpty }) {
       <p>{all ? 'Rain drew every one, and one with a little help. Thank you for looking so closely.' : 'The rest are hiding around the kitchen.'}</p>
       <ul>
         {doodles.map(({ id, name }) => (
-          <li key={id} data-found={found.includes(id) || undefined}>
+          <li key={id}>
             {found.includes(id) ? (
-              <>
-                <span className="sr-only">{name}</span>
-                <Drawing name={id} />
-              </>
+              <img src={`/paint/doodles/stickers/${id}.webp`} width={stickers[id][0]} height={stickers[id][1]} alt={name} draggable={false} />
             ) : (
               <span className={brush.className} aria-label="Not found yet">?</span>
             )}
@@ -174,6 +172,9 @@ export default function DoodleBag() {
   async function collect(id, el) {
     if (busy.current || found.includes(id)) return
     busy.current = true
+    // the page may be left while the copy is still on its way
+    const keep = () => collection.add(id)
+    window.addEventListener('pagehide', keep)
     setSaid(null)
     el.focus?.({ preventScroll: true })
     const next = count + 1
@@ -183,7 +184,7 @@ export default function DoodleBag() {
       // the first and the last go into the large bag in the middle
       if (special) setBig({ kind: special, count })
       await wait(special ? 60 : 0)
-      const bag = (special ? stage : root).current?.querySelector('.bag')
+      const bag = (special ? stage : root).current?.querySelector('.tote')
       if (!quiet && bag) {
         const copy = await fly(el, bag)
         setLanding(id)
@@ -191,7 +192,7 @@ export default function DoodleBag() {
         copy.remove()
         await wait(480)
       }
-      collection.add(id)
+      keep()
       setLanding(null)
       setPlus((n) => n + 1)
       if (!special) return
@@ -201,14 +202,15 @@ export default function DoodleBag() {
         wait(special === 'all' ? 5200 : 3000),
         wait(500).then(() => new Promise((done) => ['pointerdown', 'keydown'].forEach((n) => window.addEventListener(n, done, { once: true })))),
       ])
-      const small = root.current?.querySelector('.bag')?.getBoundingClientRect()
-      const large = stage.current?.querySelector('.bag')
+      const small = root.current?.querySelector('.tote')?.getBoundingClientRect()
+      const large = stage.current?.querySelector('.tote')
       if (small && large && !quiet) {
         stage.current.toggleAttribute('data-leaving', true)
         const r = large.getBoundingClientRect()
         await large.animate([{ transform: 'none' }, { transform: `translate(${small.left - r.left}px,${small.top - r.top}px) scale(${small.width / r.width})` }], { duration: 700, easing: 'cubic-bezier(.5,.05,.25,1)', fill: 'forwards' }).finished.catch(() => {})
       }
     } finally {
+      window.removeEventListener('pagehide', keep)
       setBig(null)
       setLanding(null)
       busy.current = false

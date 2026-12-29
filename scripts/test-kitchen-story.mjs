@@ -229,7 +229,7 @@ test('the acts follow one another, and each dot shows a picture of its own act',
   acts.forEach(({ from, at }, i) => {
     if (i) assert.ok(from > acts[i - 1].from)
     assert.equal(actAt(at), i)
-    // it is a place where the story rests
-    if (Number.isFinite(at)) assert.ok(stops.some((s) => Math.abs(scrollFor(s) - scrollAt(at)) < 0.02))
+// how I work starts with the tangle still whole, one push before it is undone
+    if (i === 1) assert.ok(at < 9.75 && nextStop(stops, playAt(scrollAt(at)), 1) === 10.85)
   })
 })

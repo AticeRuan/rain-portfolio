@@ -7,9 +7,11 @@ import Drawing from '@/components/gouache/drawing'
 import Doodle from '@/components/doodles/doodle'
 import { byId } from '@/components/doodles/doodles'
 import { say } from '@/components/doodles/collection'
-import { roomLightAt } from '@/components/room/roomLight'
+import { LightOnWall } from '@/components/room/wallLight'
 import { checkLetter, LONGEST } from '@/lib/letters/check'
 import TeaThings from './teaThings'
+import { coffeeUnit } from './unit'
+import useWriting from './useWriting'
 import './coffee.css'
 
 const art = (name) => `/paint/coffee/${name}.webp`
@@ -22,32 +24,13 @@ const Layer = ({ name, className = '' }) => (
   <img src={art(name)} alt="" draggable={false} className={`ct-${name} ${className}`} />
 )
 
-// The same light as on the Room's wall, on the same clock, so it carries on.
-function Sunlight() {
-  const light = useRef(null)
-  useEffect(() => {
-    let frame = 0
-    let last = -Infinity
-    const draw = (now) => {
-      if (!still()) frame = requestAnimationFrame(draw)
-      if (now - last < 100) return
-      last = now
-      const l = roomLightAt(still() ? 0 : now / 1000)
-      const el = light.current
-      if (!el) return // the page is being left
-      el.firstElementChild.setAttribute('d', l.d)
-      el.style.transform = `translate(${l.x * 100}%,${l.y * 100}%) skewX(${l.skew}deg)`
-      el.style.opacity = l.alpha
-      el.style.filter = `blur(${l.blur * 2}px)`
-    }
-    draw(performance.now())
-    return () => cancelAnimationFrame(frame)
-  }, [])
-  return (
-    <svg ref={light} className="ct-sunlight" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-      <path fill="#fde58e" />
-    </svg>
-  )
+// The room's light on this wall. As in the room, it falls where the portrait
+// hangs (Rain's wish), so it goes by the painting's units, from the middle of
+// the wall's foot. The drawn shapes come out a little to the portrait's right.
+const lightPlace = (W, H) => {
+  const { tall, u, cut } = coffeeUnit(window.innerWidth, window.innerHeight)
+  if (!tall) return { x: W / 2 - 660 * u, y: H - 392 * u, w: 640 * u, h: 368 * u, spot: { x: W / 2 - 370 * u, y: H - 190 * u, side: 330 * u } }
+  return { x: W / 2 - 170 * u, y: H - (cut ? 196 : 250) * u, w: 250 * u, h: (cut ? 190 : 236) * u, spot: { x: W / 2 + 20 * u, y: H - 105 * u, side: 170 * u } }
 }
 
 const TROUBLE = {
@@ -85,6 +68,8 @@ export default function CoffeeTable() {
   const [waiting, setWaiting] = useState(false) // gone from the table, no answer yet
   const posted = useRef({}) // the last letter tried, so that it is kept only once
   const note = useRef(null)
+  const scene = useRef(null)
+  useWriting(scene)
   const timer = useRef(0)
 
   useEffect(() => {
@@ -138,9 +123,22 @@ export default function CoffeeTable() {
   const locked = phase !== 'open'
 
   return (
-    <div className="coffee-scene" data-phase={phase}>
+    <div ref={scene} className="coffee-scene" data-phase={phase}>
       <div className="ct-wall">
-        <Sunlight />
+        <LightOnWall place={lightPlace} />
+        {/* the sheep's portrait; its words reach out of the frame */}
+        <div className="ct-portrait">
+          <Layer name="frame-back" />
+          <Drawing name="sheep" className="ct-sheep" />
+          <Layer name="frame" />
+          <Drawing name="sheep" className="ct-sheep ct-sheep-words" />
+          {/* the whole picture speaks, frame and all */}
+          <button type="button" data-doodle="sheep" className="ct-sheep-button" aria-label={byId.sheep.name} onClick={(e) => say('sheep', e.currentTarget.parentElement, e.detail === 0)} />
+        </div>
+        {/* the same light, over the portrait */}
+        <div className="ct-lit">
+          <LightOnWall place={lightPlace} />
+        </div>
       </div>
       <div className="ct-floor" />
       <div className="ct-stage">
@@ -149,15 +147,6 @@ export default function CoffeeTable() {
           <div className="ct-chair">
             <Layer name="chair-back" />
             <Layer name="chair-front" />
-          </div>
-          {/* the sheep's portrait; its words reach out of the frame */}
-          <div className="ct-portrait">
-            <Layer name="frame-back" />
-            <Drawing name="sheep" className="ct-sheep" />
-            <Layer name="frame" />
-            <Drawing name="sheep" className="ct-sheep ct-sheep-words" />
-            {/* the whole picture speaks, frame and all */}
-            <button type="button" data-doodle="sheep" className="ct-sheep-button" aria-label={byId.sheep.name} onClick={(e) => say('sheep', e.currentTarget.parentElement, e.detail === 0)} />
           </div>
           <div className="ct-title">
             <h1 aria-label="Say Hello!">

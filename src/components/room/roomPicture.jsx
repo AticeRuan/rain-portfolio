@@ -2,7 +2,8 @@
 
 import { useEffect, useRef } from 'react'
 import { layouts, fitRoom, boxFor, backdropPose, pose, timing, sunlightFor, propsFor, inFocus, roomMotion } from './roomLayout'
-import { lightSeconds, roomLightAt, runLight } from './roomLight'
+import { runLight } from './roomLight'
+import WallLight from './wallLight'
 import { landingOf, modeOf } from './scenes'
 
 export const names = { bench: 'Kitchen Bench', pantry: 'Pantry', fridge: 'Fridge', recipe: 'Recipe Book', 'coffee-table': 'Coffee Table' }
@@ -11,57 +12,6 @@ const onWall = ['picture', 'recipe'] // flat on the wall: the window's light fal
 const hanging = ['picture', 'recipe', 'rug'] // no shadow on the floor
 export const art = (id) => `/paint/room/${id}.webp`
 export const roomArt = ['room-wide', 'room-tall', ...ordered].map(art)
-
-// The light is drawn small and enlarged, as in the kitchen: soft and cheap.
-const SMALL = 150
-function Sunlight({ x, y, w, h }) {
-  const light = useRef(null)
-  useEffect(() => {
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)')
-    let frame = 0
-    let last = -Infinity
-    let shown = null
-    let every = 100
-    // At rest it only creeps, and ten steps a second do; a change takes more.
-    const draw = (now) => {
-      frame = still.matches ? 0 : requestAnimationFrame(draw)
-      if (now - last < every) return
-      last = now
-      const seconds = still.matches ? 0 : lightSeconds(now)
-      if (seconds === shown) return
-      shown = seconds
-      const el = light.current
-      if (!el) return // the page is being left
-      const l = roomLightAt(seconds)
-      every = l.changing ? 30 : 100
-      // the window fills the whole place, the drawn shapes a square in it
-      const side = Math.min(w, h) * 0.86
-      const lw = w + (side - w) * l.away
-      const lh = h + (side - h) * l.away
-      el.firstElementChild.setAttribute('d', l.d)
-      el.style.transform = `translate(${(x + (w - lw) / 2 + l.x * w).toFixed(2)}px,${(y + (h - lh) / 2 + l.y * h).toFixed(2)}px) skewX(${l.skew.toFixed(3)}deg) scale(${lw / SMALL},${lh / SMALL})`
-      el.style.opacity = l.alpha.toFixed(4)
-      el.style.filter = `blur(${l.blur.toFixed(2)}px)`
-    }
-    const start = () => {
-      cancelAnimationFrame(frame)
-      last = -Infinity
-      shown = null
-      draw(performance.now())
-    }
-    start()
-    still.addEventListener('change', start)
-    return () => {
-      cancelAnimationFrame(frame)
-      still.removeEventListener('change', start)
-    }
-  }, [x, y, w, h])
-  return (
-    <svg ref={light} className="room-sunlight" viewBox="0 0 100 100" width={SMALL} height={SMALL} preserveAspectRatio="none" aria-hidden="true">
-      <path fill="#fde58e" />
-    </svg>
-  )
-}
 
 /* eslint-disable @next/next/no-img-element */
 
@@ -115,7 +65,7 @@ export default function RoomPicture({ width, height, full, target, instant, away
     <div className="room-picture" role="group" aria-label="A hand-painted kitchen and sitting room">
       <div className="room-layer room-backdrop" style={move(backdropPose(layout, target, land), { x: 0, y: 0 }, time(target ?? lastTarget.current))}>
         <div className="room-wall" style={{ height: ground, ...paper(wall, (width - sw * wall) / 2, ground - sg * wall) }}>
-          <Sunlight x={sun.x * unit} y={sun.y * unit} w={sun.w * unit} h={sun.h * unit} />
+          <WallLight x={sun.x * unit} y={sun.y * unit} w={sun.w * unit} h={sun.h * unit} />
         </div>
         <div className="room-floor" style={{ top: ground, height: full - ground, ...paper(floor, (width - sw * floor) / 2, -sg * floor) }} />
       </div>
@@ -151,7 +101,7 @@ export default function RoomPicture({ width, height, full, target, instant, away
               {/* the same light as on the wall, at the same place, kept to the piece's own shape */}
               {onWall.includes(id) && (
                 <span className="room-lit" style={{ maskImage: `url(${art(id)})`, WebkitMaskImage: `url(${art(id)})` }}>
-                  <Sunlight x={(sun.x - box.x) * unit} y={(sun.y - box.y) * unit} w={sun.w * unit} h={sun.h * unit} />
+                  <WallLight x={(sun.x - box.x) * unit} y={(sun.y - box.y) * unit} w={sun.w * unit} h={sun.h * unit} />
                 </span>
               )}
               {id === 'bench' &&

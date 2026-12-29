@@ -1,7 +1,12 @@
-.pantry{overflow-x:clip;--ink:#17352e;--paper:#fffdf2;--red:#b3231f;position:relative;color:var(--ink);line-height:1.6}
+/* One screen that never scrolls. It lies a little deeper than the window, for
+   when a phone's bars slide away: what they uncover is more floor. */
+.pantry{--ink:#17352e;--paper:#fffdf2;--red:#b3231f;position:fixed;inset:0 0 auto;z-index:1;height:calc(100vh + 8rem);height:calc(100lvh + 8rem);overflow:clip;color:var(--ink);line-height:1.6}
 .pantry img{max-width:none}
-.pantry-scene{position:relative}
-.pantry-top{display:flex;justify-content:space-between;align-items:center;gap:8px 24px;margin:auto;padding-right:190px}
+.pantry-scene{position:relative;height:100vh;height:100svh}
+/* the title and the buttons end where the cupboard may begin: these heights are
+   also in shelves.js */
+.pantry-top{position:absolute;z-index:1;left:0;right:0;top:0;height:168px;width:min(100% - 32px,var(--wide,100%));margin:auto;padding-bottom:14px;display:flex;justify-content:space-between;align-items:flex-end;gap:8px 24px;pointer-events:none}
+.pantry-top>*{pointer-events:auto}
 .pantry-top h1{font-size:44px;line-height:1.08}
 .pantry-top p{font-size:15px;line-height:1.3;font-weight:500}
 .pantry-kinds{display:flex;gap:8px}
@@ -10,15 +15,22 @@
 .pantry-kinds img{width:27px;height:32px;margin-left:-4px;object-fit:contain}
 .pantry-plain{min-height:44px;padding:6px 16px;background:var(--paper);border:1.5px solid var(--ink);border-radius:13px 10px 12px 9px;font-weight:600;font-size:15px;box-shadow:2px 3px 0 #17352e35;white-space:nowrap}
 .pantry-plain:hover{background:#b5dfce}
-.pantry-empty{min-height:60vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:0 20px}
+.pantry-empty{height:100vh;height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:0 20px}
 .pantry-empty h1{font-size:34px}
 
-/* the cupboard */
-.pantry-stand{position:relative;padding-top:10px}
-.pantry-cupboard{position:relative;margin:auto}
-.pantry-cupboard::before{content:"";position:absolute;left:1%;right:-3%;bottom:-1.2%;height:26px;border-radius:50%;background:#6b4526;opacity:.4;filter:blur(7px)}
-.pantry-wood{position:absolute;inset:0;pointer-events:none}
+/* the cupboards, side by side when there is more than one screen of them */
+.pantry-ground{position:absolute;inset:80% 0 -8rem;--w:max(1700px,100vw);background:#d9b27c url(/paint/room/room-wide.webp) center calc(var(--w)*-.3924)/var(--w) auto no-repeat}
+.pantry-stand{position:absolute;left:0;right:0}
+.pantry-rail{position:absolute;inset:-34px 0;padding:34px var(--left);overflow:auto hidden;scroll-snap-type:x mandatory;scroll-padding-left:var(--left);scrollbar-width:none;overscroll-behavior:contain}
+.pantry-rail::-webkit-scrollbar,.pantry-detail::-webkit-scrollbar{display:none}
+.pantry-cupboard{position:relative;width:max-content}
+.pantry-wood{position:absolute;top:0;height:100%;pointer-events:none;scroll-snap-align:start}
+.pantry-wood::before{content:"";position:absolute;left:1%;right:-1%;bottom:-1.2%;height:26px;border-radius:50%;background:#6b4526;opacity:.4;filter:blur(7px)}
 .pantry-wood div{position:absolute;left:0;width:100%}
+/* on the drawers */
+.pantry-turn{position:absolute;z-index:1;left:50%;translate:-50% 50%;display:flex;align-items:center;background:var(--paper);border-radius:15px 12px 16px 11px;font-weight:600;font-size:15px;box-shadow:2px 3px 0 #17352e40;white-space:nowrap}
+.pantry-turn button{width:46px;height:42px;font-size:27px;line-height:1;padding-bottom:5px}
+.pantry-turn button:disabled{opacity:.3}
 
 /* a package, and its parts */
 .pack{position:absolute;left:0;top:0;transform-origin:50% 100%;transition:transform .6s cubic-bezier(.4,.05,.3,1),opacity .35s;-webkit-user-drag:none}
@@ -46,7 +58,7 @@
 .pantry-dim{position:fixed;inset:0;z-index:56;background:#3a2212;opacity:0;pointer-events:none}
 .pantry-flight{position:fixed;inset:0;z-index:58;pointer-events:none}
 .pantry-leaf{position:absolute;left:0;top:0;transform-origin:0 0;background:var(--paper)}
-.pantry-detail{position:fixed;inset:0;z-index:57;overflow:hidden auto;overscroll-behavior:contain;background:var(--tint)}
+.pantry-detail{position:fixed;inset:0;z-index:57;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;background:var(--tint)}
 .pantry-detail:focus{outline:0}
 .pantry-detail::before{content:"";position:fixed;inset:0;background:url(/paint/pantry/paper.webp) center/cover;mix-blend-mode:multiply;opacity:.75;pointer-events:none}
 body:has(.pantry-detail) :is(.room-entry,.signs){visibility:hidden}
@@ -91,24 +103,28 @@ body:has(.pantry-detail) :is(.room-entry,.signs){visibility:hidden}
 .pantry-sheet .note{width:fit-content;margin:34px 0 0;padding:14px 20px;background:var(--tint);border-radius:4px 7px 5px 8px;font-weight:600}
 .beside{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
 
-@media(min-width:1081px){.pantry-top p{white-space:nowrap}}
-@media(min-width:1081px) and (max-width:1300px){.pantry-top{padding-right:120px;gap:8px 12px}.pantry-top p{font-size:14px}.pantry-kinds{gap:6px}.pantry-kinds button{padding:4px 10px;font-size:14px}}
-@media(max-width:1080px){
-  .pantry-top{flex-wrap:wrap;padding:0 16px;width:100%!important}
-  .pantry-top>div:first-child{padding-right:190px;width:100%}
+@media(max-width:1300px){.pantry-kinds{gap:6px}.pantry-kinds button{padding:4px 10px;font-size:14px}}
+@media(max-width:900px){.pantry-top p{display:none}}
+/* a low window: all in one line with the logo */
+@media(min-aspect-ratio:95/100) and (max-height:480px),(min-aspect-ratio:95/100) and (min-width:1200px) and (max-height:760px){
+  .pantry-top{height:72px;width:auto;margin:0;left:172px;right:104px;padding:0;align-items:center}
+  .pantry-top p{display:none}
+  .pantry-top h1{font-size:36px}
 }
-@media(min-width:768px) and (max-aspect-ratio:95/100){.pantry-top>div:first-child{padding-left:64px}}
-@media(max-width:900px){.beside{grid-template-columns:minmax(0,1fr);gap:8px}}
-@media(max-width:767px){
-  .pantry-top{padding:0 14px;gap:10px;margin-top:-22px}
-  .pantry-top>div:first-child{padding-right:0}
+@media(min-aspect-ratio:95/100) and (max-height:480px){.pantry-top{height:64px}}
+@media(max-width:767px) and (min-aspect-ratio:95/100){.pantry-top{left:74px;right:64px}.pantry-kinds button{padding:4px 8px;font-size:13px}.pantry-kinds img{display:none}}
+/* upright: one under the other */
+@media(max-aspect-ratio:95/100){
+  .pantry-top{height:204px;width:auto;margin:0 14px;padding-bottom:8px;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;text-align:center}
   .pantry-top h1{font-size:38px}
-  /* a way to another place at each side of the title (signs.css) */
-  .pantry-top>div:first-child{text-align:center;padding:0 58px}
-  .pantry-top p{font-size:14px;text-wrap:balance}
-  .pantry-kinds{gap:6px;justify-content:space-between;width:100%}
+  .pantry-top p{display:block;font-size:14px;max-width:min(100%,400px);text-wrap:balance}
   .pantry-kinds button{padding:4px 9px;font-size:13px;gap:3px}
   .pantry-kinds img{width:19px;height:25px;margin-left:-3px}
+}
+@media(max-aspect-ratio:95/100) and (max-height:739px){.pantry-top{height:164px}.pantry-top p{display:none}}
+@media(max-width:374px){.pantry-kinds img{display:none}}
+@media(max-width:900px){.beside{grid-template-columns:minmax(0,1fr);gap:8px}}
+@media(max-width:767px){
   .pantry-spread{display:block;padding:0}
   /* Package and button stand side by side above the paper. Scrolling (--put, 0
      to 1) moves both into a bar between the logo and the menu, where they stay. */
@@ -128,19 +144,17 @@ body:has(.pantry-detail) :is(.room-entry,.signs){visibility:hidden}
 @media(min-width:768px) and (max-height:560px){.pantry-spread aside{padding-top:100px;gap:14px}.pantry-dish{width:28vh}}
 @media(prefers-reduced-motion:reduce){.pack,.pack>*{transition:none}}
 
-/* The room's floor: the cupboard stands on it, and it goes on under the foot of
-   the page. --w is how wide the painting is drawn; its floor starts at .3924. */
-.area:has(.pantry) .gouache-floor{
-  --w:max(1700px,100vw);margin-top:-52px;z-index:-1;
-  background:#d9b27c url(/paint/room/room-wide.webp) center calc(var(--w)*-.3924)/var(--w) auto no-repeat;
-}
-@media(max-width:767px){.area:has(.pantry) .gouache-floor{--w:1500px;min-height:230px;margin-top:-40px;padding-bottom:40px;align-items:flex-end}}
+/* The page has its own floor. Of the site's, the line of small print stays,
+   where there is room for it. */
+.area:has(.pantry) .menu-strip{display:none}
+.area:has(.pantry) .gouache-floor{position:fixed;inset:auto 0 0;z-index:2;min-height:0;margin:0;padding:0 1rem 6px;font-size:.7rem;background:none;pointer-events:none}
+.area:has(.pantry) .gouache-floor .drawing,.area:has(.pantry-detail) .gouache-floor{display:none}
+@media(max-aspect-ratio:95/100),(max-height:480px){.area:has(.pantry) .gouache-floor{display:none}}
 /* the narrowest phones: no room for the speaker beside "Put it back" */
 @media (max-width: 355px) {
   body:has(.pantry-detail) header .sound-button { visibility: hidden; }
 }
 
-/* a drawing of Rain's: up on the cupboard, or on the floor before it where the
-   buttons leave no room above */
-.pantry-cupboard .pantry-doodle{position:absolute;left:calc(1146px*var(--k));top:calc(16px*var(--k));width:calc(84px*var(--k));translate:0 -98%}
-.pantry-cupboard .pantry-doodle[data-tall]{z-index:60;left:calc(70px*var(--k));top:auto;bottom:calc(-14px*var(--k));width:calc(150px*var(--k));translate:none}
+/* a drawing of Rain's, on the floor before the drawers, clear of the shelf's
+   packages and of the buttons in the middle */
+.pantry-stand .pantry-doodle{position:absolute;z-index:50;left:var(--edge);bottom:calc(var(--before)*-1);height:max(52px,calc((var(--base) + var(--before))*1.02));aspect-ratio:520/724}

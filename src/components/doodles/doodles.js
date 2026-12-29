@@ -16,7 +16,7 @@ export const doodles = [
   { id: 'cherries', name: 'Cherries', says: 'Life is sweeter in pairs. Our chief doodling officer agrees.' }, // contents
   { id: 'pomegranate', name: 'Pomegranate', says: 'Every seed was a little test of patience for the one holding the pen.' }, // ingredients
   // the pantry
-  { id: 'cactus-llama', name: 'Cactus and llama', says: 'An unlikely friendship, but we make it work. The human in charge doodled us together.' }, // on top of the cupboard
+  { id: 'cactus-llama', name: 'Cactus and llama', says: 'An unlikely friendship, but we make it work. The human in charge doodled us together.' }, // on the floor before the drawers
   // the fridge
   { id: 'watermelon', name: 'Watermelon', says: 'Staying cool is my full-time job. Rain doodled me that way.' },
   { id: 'drink', name: 'Cold drink', says: 'Refreshing, but sadly undrinkable. Blame the chef’s paintbrush.' },

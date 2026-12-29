@@ -14,16 +14,20 @@ export function closedBook(W, H) {
   return { k, x: W / 2, y: (top + H) / 2, h: PICTURE[1] * k }
 }
 
+// A phone on its side has no room for the discs beside the book's foot.
+const discs = (W, H) => W / H < 0.95 || H > 480
+
 export function placeBook(W, H, open) {
   const single = W / H < 0.95
   const short = !single && H < 760
-  const top = menu(W) + (single ? 52 : 46)
+  // a phone on its side: the book rises between the name and the speaker
+  const between = !single && H <= 480 && W >= 768
+  const top = between ? 36 : menu(W) + (single ? 52 : discs(W, H) ? 46 : 26)
   // The discs that lead elsewhere (signs.css) take their room first: two of them
   // stand side by side, beside the book's foot on a wide screen, else under it.
-  const discs = single || H > 480
-  const under = single ? 116 : discs && W < 1200 ? 92 : Math.max(16, H * 0.035)
+  const under = single ? (W < 768 ? 116 : 120) : discs(W, H) && W < 1200 ? 92 : Math.max(16, H * 0.035)
   let PH = H - top - under
-  const beside = !discs ? 48 : W < 1200 ? 112 : 142
+  const beside = between ? 166 : !discs(W, H) ? 48 : W < 1200 ? 112 : 142
   let PW = single ? Math.min(W * 0.94, PH * (W < 600 ? 0.92 : 0.8)) : Math.min(W / 2 - beside, PH * (short ? 1.18 : 0.829))
   if (single) PH = Math.min(PH, PW * 1.8)
   else PH = Math.min(PH, PW / 0.829)

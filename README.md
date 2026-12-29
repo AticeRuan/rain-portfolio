@@ -145,7 +145,10 @@ comes from the database: adding a project needs no code and no drawing.
 - The package is painted from the project's picture when it is first shown
   (`/api/item/<id>/label`), and kept from then on. A media project uses the
   cover of its YouTube film. Its colour is chosen from the picture.
-- A new shelf appears when the cupboard is full.
+- The page is one screen and never scrolls. `shelves.js` picks the cupboard and
+  the number of shelves that show the most packages at a size one can read; what
+  is left stands in further cupboards beside it, reached by a swipe or the
+  buttons on the drawers. On a computer all of it fits until there are many more.
 - The page of a project is made of blocks, or, without any, of its picture,
   description, links and skills.
 

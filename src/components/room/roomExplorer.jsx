@@ -16,6 +16,10 @@ import './room.css'
 
 const allArt=[...roomArt,...benchProps.flatMap(p=>p.srcs),...steamArt]
 
+// The story behind the room is long: its scroll bar goes while the room is up. It
+// is the root that scrolls, as globals.css clips it sideways.
+const scrollBar=shown=>{document.documentElement.style.overflowY=shown?'':'hidden'}
+
 // The other pages' pictures, held here so they are still at hand on the page.
 let pageArt=null
 
@@ -89,6 +93,7 @@ export default function RoomExplorer() {
     return assets.current
   }
   const unlock=()=>{
+    scrollBar(true)
     if(!lock.current)return
     const {area,oldOverflow,oldPaper,wasInert}=lock.current
     document.body.style.overflow=oldOverflow
@@ -102,6 +107,7 @@ export default function RoomExplorer() {
       const area=homeButton.current?.closest('.area')
       lock.current={area,oldOverflow:document.body.style.overflow,oldPaper:document.documentElement.style.backgroundColor,wasInert:area?.inert??false}
       document.body.style.overflow='hidden'
+      scrollBar(false)
       // phones tint the space around their own bars with this
       document.documentElement.style.backgroundColor='#d9b27c'
       if(area)area.inert=true
@@ -182,6 +188,8 @@ export default function RoomExplorer() {
     flushSync(()=>{setAway(false);setTarget(null);markBusy(false)});homeButton.current?.focus({preventScroll:true})
     if(location.hash==='#room')enter()
   }
+  // coming straight to the room, not even at first
+  useLayoutEffect(()=>{if(location.hash==='#room')scrollBar(false)},[])
   useEffect(()=>{
     mounted.current=true
     const sync=()=>{
@@ -290,7 +298,7 @@ export default function RoomExplorer() {
   return <>
     <button ref={homeButton} className="room-entry" type="button" onClick={openRoom}
       onPointerEnter={loadArt} onFocus={loadArt} disabled={busy||open} hidden={open&&!staged} aria-haspopup="dialog" aria-label="Explore the Kitchen">
-      <Disc picture="room">Explore the Kitchen</Disc>
+      <Disc picture="room" say="See the whole kitchen">Explore the Kitchen</Disc>
     </button>
     {open&&createPortal(
       <section ref={overlay} className={staged?"room-overlay room-staged":"room-overlay"} role="dialog" tabIndex={-1} aria-modal="true" aria-label="Explore the kitchen" onKeyDown={onKeyDown}>

@@ -1,4 +1,6 @@
+import { coffeeUnit } from '../coffee/unit.js'
 import { closedBook } from '../recipe/place.js'
+import { cupboardLanding } from '../pantry/shelves.js'
 import { fridgeArt, fridgeLanding } from '../fridge/fridgeLayout.js'
 
 // Where each piece of the room leads, and where that page shows the piece.
@@ -26,7 +28,7 @@ import { fridgeArt, fridgeLanding } from '../fridge/fridgeLayout.js'
 // The coffee table of the contact page, in the units of its coffee.css: how
 // large one is, how high the painting, and where the table's top lies in it.
 const coffeeTable = (W, H, u, high, middle, wide) => ({
-  x: 0.5, y: (Math.max(H, high * u) - (high - middle) * u) / H, fy: 0.37, w: (wide * u * 1.02) / W,
+  x: 0.5, y: (H - (high - middle) * u) / H, fy: 0.37, w: (wide * u * 1.02) / W,
 })
 
 // the recipe book of the resume page, hanging closed
@@ -38,8 +40,8 @@ const hungBook = (W, H) => {
 export const scenes = {
   pantry: {
     href: '/portfolio',
-    wide: { x: 0.5, y: 0.58, h: 0.78 },
-    tall: { x: 0.5, y: 0.62, w: 0.9 },
+    wide: cupboardLanding,
+    tall: cupboardLanding,
     art: ['cupboard-wide', 'cupboard-tall', 'can-lid', ...['red', 'orange', 'yellow', 'green', 'teal', 'blue', 'plum', 'pink', 'navy'].flatMap((colour) => [`can-fill-${colour}`, `bag-fill-${colour}`, `box-fill-${colour}`])].map((name) => `/paint/pantry/${name}.webp`),
   },
   fridge: {
@@ -59,8 +61,8 @@ export const scenes = {
       ...['chair-back', 'chair-front', 'cup-rain', 'cup-you', 'envelope-back', 'envelope-flap', 'envelope-front', 'frame', 'frame-back', 'milk-jug', 'rug', 'seal', 'steam-a', 'steam-b', 'table', 'tea', 'tea-milk', 'teapot'].map((n) => `/paint/coffee/${n}.webp`),
       ...['sheep-base', 'sheep-bubble', 'letter-kiwi-body', 'letter-kiwi-legs'].map((n) => `/paint/rain/${n}.webp`),
     ],
-    wide: (W, H) => coffeeTable(W, H, Math.min(W / 1440, Math.max(H / 860, 0.75)), 860, 630, 1235),
-    tall: (W, H) => coffeeTable(W, H, Math.min(W / 390, Math.max(H / 794, 1)), 794, 655, 720),
+    wide: (W, H) => coffeeTable(W, H, coffeeUnit(W, H).u, 860, 630, 1235),
+    tall: (W, H) => coffeeTable(W, H, coffeeUnit(W, H).u, 794, 655, 720),
   },
 }
 export const modeOf = (width, height) => (width / height < 0.95 ? 'tall' : 'wide')

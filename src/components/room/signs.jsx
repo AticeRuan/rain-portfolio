@@ -2,21 +2,34 @@
 
 import { useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
-import { turnTo } from './journey'
+import { prepareTurn, turnTo } from './journey'
 import { names } from './roomPicture'
 import './signs.css'
 
 const order = ['fridge', 'bench', 'recipe', 'pantry', 'coffee-table']
+// what each of them really is, for the bubble
+const pages = { bench: 'Home', pantry: 'Portfolio', fridge: 'Social links', recipe: 'Resume', 'coffee-table': 'Contact' }
 const pictures = { bench: 'kitchen' }
 const sceneOf = { '/': 'bench', '/contact': 'coffee-table', '/fridge': 'fridge', '/resume': 'recipe', '/portfolio': 'pantry' }
 
-export const Disc = ({ picture, children }) => (
+export const Disc = ({ picture, say, children }) => (
   <>
     {/* eslint-disable-next-line @next/next/no-img-element */}
     <img src={`/paint/ways/${picture}.webp`} alt="" draggable={false} />
     <span className="sign-words">{children}</span>
+    <span className="sign-say" aria-hidden="true">{say}</span>
   </>
 )
+
+// Where the bubble has room: beside a disc at the screen's side, else below or
+// above it, and never past the edge.
+const lean = ({ currentTarget: disc }) => {
+  const { left, right, top, bottom } = disc.getBoundingClientRect()
+  const { innerWidth: W, innerHeight: H } = window
+  const side = left < 100 ? 'left' : right > W - 100 ? 'right' : ''
+  disc.dataset.edge = side
+  disc.dataset.say = bottom > H - 100 ? 'above' : side && top > 100 ? 'beside' : top < H / 2 ? 'below' : 'above'
+}
 
 // Small paper discs that lead to the other scenes, each roughly on the side
 // where that place stands in the Room, and apart from each other. A press turns
@@ -25,8 +38,13 @@ export const Disc = ({ picture, children }) => (
 export default function Signs({ path }) {
   const router = useRouter()
   const here = sceneOf[path]
+  // the other scenes' pages are small and fetched at once; their pictures when
+  // this scene has settled, the home page having more of its own to fetch first
   useEffect(() => {
-    if (here !== 'bench') router.prefetch('/')
+    if (!here) return
+    order.forEach((id) => id !== here && prepareTurn(router, id, false))
+    const later = setTimeout(() => order.forEach((id) => id !== here && prepareTurn(router, id)), here === 'bench' ? 6000 : 2500)
+    return () => clearTimeout(later)
   }, [router, here])
   const nav = useRef(null)
   // On the home page the discs leave the row at the top once the story begins,
@@ -61,8 +79,11 @@ export default function Signs({ path }) {
   return (
     <nav ref={nav} className="signs" data-at={here} aria-label="Other places in the kitchen">
       {order.filter((id) => id !== here).map((id) => (
-        <button key={id} type="button" className={`sign sign-${id}`} aria-label={names[id]} onClick={(e) => go(id, e.currentTarget)}>
-          <Disc picture={`${pictures[id] ?? id}-${paper}`}>{names[id]}</Disc>
+        <button key={id} type="button" className={`sign sign-${id}`} aria-label={`${names[id]}: ${pages[id]}`} onPointerEnter={(e) => {
+            lean(e)
+            prepareTurn(router, id)
+          }} onFocus={lean} onClick={(e) => go(id, e.currentTarget)}>
+          <Disc picture={`${pictures[id] ?? id}-${paper}`} say={pages[id]}>{names[id]}</Disc>
         </button>
       ))}
     </nav>

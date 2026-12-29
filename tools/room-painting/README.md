@@ -87,15 +87,17 @@ They replace the menu. `Signs` (`signs.jsx`, put on every page by
 `TransitionProvider`) shows a paper disc for each other place, roughly in the
 direction it stands in the room, and `.room-entry` is the same disc for the
 whole kitchen, always in the bottom right corner. Back to top (home page) is
-bottom left. The name comes up under the pointer or for the keyboard, and
-stays only on screens from 1900px wide; on a phone only screen readers get it. One disc after another wriggles; they rest while somebody
+bottom left. Names stand under them only on
+screens from 1900px wide. Under the pointer or for the keyboard a bubble says
+what the page is (`pages` in `signs.jsx`); on a phone only screen readers get
+both. One disc after another wriggles; they rest while somebody
 writes, and with reduced motion. The GitHub, LinkedIn, Medium and email links
 that were in the menu are on the fridge.
 
 The coffee table's disc is low on every page. On the home page the discs stand
 in a row at the top; once the story begins they lie half behind the screen's
 edges, pale and still, and come out for a pointer, the keyboard or a first
-tap (`data-aside`, `data-moving`, `data-out` in `signs.jsx`). The middle of the
+tap; on a computer a puff of smoke rises from one of them now and then (`data-aside`, `data-moving`, `data-out` in `signs.jsx`). The middle of the
 right edge is left to the story's own dots.
 
 `turnTo(router, to, disc)` in `journey.js` is what a press does: the furniture
@@ -129,6 +131,10 @@ of change for each. The clock stands still while the camera moves and goes on
 from there on the next visit. The same light falls over what hangs on the wall
 (`onWall` in `roomPicture.jsx`): a copy at the same place, masked by the piece's
 own picture, that moves with it and takes no clicks.
+`wallLight.jsx` is the light of every wall but the home page's. The window fills
+the box it is given; the drawn shapes keep their proportions in a square at
+`spot`. Where a wall has no room for them (the Recipe Book, the
+Fridge) `spot={null}` keeps it a window.
 
 The fridge's magnets are on the upper door.
 

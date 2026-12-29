@@ -352,8 +352,12 @@ export function createDirector(root, onAct = () => {}) {
     set('guitar', 4, -176, 4, { r: -13, s: 0.82 })
     set('ukulele', 4, 190, 4, { r: 12, s: 0.6 })
     set('keys', 4, 6, 10, { s: 0.72 })
+    // the pen stops at the edge of the screen: does the stave fit in?
+    const stave = 305 * k <= (EDGE * W) / u
     ;[[-196, -374], [-92, -352], [34, -392], [146, -362], [238, -398]].forEach(([x, y], n) =>
-      set(`note#${n}`, 4, x, y, { s: 0.86, r: n % 2 ? 5 : -4 }),
+      // on a narrow screen the line is no staff: they sit along it, clear of
+      // the arrow at its end
+      set(`note#${n}`, 4, stave ? x : x * 0.7 - 24, stave ? y : y * 0.7 - 164, { s: 0.86, r: n % 2 ? 5 : -4 }),
     )
     set('polaroid', 5, -262, -84, { r: -11 })
     set('polaroid#2', 5, 268, -92, { r: 9, s: 0.92 })
@@ -686,15 +690,15 @@ export function createDirector(root, onAct = () => {}) {
     const camX = pan * L.pitch + (L.turnX - 6 * L.pitch) * ease(t, cue.turn - 0.1, cue.pasta - 0.3)
     const camY = L.H * ease(t, cue.turn + 0.2, cue.pasta)
     const on = t < cue.pasta + 0.05
-    const strip = root.querySelector('.about-strip')
+    const strips = all('.about-strip')
     const things = root.querySelector('.desk-things')
     show(els.desk, on)
-    show(strip, on && t > 0.1)
+    strips.forEach((strip) => show(strip, on && t > 0.1))
     show(els.laptop, on)
     let screen = [0, 0, 1]
     if (on) {
       const dx = -camX * L.u
-      slide(strip, dx, -camY)
+      strips.forEach((strip) => slide(strip, dx, -camY))
       // the camera moves in on the laptop while the rest of the desk slides by
       const drop = L.drop * ease(t, 0, 0.95)
       const near = ease(t, -0.05, 1.04)
@@ -1215,7 +1219,8 @@ export function createDirector(root, onAct = () => {}) {
     const resting = !glide && now === target && finished(shown)
     idle = resting ? idle + dt : 0
     if (reduced.matches) arrow = finished(storyAt(target)) ? 1 : 0
-    else arrow = clamp(arrow + (idle > 0.9 ? dt / 0.7 : -dt / 0.25))
+    // at once; a finger may stand still for a moment between two moves
+    else arrow = clamp(arrow + (idle > (wheel.matches ? 0.1 : 0.22) ? dt / 0.35 : -dt / 0.25))
     pointing = arrow ? pointing + (reduced.matches ? 0 : dt) : 0
     const gap = target - now
     now = Math.abs(gap) < 0.002 || Math.abs(gap) > (wheel.matches ? 7 : 2.5) || reduced.matches ? target : now + gap * follow

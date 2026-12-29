@@ -3,6 +3,9 @@
 body:has(.recipe) .gouache-floor {
   display: none;
 }
+/* on html too: with its own overflow-x (globals.css), the window does not take
+   the body's */
+html:has(.recipe),
 body:has(.recipe) {
   overflow: hidden;
 }
@@ -12,7 +15,7 @@ body:has(.recipe) {
   inset: 0 0 auto;
   height: 100vh;
   height: 100svh;
-  touch-action: pan-y;
+  touch-action: pinch-zoom;
   overscroll-behavior: none;
   color: #17352e;
 }
@@ -31,14 +34,6 @@ body:has(.recipe) {
   height: 100vh;
   height: 100lvh;
   background: url(/paint/kitchen/wall.webp) center/cover;
-}
-.recipe-sun {
-  position: absolute;
-  left: 42%;
-  top: -6%;
-  width: 62%;
-  height: 88%;
-  overflow: visible;
 }
 .recipe .stand {
   position: absolute;
@@ -231,18 +226,16 @@ body:has(.recipe) {
 /* what is on the pages: all sizes follow the page */
 .recipe .copy {
   position: absolute;
-  inset: 4.6% 6.5% 8.6% 10%;
+  inset: 4.6% 6.5% max(8.6%, calc(1.7% + 36px)) 10%; /* clear of the arrows */
   font-size: var(--f);
   line-height: 1.5;
-  overflow: auto;
-  scrollbar-width: none;
-  overscroll-behavior: contain;
+  overflow: clip;
 }
 .recipe .back .copy {
-  inset: 4.6% 10% 8.6% 6.5%;
+  inset: 4.6% 10% max(8.6%, calc(1.7% + 36px)) 6.5%;
 }
 .recipe.single .copy {
-  inset: 3.8% 6% 9.6% 8%;
+  inset: 3.8% 6% max(9.6%, calc(1.7% + 36px)) 8%;
 }
 .recipe .copy p,
 .recipe .copy h1,
@@ -281,6 +274,7 @@ body:has(.recipe) {
 .recipe .copy img {
   display: block;
   max-width: 100%;
+  height: auto;
   user-select: none;
 }
 .recipe .small {
@@ -446,7 +440,7 @@ body:has(.recipe) {
   border-image: url(/paint/chip_mint.webp) 45 fill/12px stretch;
 }
 .recipe .dish:nth-child(2) .chips li,
-.recipe .shelf:nth-of-type(2) .chips li {
+.recipe .chips.yel li {
   border-image-source: url(/paint/chip_yel.webp);
 }
 .recipe .two {
@@ -487,10 +481,10 @@ body:has(.recipe) {
   justify-content: center;
   min-height: 100%;
 }
-.recipe .shelves .shelf:nth-of-type(1) li {
+.recipe .chips.blue li {
   border-image-source: url(/paint/chip_blue.webp);
 }
-.recipe .shelves .shelf:nth-of-type(3) li {
+.recipe .chips.peach li {
   border-image-source: url(/paint/chip_peach.webp);
 }
 .recipe .school .cake {
@@ -525,10 +519,6 @@ body:has(.recipe) {
 }
 .recipe .more a:hover {
   color: #b3231f;
-}
-.recipe .copy.longer {
-  -webkit-mask: linear-gradient(#000 calc(100% - 2.6em),#0000);
-  mask: linear-gradient(#000 calc(100% - 2.6em),#0000);
 }
 .recipe .mid {
   display: flex;
@@ -646,10 +636,11 @@ body:has(.recipe) {
 .recipe.single .tabs {
   position: absolute;
   display: flex;
+  /* over the discs at the bottom (room/signs.css) */
   gap: 6px;
   left: var(--bx);
   width: var(--PW);
-  top: calc(var(--by) + var(--PH) + 7px);
+  top: calc(100svh - 109px);
 }
 .recipe.single .tab {
   position: static;
@@ -691,6 +682,9 @@ body:has(.recipe) {
   .recipe .recipe-pdf {
     top: 1.3rem;
     left: 11rem;
+  }
+  .recipe.single .tabs {
+    top: calc(100svh - 114px);
   }
 }
 /* a phone's page is just tall enough for its words */
@@ -736,21 +730,166 @@ body:has(.recipe) {
 /* a drawing of Rain's in the free space under a page's words; there it can
    never lie over them, however small the page. Only its picture is turned: a
    turned button in the book's own depth cannot be relied on to be hit. */
+.recipe .drawn {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.recipe .drawn > .words.middle {
+  flex: 1;
+  display: grid;
+  align-content: center;
+}
+.recipe .drawn > .words > div {
+  min-height: 0;
+}
 .recipe .page-doodle {
   position: relative;
   z-index: 1;
+  flex: none;
   width: 5.2em;
-  margin: 0.7em 9% 0 auto;
+  margin: 0.5em 9% 0 auto;
 }
-.recipe.single .page-doodle {
+.recipe .page-doodle.small {
   width: 3.4em;
-  margin-top: -0.4em;
+  margin-top: 0;
+}
+.recipe .page-doodle.beside {
+  position: absolute;
+  top: 0;
+  right: 2%;
+  width: 2.7em;
+  margin: 0;
+}
+.recipe .rest .page-doodle {
+  width: min(12em, 55%);
+  margin: 0;
 }
 .recipe .page-doodle img,
 .recipe .page-doodle .drawing {
   display: block;
   width: 100%;
+  height: auto;
 }
 .recipe .page-doodle img {
   rotate: 6deg;
+}
+/* pages dealt out on a small screen: part under part, pictures beside the words */
+.recipe .flow {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.75em;
+  min-height: 100%;
+}
+.recipe .flow.headed {
+  justify-content: flex-start;
+}
+.recipe .flow header {
+  margin-bottom: 0.1em;
+}
+.recipe .flow h4 {
+  margin-top: 0;
+}
+.recipe .flow .lead,
+.recipe .flow .title {
+  display: flow-root;
+}
+.recipe .flow .lead-art {
+  float: right;
+  width: 6.4em;
+  margin: 0 0 0.2em 0.8em;
+}
+.recipe .flow .title .lead-art {
+  width: 3.6em;
+}
+.recipe .flow h2 {
+  font-size: 2.2em;
+}
+.recipe.short .flow h2 {
+  font-size: 1.9em;
+}
+.recipe .flow h1 {
+  font-size: 3em;
+  white-space: nowrap;
+}
+.recipe .flow .role {
+  margin-top: 0.2em !important;
+}
+.recipe .flow .shelf + .shelf {
+  margin-top: 0.2em;
+  padding-top: 0.95em;
+}
+.recipe .flow .contents button {
+  padding-block: 0.35em;
+}
+.recipe .flow .contents + .contents {
+  border-top: 1.5px solid #e4d5b2;
+  padding-top: 0.4em;
+}
+.recipe .flow .away {
+  min-height: 0;
+}
+.recipe .flow .bag {
+  width: 5.5em;
+}
+.recipe .flow .more {
+  margin-top: 0 !important;
+}
+.recipe .rest {
+  display: grid;
+  place-items: center;
+  min-height: 100%;
+}
+.recipe .rest img {
+  width: min(14em, 60%);
+}
+/* a designed page that only just does not fit: smaller pictures, less air */
+.recipe .tight {
+  min-height: 100%;
+  display: grid;
+  align-content: center;
+}
+.recipe .tight :is(.hello, .two, .mid, .shelves, .away) {
+  min-height: 0;
+}
+.recipe .tight .contents button {
+  padding-block: 0.4em;
+}
+.recipe .bare .contents small {
+  display: none;
+}
+.recipe .tight :is(.dish-art, .cake) {
+  width: auto !important;
+  height: 6.4em;
+}
+.recipe .tight .bag {
+  width: 4.6em;
+}
+.recipe .tight .away {
+  gap: 0.5em;
+}
+.recipe .tight .more {
+  margin-top: 0 !important;
+}
+.recipe .tight .shelf + .shelf {
+  margin-top: 0.7em;
+  padding-top: 0.7em;
+}
+/* the page used for measuring */
+.recipe.probe {
+  visibility: hidden;
+  z-index: -1;
+}
+.recipe .probe-page {
+  position: absolute;
+  width: var(--PW);
+  height: var(--PH);
+}
+/* a small phone on its side: the button in the bar, clear of the book */
+@media (max-width: 767px) and (min-aspect-ratio: 95/100) {
+  .recipe .recipe-pdf {
+    top: 0.95rem;
+    left: 5rem;
+  }
 }

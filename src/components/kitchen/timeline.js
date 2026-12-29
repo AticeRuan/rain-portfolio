@@ -18,12 +18,13 @@ export const cue = {
   clear: 34.2,
   end: 36.3,
 }
+const TANGLE = 9.6 // the whole line is one tangle, about to come undone
 // The acts, for the dots at the side: where each begins, and the finished
 // picture that its dot shows (the last: the end of the page). The opening
 // comes before them all.
 export const acts = [
   { name: 'Hello', from: 0.6, at: cue.about + DRAWN * PANEL },
-  { name: 'How I work', from: cue.turn + 0.3, at: 13.6 },
+  { name: 'How I work', from: 9.2, at: TANGLE },
   { name: "Let's talk", from: cue.smoke + 0.2, at: Infinity },
 ]
 export const actAt = (story) => acts.findLastIndex(({ from }) => story >= from)
@@ -31,7 +32,8 @@ export const actAt = (story) => acts.findLastIndex(({ from }) => story >= from)
 export const stills = [
   [-9, -0.3],
   ...Array.from({ length: 7 }, (_, i) => [cue.about - 0.6 + i * PANEL, cue.about + (i + DRAWN) * PANEL]),
-  [cue.turn + 0.6, 13.6],
+  [cue.turn + 0.6, TANGLE],
+  [10.3, 13.6],
   [cue.tools + 0.2, 17.7],
   [cue.automate + 0.4, 20.6],
   [cue.machine, 22.75],

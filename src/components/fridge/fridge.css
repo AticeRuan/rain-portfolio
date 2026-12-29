@@ -19,6 +19,11 @@
 .area:has(.fridge-scene) :is(.menu-strip, .circles) {
   display: none;
 }
+/* nothing scrolls here, and no scroll bar shows (Rain's rule) */
+html:has(.fridge-scene) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
 /* the footer's line stays, low on the fridge; its floor and drawings do not */
 .area:has(.fridge-scene) .gouache-floor {
   position: fixed;
@@ -33,19 +38,15 @@
 }
 @media (max-aspect-ratio: 95/100) {
   .area:has(.fridge-scene) .gouache-floor {
-    padding-inline: 8px 60px;
+    /* on one line beside the two discs in the corner (room/signs.css) */
+    padding-inline: 10px 114px;
+    justify-content: flex-start;
+    font-size: min(0.7rem, 2.5vw);
+    white-space: nowrap;
   }
 }
 .area:has(.fridge-scene) .gouache-floor .drawing {
   display: none;
-}
-.fridge-sunlight {
-  position: absolute;
-  left: 0;
-  top: 0;
-  overflow: visible;
-  transform-origin: 0 0;
-  pointer-events: none;
 }
 .fridge-grow {
   position: absolute;

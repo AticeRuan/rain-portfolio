@@ -11,10 +11,10 @@ const smooth = (t) => t * t * (3 - 2 * t)
 // The light at a moment. The lean, the place and the strength drift at a pace
 // of their own, so that it never stands quite still. `x` and `y` are shares of
 // the light's own size; `away` is 0 for the window and 1 for the drawn shapes.
-export function roomLightAt(seconds) {
+export function roomLightAt(seconds, windowOnly = false) {
   const step = REST + CHANGE
-  const i = Math.floor(seconds / step)
-  const t = smooth(Math.max(0, (seconds - i * step - REST) / CHANGE))
+  const i = windowOnly ? 0 : Math.floor(seconds / step)
+  const t = windowOnly ? 0 : smooth(Math.max(0, (seconds - i * step - REST) / CHANGE))
   const from = i % lights.length
   const to = (i + 1) % lights.length
   const { d, blur, alpha } = melt(lights[from], lights[to], t)
@@ -30,6 +30,21 @@ export function roomLightAt(seconds) {
     skew: -17 + 6 * away + 3 * drift(331, 0),
     away,
     changing: t > 0,
+  }
+}
+
+// Where the light goes, for a box the window fills. The drawn shapes are never
+// stretched: a square, in the middle of the box or at `spot`.
+export function placeLight(l, { x, y, w, h }, spot) {
+  const side = spot?.side ?? Math.min(w, h) * 0.86
+  const mix = (a, b) => a + (b - a) * l.away
+  const width = mix(w, side)
+  const height = mix(h, side)
+  return {
+    x: mix(x + w / 2, spot?.x ?? x + w / 2) - width / 2 + l.x * width,
+    y: mix(y + h / 2, spot?.y ?? y + h / 2) - height / 2 + l.y * height,
+    w: width,
+    h: height,
   }
 }
 

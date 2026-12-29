@@ -1,11 +1,16 @@
 /* The Coffee Table. One unit, --u, sizes the whole painting: 1440 x 860 units on
-   a wide screen, 390 x 794 on an upright one. All places below are in it. */
+   a wide screen, 390 x 794 on an upright one. All places below are in it.
+   Rain's rule: everything is on one screen and nothing ever scrolls, so the unit
+   goes down with the window. Low windows have a composition of their own. The
+   same numbers are in room/signs.css and unit.js: change all three. */
+html:has(.coffee-scene) { overflow: hidden; overscroll-behavior: none; }
 .coffee-scene {
-  --u: min(100vw / 1440, max(100svh / 860, 0.75px));
+  --u: min(100vw / 1440, 100dvh / 860);
   --w: 1440; --h: 860; --ground: 430;
-  --env-x: 200; --env-y: 548; --env-w: 480;      /* the envelope, its pocket's top left */
+  --px: 140; --py: 132; --pw: 290;                /* the portrait */
+  --env-x: 640; --env-y: 548; --env-w: 480;      /* the envelope, its pocket's top left */
   --letter-top: 205; --letter-in: 395; --kiwi-in: 338; --drop: 190; --kiwi-foot: 748;
-  position: relative; width: 100%; min-height: max(100svh, var(--h) * var(--u));
+  position: relative; width: 100%; height: 100dvh;
   margin-top: -6rem; /* under the menu */
   overflow: hidden; overflow: clip; /* clip: a focused field must not scroll the painting */
   color: #17352e; font-weight: 600;
@@ -19,33 +24,44 @@
 }
 .ct-wall {
   top: 0; bottom: calc((var(--h) - var(--ground)) * var(--u)); overflow: hidden;
-  background-size: max(180vw, 288svh) auto; background-position: 42% 100%;
+  background-size: max(180vw, 288dvh) auto; background-position: 42% 100%;
   /* the picture's own floor starts at 565 of 900 */
-  background-position-y: calc(100% + max(180vw, 288svh) * 335 / 1440);
+  background-position-y: calc(100% + max(180vw, 288dvh) * 335 / 1440);
 }
 .ct-floor {
   height: calc((var(--h) - var(--ground)) * var(--u)); bottom: 0;
-  background-size: max(180vw, 288svh) auto; background-position: 50% calc(max(180vw, 288svh) * -565 / 1440);
+  background-size: max(180vw, 288dvh) auto; background-position: 50% calc(max(180vw, 288dvh) * -565 / 1440);
 }
-.ct-sunlight { position: absolute; left: 4%; top: 6%; width: 48%; height: 84%; overflow: visible; }
-.ct-stage { position: relative; flex: none; width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); }
-.ct-near { position: absolute; inset: 0; isolation: isolate; }
+.ct-stage { position: relative; flex: none; width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); translate: 0 calc(-1 * var(--lift, 0px)); transition: translate 0.25s ease-out; }
+.ct-stage { pointer-events: none; }
+.ct-near > :is(.ct-post, .ct-kiwi, .ct-sent, .ct-things) { pointer-events: auto; }
+.ct-near { position: absolute; inset: calc(-1 * var(--cut, 0) * var(--u)) 0 0; isolation: isolate; }
 .coffee-scene img { position: absolute; max-width: none; user-select: none; pointer-events: none; }
 .ct-near > img { width: calc(var(--iw) * var(--u)); left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); }
 
 .ct-rug { --iw: 1590; --x: -75; --y: 400; }
 .ct-table { --iw: 1235; --x: 102; --y: 440; }
 
-.ct-chair { position: absolute; left: calc(1010 * var(--u)); top: calc(372 * var(--u)); width: calc(400 * var(--u)); aspect-ratio: 536 / 612; }
+.ct-chair { position: absolute; left: calc(1030 * var(--u)); top: calc(392 * var(--u)); width: calc(400 * var(--u)); aspect-ratio: 536 / 612; }
 .ct-chair img { inset: 0; width: 100%; }
-.ct-portrait { position: absolute; left: calc(1042 * var(--u)); top: calc(162 * var(--u)); width: calc(292 * var(--u)); aspect-ratio: 400 / 350; }
+/* On the wall, in the window's light as in the room, and clear of the chair.
+   .ct-lit is the light over it, kept to the frame. */
+.ct-wall {
+  --left: calc(50% + (var(--px) - var(--w) / 2) * var(--u));
+  --rise: calc((var(--ground) + var(--cut, 0) - var(--py)) * var(--u)); /* from the wall's foot */
+}
+.ct-portrait { position: absolute; left: var(--left); top: calc(100% - var(--rise)); width: calc(var(--pw) * var(--u)); aspect-ratio: 400 / 350; }
+.ct-lit {
+  position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light;
+  clip-path: inset(calc(100% - var(--rise)) calc(100% - var(--left) - var(--pw) * var(--u)) calc(var(--rise) - var(--pw) * 0.875 * var(--u)) var(--left));
+}
 .ct-portrait img { inset: 0; width: 100%; }
 /* the lower edge of the drawing is behind the frame */
 .ct-portrait .drawing.ct-sheep { position: absolute; width: 92%; left: 12%; top: 10%; }
 .ct-portrait .ct-sheep:not(.ct-sheep-words) { clip-path: inset(-20% -20% 5% -20%); }
 .ct-sheep:not(.ct-sheep-words) .part-bubble, .ct-sheep-words .part-base { display: none; }
 
-.ct-title { position: absolute; left: calc(682 * var(--u)); top: calc(96 * var(--u)); }
+.ct-title { position: absolute; left: calc(478 * var(--u)); top: calc(96 * var(--u)); }
 .ct-title h1 { font-size: calc(78 * var(--u)); line-height: 1; white-space: pre; }
 
 /* ---- the envelope and the letter in it */
@@ -73,21 +89,21 @@
 .coffee-scene :is(a, button):focus-visible { outline: 3px solid #2a4690; outline-offset: 3px; border-radius: 10px; }
 
 /* ---- Kiwi, sitting on the letter's edge as before */
-.ct-kiwi { position: absolute; left: calc(424 * var(--u)); top: calc(96 * var(--u)); width: calc(212 * var(--u)); z-index: calc(var(--env-y) + var(--env-w) * 0.52); transition: transform 0.95s cubic-bezier(0.25, 0.8, 0.3, 1.08) 0.4s; }
+.ct-kiwi { position: absolute; left: calc(864 * var(--u)); top: calc(96 * var(--u)); width: calc(212 * var(--u)); z-index: calc(var(--env-y) + var(--env-w) * 0.52); transition: transform 0.95s cubic-bezier(0.25, 0.8, 0.3, 1.08) 0.4s; }
 .ct-kiwi button { display: block; width: 100%; cursor: pointer; }
 .drawing.ct-kiwi-drawing { width: 100%; transform: scaleX(-1); }
 /* a cake for whoever comes to tea */
-.ct-cake.doodle { position: absolute; --x: 1105; --y: 704; --iw: 150; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--iw) * var(--u)); translate: -50% -94%; z-index: var(--y); }
+.ct-cake.doodle { position: absolute; --x: 1210; --y: 640; --iw: 150; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--iw) * var(--u)); translate: -50% -94%; z-index: var(--y); }
 .ct-sheep-button { position: absolute; inset: 0; cursor: pointer; }
 
 /* ---- tea for two. --x and --y are the point a thing stands on; whatever
    stands nearer is in front. teaThings.jsx reads these places too.
-   Until the letter has gone only the visitor's cup is in front; the rest
-   waits at the back of the table, behind the letter. */
-.ct-thing-teapot { --iw: 252; --x: 352; --y: 616; }
-.ct-thing-cup-rain { --iw: 172; --x: 570; --y: 596; }
-.ct-thing-milk-jug { --iw: 108; --x: 470; --y: 556; }
-.ct-thing-cup-you { --iw: 204; --x: 860; --y: 700; }
+   Before the letter has gone the pot only peeks out from behind it; on a phone
+   the pot and Rain's cup are out of sight. */
+.ct-thing-teapot { --iw: 252; --x: 668; --y: 590; }
+.ct-thing-cup-rain { --iw: 176; --x: 262; --y: 606; }
+.ct-thing-milk-jug { --iw: 112; --x: 432; --y: 580; }
+.ct-thing-cup-you { --iw: 204; --x: 440; --y: 742; }
 .ct-thing {
   position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--iw) * var(--u));
   z-index: calc(var(--y) + var(--dy)); transform-origin: 50% 88%;
@@ -128,7 +144,7 @@
 .ct-stream[data-step='back'] { transform-origin: 50% 100%; transition: transform 0.16s ease-in; }
 
 /* ---- the letter has gone */
-.ct-sent { position: absolute; left: calc(210 * var(--u)); width: calc(430 * var(--u)); top: calc(190 * var(--u)); text-align: center; outline: none; font-size: max(15px, 21 * var(--u)); line-height: 1.4; animation: ct-note 0.4s ease-out 0.15s backwards; }
+.ct-sent { position: absolute; left: calc(665 * var(--u)); width: calc(430 * var(--u)); top: calc(190 * var(--u)); text-align: center; outline: none; font-size: max(15px, 21 * var(--u)); line-height: 1.4; animation: ct-note 0.4s ease-out 0.15s backwards; }
 .ct-sent strong { display: block; font-size: calc(60 * var(--u)); font-weight: 400; line-height: 1.1; }
 .ct-sent p { margin: 0.6em auto 0.8em; max-width: 19em; text-wrap: balance; }
 @keyframes ct-note { from { opacity: 0; } }
@@ -173,20 +189,19 @@
 /* ---- upright screens: its own composition, the chair behind the letter */
 @media (max-aspect-ratio: 95/100) {
   .coffee-scene {
-    --u: min(100vw / 390, max(100svh / 794, 1px));
+    --u: min(100vw / 390, 100dvh / 794);
     --w: 390; --h: 794; --ground: 312;
+    --px: 62; --py: 134; --pw: 140;
     --env-x: 18; --env-y: 514; --env-w: 354;
     --letter-top: 268; --letter-in: 284; --kiwi-in: 246; --drop: 172; --kiwi-foot: 712;
   }
-  .ct-wall { background-image: url('/paint/room/room-tall.webp'); background-size: max(190vw, 98svh) auto; background-position-y: calc(100% + max(190vw, 98svh) * 930 / 800); }
-  .ct-floor { background-image: url('/paint/room/room-tall.webp'); background-size: max(190vw, 98svh) auto; background-position-y: calc(max(190vw, 98svh) * -620 / 800); }
-  .ct-sunlight { left: 2%; top: 22%; width: 60%; height: 74%; }
+  .ct-wall { background-image: url('/paint/room/room-tall.webp'); background-size: max(190vw, 98dvh) auto; background-position-y: calc(100% + max(190vw, 98dvh) * 930 / 800); }
+  .ct-floor { background-image: url('/paint/room/room-tall.webp'); background-size: max(190vw, 98dvh) auto; background-position-y: calc(max(190vw, 98dvh) * -620 / 800); }
   /* the rug shows behind the table, whose far edge is dark against the floor */
   .ct-rug { --iw: 900; --x: -255; --y: 494; }
   .ct-table { --iw: 720; --x: -165; --y: 544; filter: drop-shadow(0 calc(-3 * var(--u)) 0 #9d6330); }
   /* out of sight behind the open letter, there before and after */
   .ct-chair { left: calc(178 * var(--u)); top: calc(350 * var(--u)); width: calc(190 * var(--u)); }
-  .ct-portrait { left: calc(20 * var(--u)); top: calc(124 * var(--u)); width: calc(156 * var(--u)); }
   .ct-title { left: calc(18 * var(--u)); top: calc(76 * var(--u)); width: auto; }
   .ct-title h1 { font-size: calc(46 * var(--u)); }
   .ct-letter { padding: calc(32 * var(--u)) calc(20 * var(--u)) 0; }
@@ -196,19 +211,46 @@
   /* clear of the way to the whole kitchen in the corner; it still shuts in the middle */
   .ct-send { right: 12.5%; --shut: -106%; font-size: calc(18 * var(--u)); }
   .ct-kiwi { left: calc(218 * var(--u)); top: calc(192 * var(--u)); width: calc(126 * var(--u)); }
-  .ct-cake.doodle { --x: 246; --y: 755; --iw: 84; }
+  .ct-cake.doodle { --x: 262; --y: 755; --iw: 78; }
   .ct-thing-teapot { --iw: 124; --x: 100; --y: 650; }
-  .ct-thing-cup-you { --iw: 108; --x: 112; --y: 752; }
-  .ct-thing-milk-jug { --iw: 58; --x: 186; --y: 606; }
+  .ct-thing-cup-you { --iw: 108; --x: 92; --y: 752; }
+  .ct-thing-milk-jug { --iw: 56; --x: 188; --y: 746; }
   .ct-thing-cup-rain { --iw: 96; --x: 290; --y: 616; }
   .ct-sent { left: calc(196 * var(--u)); width: calc(184 * var(--u)); top: calc(124 * var(--u)); font-size: calc(14.5 * var(--u)); }
   .ct-sent strong { font-size: calc(32 * var(--u)); }
   /* room at the left for the way to the fridge (signs.css) */
   .ct-title { left: calc(60 * var(--u)); }
-  .ct-portrait { left: calc(62 * var(--u)); top: calc(134 * var(--u)); width: calc(140 * var(--u)); }
   .ct-sent { left: calc(208 * var(--u)); width: calc(174 * var(--u)); }
-  .ct-foot { left: 0; right: 0; padding: 0 58px 0 8px; text-align: center; font-size: 11px; bottom: 2px; }
+  .ct-foot { left: 0; right: 0; padding: 0 58px 0 8px; text-align: center; white-space: nowrap; font-size: min(11px, 2.7vw); bottom: 2px; }
 }
+
+/* ---- low windows: the letter begins higher up, so there is room to write */
+@media (min-aspect-ratio: 95/100) and (max-height: 600px) {
+  .coffee-scene { --letter-top: 110; --letter-in: 490; --kiwi-in: 433; }
+  .ct-kiwi { top: calc(1 * var(--u)); }
+  .ct-title { left: calc(452 * var(--u)); top: calc(118 * var(--u)); }
+  .ct-title h1 { font-size: calc(46 * var(--u)); }
+  .ct-letter { padding: calc(30 * var(--u)) calc(28 * var(--u)) 0; }
+  .ct-form label { font-size: max(13px, 19 * var(--u)); }
+  .ct-address { font-size: max(12px, 22 * var(--u)); }
+  .ct-address a { font-size: max(10px, 17 * var(--u)); }
+  .ct-sent { top: calc(100 * var(--u)); }
+}
+/* low upright ones (a phone with its browser's bars): the top of the painting
+   is cut off, and what hangs on the wall moves together */
+@media (min-aspect-ratio: 52/100) and (max-aspect-ratio: 95/100) and (max-height: 760px) {
+  .coffee-scene { --u: min(100vw / 390, 100dvh / 684); --h: 684; --cut: 110; --ground: 202; --drop: 200; --px: 62; --py: 173; --pw: 102; }
+  .ct-title { left: calc(178 * var(--u)); top: calc(174 * var(--u)); }
+  .ct-title h1 { font-size: calc(31 * var(--u)); }
+  .ct-kiwi { left: calc(240 * var(--u)); top: calc(214 * var(--u)); width: calc(90 * var(--u)); }
+  .ct-sent { left: calc(176 * var(--u)); width: calc(206 * var(--u)); top: calc(210 * var(--u)); font-size: max(13px, 14.5 * var(--u)); }
+  .ct-sent strong { font-size: calc(28 * var(--u)); }
+  .ct-sent p { margin: 0.2em auto 0.5em; }
+}
+/* the keyboard is up: letter and seal move into what is left of the screen
+   (useWriting), and nothing else lies over them */
+.coffee-scene[data-writing] .ct-kiwi { opacity: 0; }
+.area:has(.coffee-scene[data-writing]) :is(header, .signs, .room-entry) { visibility: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
   .coffee-scene *, .coffee-scene *::before { transition: none !important; animation: none !important; }

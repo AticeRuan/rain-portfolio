@@ -1,4 +1,4 @@
-import { canvas } from './package'
+import { canvas } from './shelves'
 import { opening, rising } from './opening'
 
 // A package comes off the shelf to the middle of the screen, opens, and what
