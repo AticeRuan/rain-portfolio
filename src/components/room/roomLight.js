@@ -38,12 +38,14 @@ export function roomLightAt(seconds) {
 // next visit.
 let passed = 0
 let since = null
-export const lightSeconds = (now) => (passed + (since === null ? 0 : now - since)) / 1000
+// a frame's own time can lie a little before the moment the clock was started
+const running = (now) => (since === null ? 0 : Math.max(0, now - since))
+export const lightSeconds = (now) => (passed + running(now)) / 1000
 export function runLight(run, now) {
   if (run === (since !== null)) return
   if (run) since = now
   else {
-    passed += now - since
+    passed += running(now)
     since = null
   }
 }

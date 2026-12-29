@@ -127,7 +127,7 @@ test('the window light rests, then changes slowly: no jump, no flicker, always o
   assert.ok(REST>CHANGE)
   assert.equal(roomLightAt(0).away,0)
   assert.equal(roomLightAt(0).d,roomLightAt(REST-1).d)
-  runLight(true,1000);runLight(false,3000);assert.equal(lightSeconds(9000),2)
+  runLight(true,1000);assert.equal(lightSeconds(990),0);runLight(false,3000);assert.equal(lightSeconds(9000),2)
   for(const mode of ['wide','tall']){
     const [x,y,w,h]=sunlight[mode]
     assert.ok(x>0&&y>0&&x+w<=layouts[mode].width&&y+h<layouts[mode].ground)
