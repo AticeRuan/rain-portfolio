@@ -189,9 +189,9 @@ html:has(.coffee-scene) { overflow: hidden; overscroll-behavior: none; }
   .coffee-scene {
     --u: min(100vw / 390, 100dvh / 794);
     --w: 390; --h: 794; --ground: 312;
-    --px: 62; --py: 134; --pw: 140;
+    --px: 62; --py: 95; --pw: 140;
     --env-x: 18; --env-y: 514; --env-w: 354;
-    --letter-top: 268; --letter-in: 284; --kiwi-in: 246; --drop: 172; --kiwi-foot: 712;
+    --letter-top: 236; --letter-in: 316; --kiwi-in: 278; --drop: 204; --kiwi-foot: 712;
   }
   .ct-wall { background-image: url('/paint/room/room-tall.webp'); background-size: max(190vw, 98dvh) auto; background-position-y: calc(100% + max(190vw, 98dvh) * 930 / 800); }
   .ct-floor { background-image: url('/paint/room/room-tall.webp'); background-size: max(190vw, 98dvh) auto; background-position-y: calc(max(190vw, 98dvh) * -620 / 800); }
@@ -200,24 +200,21 @@ html:has(.coffee-scene) { overflow: hidden; overscroll-behavior: none; }
   .ct-table { --iw: 720; --x: -165; --y: 544; filter: drop-shadow(0 calc(-3 * var(--u)) 0 #9d6330); }
   /* out of sight behind the open letter, there before and after */
   .ct-chair { left: calc(178 * var(--u)); top: calc(350 * var(--u)); width: calc(190 * var(--u)); }
-  .ct-title { left: calc(18 * var(--u)); top: calc(76 * var(--u)); width: auto; }
-  .ct-title h1 { font-size: calc(46 * var(--u)); }
   .ct-letter { padding: calc(32 * var(--u)) calc(20 * var(--u)) 0; }
   .ct-form { gap: calc(4 * var(--u)); height: calc((var(--env-y) - var(--letter-top) - 26) * var(--u)); padding-top: 0; font-size: max(16px, 16 * var(--u)); }
   .ct-address { font-size: calc(16 * var(--u)); }
   .ct-address a { font-size: calc(13 * var(--u)); }
   /* clear of the way to the whole kitchen in the corner; it still shuts in the middle */
   .ct-send { right: 12.5%; --shut: -106%; font-size: calc(18 * var(--u)); }
-  .ct-kiwi { left: calc(218 * var(--u)); top: calc(192 * var(--u)); width: calc(126 * var(--u)); }
+  .ct-kiwi { left: calc(218 * var(--u)); top: calc(160 * var(--u)); width: calc(126 * var(--u)); }
   .ct-chirp { right: 88%; top: 62%; max-width: calc(180 * var(--u)); font-size: calc(14 * var(--u)); }
   .ct-thing-teapot { --iw: 124; --x: 100; --y: 650; }
   .ct-thing-cup-you { --iw: 108; --x: 92; --y: 752; }
   .ct-thing-milk-jug { --iw: 56; --x: 188; --y: 746; }
   .ct-thing-cup-rain { --iw: 96; --x: 290; --y: 616; }
-  .ct-sent { left: calc(196 * var(--u)); width: calc(184 * var(--u)); top: calc(124 * var(--u)); font-size: calc(14.5 * var(--u)); }
+  .ct-sent { left: calc(196 * var(--u)); width: calc(184 * var(--u)); top: calc(92 * var(--u)); font-size: calc(14.5 * var(--u)); }
   .ct-sent strong { font-size: calc(32 * var(--u)); }
   /* room at the left for the way to the fridge (signs.css) */
-  .ct-title { left: calc(60 * var(--u)); }
   .ct-sent { left: calc(208 * var(--u)); width: calc(174 * var(--u)); }
   .ct-foot { left: 0; right: 0; padding: 0 58px 0 8px; text-align: center; white-space: nowrap; font-size: min(11px, 2.7vw); bottom: 2px; }
 }
@@ -237,13 +234,16 @@ html:has(.coffee-scene) { overflow: hidden; overscroll-behavior: none; }
 /* low upright ones (a phone with its browser's bars): the top of the painting
    is cut off, and what hangs on the wall moves together */
 @media (min-aspect-ratio: 52/100) and (max-aspect-ratio: 95/100) and (max-height: 760px) {
-  .coffee-scene { --u: min(100vw / 390, 100dvh / 684); --h: 684; --cut: 110; --ground: 202; --drop: 200; --px: 62; --py: 173; --pw: 102; }
-  .ct-title { left: calc(178 * var(--u)); top: calc(174 * var(--u)); }
-  .ct-title h1 { font-size: calc(31 * var(--u)); }
-  .ct-kiwi { left: calc(240 * var(--u)); top: calc(214 * var(--u)); width: calc(90 * var(--u)); }
-  .ct-sent { left: calc(176 * var(--u)); width: calc(206 * var(--u)); top: calc(210 * var(--u)); font-size: max(13px, 14.5 * var(--u)); }
+  .coffee-scene { --u: min(100vw / 390, 100dvh / 684); --h: 684; --cut: 110; --ground: 202; --letter-top: 268; --letter-in: 284; --kiwi-in: 246; --drop: 200; --px: 62; --py: 173; --pw: 102; }
+  .ct-kiwi { left: calc(214 * var(--u)); top: calc(200 * var(--u)); width: calc(112 * var(--u)); }
+  .ct-sent { left: calc(176 * var(--u)); width: calc(206 * var(--u)); top: calc(186 * var(--u)); font-size: max(13px, 14.5 * var(--u)); }
   .ct-sent strong { font-size: calc(28 * var(--u)); }
   .ct-sent p { margin: 0.2em auto 0.5em; }
+}
+/* no words on the wall on a phone, upright or on its side (Rain's wish): the
+   heading is there for screen readers only */
+@media (max-aspect-ratio: 95/100), (pointer: coarse) and (max-height: 500px) {
+  .ct-title { left: 50%; top: 50%; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 /* the keyboard is up: letter and seal move into what is left of the screen
    (useWriting), and nothing else lies over them */

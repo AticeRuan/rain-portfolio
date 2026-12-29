@@ -27,7 +27,7 @@ const Layer = ({ name, className = '' }) => (
 const lightPlace = (W, H) => {
   const { tall, u, cut } = coffeeUnit(window.innerWidth, window.innerHeight)
   if (!tall) return { x: W / 2 - 660 * u, y: H - 392 * u, w: 640 * u, h: 368 * u, spot: { x: W / 2 - 370 * u, y: H - 190 * u, side: 330 * u } }
-  return { x: W / 2 - 170 * u, y: H - (cut ? 196 : 250) * u, w: 250 * u, h: (cut ? 190 : 236) * u, spot: { x: W / 2 + 20 * u, y: H - 105 * u, side: 170 * u } }
+  return { x: W / 2 - 170 * u, y: H - (cut ? 196 : 288) * u, w: 250 * u, h: (cut ? 190 : 236) * u, spot: { x: W / 2 + 20 * u, y: H - (cut ? 105 : 143) * u, side: 170 * u } }
 }
 
 const TROUBLE = {
