@@ -12,6 +12,7 @@ import { usePathname } from 'next/navigation'
 
 import SoundButton from './kitchen/soundButton'
 import Medium from './svg/medium'
+import { throughRoom } from './room/journey'
 const links = [
   { url: '/portfolio', title: 'Portfolio' },
   { url: '/contact', title: 'Contact' },
@@ -133,7 +134,7 @@ const Navbar = () => {
         </div>
         {/* Social links */}
         <div className="hidden lg:flex text-xs gap-4 items-center justify-center w-1/3">
-          <Link href="/resume" aria-current={pathname === "/resume" ? "page" : undefined} className={`text-xl font-bold ${pathname === "/resume" ? "gouache-underline" : "hover:animate-pulse"}`}>
+          <Link href="/resume" onClick={(e) => throughRoom(e, '/resume')} aria-current={pathname === "/resume" ? "page" : undefined} className={`text-xl font-bold ${pathname === "/resume" ? "gouache-underline" : "hover:animate-pulse"}`}>
             Resume
           </Link>
           <Link href="https://github.com/AticeRuan">
@@ -152,7 +153,7 @@ const Navbar = () => {
           <SoundButton hint={soundHint} />
         </div>
         <div className="hidden md:flex lg:hidden text-xs gap-2 items-center justify-end w-1/3">
-          <Link href="/resume" aria-current={pathname === "/resume" ? "page" : undefined} className={`font-bold ${pathname === "/resume" ? "gouache-underline" : ""}`}>
+          <Link href="/resume" onClick={(e) => throughRoom(e, '/resume')} aria-current={pathname === "/resume" ? "page" : undefined} className={`font-bold ${pathname === "/resume" ? "gouache-underline" : ""}`}>
             Resume
           </Link>
           <Link href="https://github.com/AticeRuan">
@@ -211,7 +212,10 @@ const Navbar = () => {
                   <Link
                     href={link.url}
                     className={`z-40 ${brush.className}`}
-                    onClick={() => setOpen((prev) => !prev)}
+                    onClick={(e) => {
+                      setOpen(false)
+                      throughRoom(e, link.url)
+                    }}
                   >
                     {link.title}
                   </Link>

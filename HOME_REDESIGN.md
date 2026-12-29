@@ -120,6 +120,10 @@ something else sounds.
   of the story never overlap each other or the motor.
 - "Email me": the steam comes out of the visitor's cup and lifts off the Coffee
   Table (`goToScene` in `room/journey.js`).
+- "View all projects" and the menu's Portfolio, Contact and Resume, pressed on
+  the home page, pass through the room: steam, the whole kitchen, then its camera
+  goes on to the piece and its page (`throughRoom` in `room/journey.js`). It
+  leaves no history entry for the room, so Back returns to the same spot here.
 - Credit: Rain's Ukulele Strumming, performed by Rain Ruan. ℗ 2026 Rain Ruan.
   All rights reserved in this recording. A public web MP3 cannot be protected
   against all downloading or copying; credit and tags assert recording ownership.

@@ -1,6 +1,7 @@
 'use client'
 import { usePathname } from 'next/navigation'
 import Link from 'next/link'
+import { throughRoom } from './room/journey'
 
 const NavLink = ({ link }) => {
   const pathName = usePathname()
@@ -8,6 +9,7 @@ const NavLink = ({ link }) => {
   return (
     <Link
       href={link.url}
+      onClick={(e) => throughRoom(e, link.url)}
       className="relative px-5 py-3 overflow font-bold  bg-tranparent border-none hover:border border-gray-100 rounded-lg  group "
     >
       {pathName !== link.url && (

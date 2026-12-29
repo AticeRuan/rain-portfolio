@@ -11,7 +11,7 @@ import Written from './written'
 import PortfolioItem from '@/components/PortfolioItem'
 import useRead from '@/hooks/useRead'
 import { createDirector } from './director'
-import { goToScene, prepareScene } from '../room/journey'
+import { goToScene, prepareScene, throughRoom } from '../room/journey'
 import './kitchen.css'
 
 // A painted layer. `s` is its name on the stage ("spud#fly1" is one more copy
@@ -114,7 +114,7 @@ const LatestProjects = ({ onFocus, onChange }) => {
           </div>
         )}
       </div>
-      <Link data-s="all-projects" href="/portfolio" className={`kitchen-all ${brush.className}`}>
+      <Link data-s="all-projects" href="/portfolio" className={`kitchen-all ${brush.className}`} onClick={(e) => throughRoom(e, '/portfolio')}>
         View all projects
         <svg viewBox="0 0 54 26" aria-hidden="true">
           <path d="M3 15C16 8 30 9 48 13M36 4C41 8 45 11 50 13C45 15 40 18 37 23" />

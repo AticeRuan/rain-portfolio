@@ -9,7 +9,7 @@ import { canSteam, raiseSteam, steamArt } from './steam'
 import { pauseForRoom } from '../kitchen/sound'
 import SoundButton from '../kitchen/soundButton'
 import { GROW, scenes } from './scenes'
-import { drawn, handOn, potIn, sleep, takeOver } from './journey'
+import { drawn, handOn, offerPassage, potIn, sleep, takeOver } from './journey'
 import './room.css'
 
 const allArt=[...roomArt,...benchProps.flatMap(p=>p.srcs),...steamArt]
@@ -115,7 +115,9 @@ export default function RoomExplorer() {
     unlock()
   }
   const markBusy=value=>{busyRef.current=value;setBusy(value)}
-  const enter=async (direct=false)=>{
+  // `onward`: only passing through, to this piece's page. That leaves no entry of
+  // its own in the history, so Back returns to the page the visitor came from.
+  const enter=async (direct=false,onward=null)=>{
     if(openRef.current||busyRef.current)return
     markBusy(true)
     await loadArt()
@@ -140,6 +142,7 @@ export default function RoomExplorer() {
       } finally {steam.remove()}
     }
     if(!mounted.current)return
+    if(onward){goToScene(onward);return}
     // the room itself takes the focus: no ring on a button nobody asked for
     flushSync(()=>{setInstant(false);markBusy(false)});overlay.current?.focus({preventScroll:true})
     if(location.hash!=='#room')leave()
@@ -186,11 +189,13 @@ export default function RoomExplorer() {
     if(location.hash==='#room')enter(true)
     // have the room ready before it is asked for, once the page has settled
     const early=navigator.connection?.saveData?0:setTimeout(loadArt,4000)
+    const withdraw=offerPassage(id=>enter(false,id))
     window.addEventListener('popstate',sync)
     window.addEventListener('hashchange',sync)
     return ()=>{
       mounted.current=false
       clearTimeout(early)
+      withdraw()
       window.removeEventListener('popstate',sync)
       window.removeEventListener('hashchange',sync)
       unlock()

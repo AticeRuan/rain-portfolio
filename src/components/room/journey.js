@@ -80,6 +80,27 @@ export function prepareScene(piece) {
   ahead[piece] ??= [...steamArt, ...scenes[piece].art].map((src) => Object.assign(new Image(), { fetchPriority: 'low', src }))
 }
 
+// From the home page to a scene's page, the way its room does it: the whole
+// kitchen comes into view first, then its camera goes on to the piece. The room
+// is on the home page already (roomExplorer.jsx) and says here how to do that.
+let passage = null
+export function offerPassage(go) {
+  passage = go
+  return () => {
+    if (passage === go) passage = null
+  }
+}
+// For a link's onClick. Anywhere but on the home page, with a modifier key, or
+// where no steam can rise, the link stays an ordinary link.
+export function throughRoom(e, href) {
+  if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+  const piece = Object.keys(scenes).find((id) => scenes[id].href === href)
+  if (!piece || !passage || !canSteam()) return
+  e.preventDefault()
+  prepareScene(piece)
+  passage(piece)
+}
+
 // A page that was reached through the steam: once its pictures are ready it
 // comes closer, about the place where the room left the piece.
 export async function arrive() {
