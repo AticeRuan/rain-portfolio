@@ -92,7 +92,9 @@ html:has(.coffee-scene) { overflow: hidden; overscroll-behavior: none; }
 .ct-kiwi { position: absolute; left: calc(864 * var(--u)); top: calc(96 * var(--u)); width: calc(212 * var(--u)); z-index: calc(var(--env-y) + var(--env-w) * 0.52); transition: transform 0.95s cubic-bezier(0.25, 0.8, 0.3, 1.08) 0.4s; }
 .ct-kiwi button { display: block; width: 100%; cursor: pointer; }
 .drawing.ct-kiwi-drawing { width: 100%; transform: scaleX(-1); }
-.ct-chirp { position: absolute; right: 97%; top: 8%; width: max-content; max-width: max(170px, 210 * var(--u)); padding: 0.6em 1em; font-size: max(14px, 17 * var(--u)); line-height: 1.35; background: #fffefb; border: 3px solid #17352e; border-radius: 58% 42% 48% 52% / 60% 54% 46% 40%; text-align: center; }
+/* a cake for whoever comes to tea */
+.ct-cake.doodle { position: absolute; --x: 1210; --y: 640; --iw: 150; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--iw) * var(--u)); translate: -50% -94%; z-index: var(--y); }
+.ct-sheep-button { position: absolute; inset: 0; cursor: pointer; }
 
 /* ---- tea for two. --x and --y are the point a thing stands on; whatever
    stands nearer is in front. teaThings.jsx reads these places too.
@@ -207,7 +209,7 @@ html:has(.coffee-scene) { overflow: hidden; overscroll-behavior: none; }
   /* clear of the way to the whole kitchen in the corner; it still shuts in the middle */
   .ct-send { right: 12.5%; --shut: -106%; font-size: calc(18 * var(--u)); }
   .ct-kiwi { left: calc(218 * var(--u)); top: calc(160 * var(--u)); width: calc(126 * var(--u)); }
-  .ct-chirp { right: 88%; top: 62%; max-width: calc(180 * var(--u)); font-size: calc(14 * var(--u)); }
+  .ct-cake.doodle { --x: 262; --y: 755; --iw: 78; }
   .ct-thing-teapot { --iw: 124; --x: 100; --y: 650; }
   .ct-thing-cup-you { --iw: 108; --x: 92; --y: 752; }
   .ct-thing-milk-jug { --iw: 56; --x: 188; --y: 746; }

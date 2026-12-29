@@ -54,12 +54,15 @@ export function fitCupboard(W, H, count) {
     return style
   })
   const width = w * k, height = units * k
+  const y0 = top + (free - height) * 0.55
   return {
     ...best, wood, width, height, base: base * k,
     // on a computer the next one is out of sight: buttons stand in the margins
     step: Math.max(width + GAP, W / H < 0.95 || H <= 480 ? 0 : W),
     left: W / 2 - middle * k,
-    top: top + (free - height) * 0.55,
+    top: y0,
+    // how far before the cupboard its floor is free: discs stand there on a phone
+    before: Math.max(0, Math.min(W / H < 0.95 ? 8 : 24, H - y0 - height - 6)),
   }
 }
 

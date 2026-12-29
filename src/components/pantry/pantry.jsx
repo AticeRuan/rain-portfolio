@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { createPortal, flushSync } from 'react-dom'
 import { usePathname, useRouter } from 'next/navigation'
 import { brush } from '@/app/fonts'
+import Doodle from '@/components/doodles/doodle'
 import { entrance, play } from '@/components/kitchen/effects'
 import RoomDoor from '@/components/room/roomDoor'
 import { coverEdges } from '@/components/room/edges'
@@ -218,6 +219,8 @@ function Shelves({ projects }) {
             })}
           </div>
           </div>
+          {/* before all the cupboards, so that it is there whichever one is */}
+          {fit && <Doodle id="cactus-llama" className="pantry-doodle" data-tall={fit.xs.length < 4 || undefined} style={{ '--base': `${fit.base}px`, '--before': `${fit.before}px`, '--edge': `${fit.left + fit.width * 0.86}px` }} />}
           {screens > 1 && (
             <div className="pantry-turn" data-sound="" role="group" aria-label="Cupboards" style={{ bottom: fit.base / 2 }}>
               <button type="button" aria-label="Previous cupboard" disabled={screen === 0} onClick={() => turn(screen - 1, 'smooth')}>‹</button>

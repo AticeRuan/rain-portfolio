@@ -6,15 +6,17 @@ import WallLight, { pageSeconds } from '../room/wallLight'
 import { entrance } from '../kitchen/effects'
 import { subscribe } from '../kitchen/sound'
 import DoorThing, { swing } from './doorThing'
-import { fridgeAt, fridges, lettersOn, links } from './fridgeLayout'
+import { fridgeAt, fridges, lettersOn, links, penguin } from './fridgeLayout'
 import { loadMagnetSounds } from './magnetSound'
+import { byId } from '../doodles/doodles'
+import { hush, say } from '../doodles/collection'
 import '../kitchen/kitchen.css' // the menu's speaker is dressed there
 import './fridge.css'
 
 /* eslint-disable @next/next/no-img-element */
 const Paint = ({ src, ...rest }) => <img src={src} alt="" draggable={false} {...rest} />
 
-function Note({ link, onSay, ...hang }) {
+function Note({ link, ...hang }) {
   const { id, name, note, href, size, label, magnet } = link
   const [left, top, width, height] = magnet.box
   const box = { left, top, width, height }
@@ -28,8 +30,8 @@ function Note({ link, onSay, ...hang }) {
           {note && <small>{note}</small>}
         </span>
       </a>
-      {magnet.says ? (
-        <button type="button" className="fridge-magnet" data-sound="say" style={box} aria-label={magnet.name} onClick={(e) => onSay(e.currentTarget, magnet.says)}>
+      {magnet.doodle ? (
+        <button type="button" className="fridge-magnet" style={box} data-doodle={magnet.doodle} data-sound="say" aria-label={byId[magnet.doodle].name} onClick={(e) => say(magnet.doodle, e.currentTarget, e.detail === 0)}>
           <Paint src={magnet.src} />
         </button>
       ) : (
@@ -41,38 +43,15 @@ function Note({ link, onSay, ...hang }) {
   )
 }
 
-// What a drawing says, above it where there is room.
-function Bubble({ words, at }) {
-  const box = useRef(null)
-  useLayoutEffect(() => {
-    const el = box.current
-    const { offsetWidth: w, offsetHeight: h } = el
-    const middle = at.left + at.width / 2
-    const left = Math.max(10, Math.min(window.innerWidth - w - 10, middle - w / 2))
-    const above = at.top - h - 12 > 84 // clear of the menu
-    el.toggleAttribute('data-above', above)
-    el.style.left = `${left}px`
-    el.style.top = `${above ? at.top - h - 12 : Math.min(window.innerHeight - h - 10, at.bottom + 10)}px`
-    el.style.setProperty('--tail', `${middle - left}px`)
-  }, [at, words])
-  return (
-    <p ref={box} className="fridge-say">
-      {words}
-    </p>
-  )
-}
-
 export default function FridgeScene() {
   const scene = useRef(null)
   const visible = useRef(null)
   const [size, setSize] = useState(null)
-  const [said, setSaid] = useState(null)
 
   useLayoutEffect(() => {
     const measure = () => {
       const { offsetWidth: width, offsetHeight: height } = visible.current
       const full = scene.current.offsetHeight
-      setSaid(null)
       if (width && height) setSize((old) => (old?.width === width && old.height === height && old.full === full ? old : { width, height, full }))
     }
     measure()
@@ -100,27 +79,12 @@ export default function FridgeScene() {
     return subscribe(() => loadMagnetSounds())
   }, [])
 
-  useEffect(() => {
-    if (!said) return
-    const hush = (e) => {
-      if (e.type !== 'keydown' || e.key === 'Escape') setSaid(null)
-    }
-    const timer = setTimeout(() => setSaid(null), 4200)
-    window.addEventListener('pointerdown', hush)
-    window.addEventListener('keydown', hush)
-    return () => {
-      clearTimeout(timer)
-      window.removeEventListener('pointerdown', hush)
-      window.removeEventListener('keydown', hush)
-    }
-  }, [said])
-
   const { width: W, height: H, full } = size ?? { width: 1440, height: 900, full: 900 }
   const place = fridgeAt(W, H, full)
   const { mode, k, x, y } = place
   const f = fridges[mode]
   const tall = mode === 'tall'
-  const hang = { place, height: H, onLift: () => setSaid(null) }
+  const hang = { place, height: H, onLift: hush }
 
   return (
     <>
@@ -137,9 +101,14 @@ export default function FridgeScene() {
             <nav aria-label="Social links">
               {links.map((link, i) => {
                 const [left, top, turn] = f.at[i]
-                return <Note key={link.id} link={link} x={left} y={top} turn={turn} scale={f.k} onSay={(el, words) => setSaid({ words, at: el.getBoundingClientRect() })} {...hang} />
+                return <Note key={link.id} link={link} x={left} y={top} turn={turn} scale={f.k} {...hang} />
               })}
             </nav>
+            <DoorThing id="penguin" className="fridge-penguin" x={f.penguin.x} y={f.penguin.y} turn={f.penguin.turn} w={f.penguin.w} h={f.penguin.w * penguin.ratio} {...hang}>
+              <button type="button" className="fridge-magnet" data-doodle="penguin" data-sound="say" aria-label={byId.penguin.name} onClick={(e) => say('penguin', e.currentTarget, e.detail === 0)}>
+                <Paint src={penguin.src} />
+              </button>
+            </DoorThing>
             {lettersOn(f).map(({ src, ...letter }, i) => (
               <DoorThing key={src} id={`letter-${i}`} className="fridge-letter" small aria-hidden="true" {...letter} {...hang}>
                 <Paint src={src} />
@@ -148,7 +117,6 @@ export default function FridgeScene() {
           </div>
         </div>
       </main>
-      <div role="status">{said && <Bubble {...said} />}</div>
       <RoomDoor from="fridge" />
     </>
   )

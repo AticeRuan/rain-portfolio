@@ -3,6 +3,7 @@ import './globals.css'
 import TransitionProvider from '../components/transitionProvider'
 import Edges from '@/components/room/edges'
 import Raindrop from '@/components/raindrop'
+import DoodleBag from '@/components/doodles/doodleBag'
 import { NextUIProvider } from '@nextui-org/system'
 
 export const metadata = {
@@ -56,6 +57,7 @@ export default function RootLayout({ children }) {
               {children}
               <Raindrop />
             </TransitionProvider>
+            <DoodleBag />
           </div>{' '}
         </NextUIProvider>
       </body>

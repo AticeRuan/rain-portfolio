@@ -9,6 +9,7 @@ import DeskScene from '@/components/gouache/deskScene'
 import Written from './written'
 import ActDots from './actDots'
 import PortfolioItem from '@/components/PortfolioItem'
+import Doodle from '@/components/doodles/doodle'
 import useRead from '@/hooks/useRead'
 import { createDirector } from './director'
 import { prepareScene, throughRoom } from '../room/journey'
@@ -224,10 +225,16 @@ const KitchenStory = ({ children }) => {
 
         {/* a little bit about me */}
         <div className="about-strip">
+          {/* Rain's own drawings hide among the painted things; director.js
+              has their places */}
+          <Doodle id="mask-framed" data-s="mask-framed" />
+          <Doodle id="cactus-sombrero" data-s="cactus-sombrero" />
           <div aria-hidden="true">
             {paints(0, ['boots', 'cooking', 'flower-pot', 'stem', 'leaf-b', 'leaf-a', 'leaf-a#2', 'leaf-b#2', 'leaf-a#3'])}
             {paints(3, ['guitar', 'ukulele', 'keys', 'polaroid', 'polaroid#2', 'camera', 'hills', 'tent'])}
           </div>
+          <Doodle id="strawberry" data-s="strawberry" />
+          <Doodle id="campervan" data-s="campervan" />
         </div>
 
         {/* make things simpler; problem first */}
@@ -237,6 +244,7 @@ const KitchenStory = ({ children }) => {
             <Bottle key={name} name={name} text={text} />
           ))}
           <div aria-hidden="true">{paints(10, ['plate'])}</div>
+          <Doodle id="icecream" data-s="icecream" />
         </div>
         <canvas data-s="ink" className="kitchen-ink" aria-hidden="true"></canvas>
         {/* the red line runs behind the notes */}
@@ -278,6 +286,7 @@ const KitchenStory = ({ children }) => {
           <div aria-hidden="true">
             {paints(17, ['pot-front', 'lid'])}
           </div>
+          <Doodle id="pie" data-s="pie" />
           <div data-s="peel-group-2" aria-hidden="true">
             {paints(17, ['hand-left', 'basket-back'])}
             {paints(17, copies('heap', 7).map((n, i) => `${i % 2 ? 'spud-b' : 'spud'}#${n}`))}

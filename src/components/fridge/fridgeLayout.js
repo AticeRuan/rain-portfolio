@@ -7,11 +7,11 @@
 //   at     each link's x, y and turn, in the order of `links`; k is their size
 export const fridges = {
   wide: {
-    w: 880, h: 1250, front: 790, door: 557, letters: { y: 56, k: 0.63 }, towel: { x: 135, y: 640, w: 196 },
+    w: 880, h: 1250, front: 790, door: 557, letters: { y: 56, k: 0.63 }, towel: { x: 135, y: 640, w: 196 }, penguin: { x: 492, y: 690, w: 206, turn: 4 },
     k: 0.84, at: [[40, 216, -3], [218, 232, 2.5], [402, 222, 2], [574, 236, -3.5]],
   },
   tall: {
-    w: 800, h: 1900, front: 744, door: 730, letters: { y: 58, k: 0.67 }, towel: { x: 100, y: 812, w: 225 },
+    w: 800, h: 1900, front: 744, door: 730, letters: { y: 58, k: 0.67 }, towel: { x: 100, y: 812, w: 225 }, penguin: { x: 398, y: 960, w: 262, turn: 4 },
     k: 0.97, at: [[428, 196, 2.5], [92, 178, -3], [104, 398, -2.5], [420, 478, 3]],
   },
 }
@@ -53,11 +53,11 @@ export function onDoor(spot, w, h, { mode, k, y }, H) {
   }
 }
 
-// Two of the magnets are drawings of Rain's, and have something to say.
+// Two of the magnets are drawings of Rain's, and speak (doodles/doodles.js).
 export const links = [
   {
     id: 'github', name: 'GitHub', note: 'my code', href: 'https://github.com/AticeRuan', size: [200, 256], label: [0, 162, 200],
-    magnet: { src: '/paint/rain/watermelon-base.webp', box: [41, -52, 118, 95], name: 'A watermelon doodled by Rain', says: 'Staying cool is my full\u2011time job. Rain doodled me that way.' },
+    magnet: { src: '/paint/rain/watermelon-base.webp', box: [41, -52, 118, 95], doodle: 'watermelon' },
   },
   {
     id: 'linkedin', name: 'LinkedIn', note: 'my work', href: 'https://www.linkedin.com/in/rain-ruan/', size: [212, 164], label: [80, 44, 122],
@@ -65,13 +65,16 @@ export const links = [
   },
   {
     id: 'medium', name: 'Medium', note: 'my writing', href: 'https://medium.com/@rainryy', size: [200, 258], label: [0, 144, 200],
-    magnet: { src: '/paint/rain/drink-base.webp', box: [66, -78, 72, 128], name: 'A drink doodled by Rain', says: 'Refreshing, but sadly undrinkable. Blame the chef\u2019s paintbrush.' },
+    magnet: { src: '/paint/rain/drink-base.webp', box: [66, -78, 72, 128], doodle: 'drink' },
   },
   {
     id: 'email', name: 'Email', href: 'mailto:rainryy@gmail.com', size: [220, 164], label: [0, 103, 212],
     magnet: { src: '/paint/fridge/fruit-tomato.webp', box: [146, -34, 74, 74] },
   },
 ]
+
+// A magnet on its own, with some thickness, on the lower door; it speaks too.
+export const penguin = { src: '/paint/doodles/penguin-magnet.webp', ratio: 357 / 502 }
 
 // STICK AROUND: the width of each painted letter (all are 104 high), its turn
 // and how far it is off the line.
@@ -91,6 +94,7 @@ export function lettersOn({ front, letters: { y, k } }) {
 
 // What the room loads ahead.
 export const fridgeArt = (mode) => [
+  penguin.src,
   `/paint/fridge/fridge-${mode}.webp`,
   '/paint/fridge/towel.webp',
   ...links.flatMap(({ id, magnet }) => [`/paint/fridge/a-${id}.webp`, magnet.src]),

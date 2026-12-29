@@ -107,6 +107,13 @@
 .kitchen-smoke img[data-from] {
   opacity: 0;
 }
+/* Rain's own drawings among the painted things */
+.kitchen-stage .doodle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+}
 .kitchen-ink {
   position: absolute;
   left: 0;
@@ -159,38 +166,6 @@
 .desk-cactus button:focus-visible {
   outline: 3px solid #17352e;
   outline-offset: 2px;
-}
-/* what a cactus says, over its head */
-.desk-say {
-  position: fixed;
-  z-index: 45;
-  width: max-content;
-  max-width: 212px;
-  pointer-events: none;
-  padding: 0.65rem 1.1rem 0.75rem;
-  font-weight: 700;
-  line-height: 1.3;
-  text-wrap: balance;
-  color: #17352e;
-  background: #fffefb;
-  border: 3px solid #17352e;
-  border-radius: 1.6rem 2rem 1.7rem 1.9rem / 1.9rem 1.6rem 2rem 1.5rem;
-  transform-origin: 2rem 100%;
-  animation: desk-say 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
-}
-.desk-say[data-lean='left'] {
-  transform-origin: calc(100% - 2rem) 100%;
-}
-.desk-say[data-lean='left']::after {
-  left: auto;
-  right: 1.6rem;
-  transform: scaleX(-1);
-}
-@keyframes desk-say {
-  from {
-    transform: scale(0.6);
-    opacity: 0;
-  }
 }
 .desk-pots {
   display: none;
@@ -359,8 +334,7 @@
   transition: transform 0.75s cubic-bezier(0.3, 1.45, 0.5, 1);
 }
 /* the tail, towards whoever is speaking; its top covers the border */
-.speech::after,
-.desk-say::after {
+.speech::after {
   content: '';
   position: absolute;
   left: 1.6rem;
@@ -974,9 +948,6 @@ button.kitchen-card:hover .card-cover img {
 @media (prefers-reduced-motion: reduce) {
   .speech {
     transition: none !important;
-  }
-  .desk-say {
-    animation: none;
   }
   .about-note img {
     animation: none;

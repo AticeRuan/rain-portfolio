@@ -30,6 +30,7 @@ const POURS = 4
 let ctx = null
 let master = null
 let tune = null
+let song = 'music'
 let on = false
 let roomPaused = false
 let whooshEnds = 0
@@ -80,7 +81,7 @@ function load(names) {
       const answer = await fetch(`/sound/${assets[name]}.mp3`)
       if (!answer.ok) throw new Error(answer.status)
       buffers[name] = await ctx.decodeAudioData(await answer.arrayBuffer())
-      if (name === 'music') tune ??= sounding('music', { loop: true, fadeIn: 0.7 })
+      if (name === song) tune ??= sounding(song, { loop: true, fadeIn: 0.7 })
     } catch {
       delete buffers[name]
     }
@@ -92,7 +93,7 @@ export function toggle() {
   if (on) {
     start()
     ctx.resume().catch(() => {})
-    load(everywhere)
+    load([song, 'whoosh'])
   }
   master.gain.cancelScheduledValues(ctx.currentTime)
   master.gain.setTargetAtTime(on ? FULL : 0, ctx.currentTime, 0.04)
@@ -105,13 +106,25 @@ export function toggle() {
 export function restartMusic() {
   if (!tune) return
   tune.stop(0.3)
-  tune = sounding('music', { loop: true, fadeIn: 0.7 })
+  tune = sounding(song, { loop: true, fadeIn: 0.7 })
+}
+
+// Another tune from here on, on every page; the one before fades out under it.
+// Until that one's recording is among the assets, nothing changes.
+export function setMusic(name) {
+  if (!assets[name] || name === song) return
+  song = name
+  if (!ctx) return
+  tune?.stop(1.5)
+  tune = null
+  if (ready(song)) tune = sounding(song, { loop: true, fadeIn: 1.5 })
+  else if (on) load([song])
 }
 
 // The music steps back at once and returns after `seconds`.
 export function makeRoom(seconds) {
-  tune?.level(loudness.music * UNDER, 0.06)
-  if (seconds < Infinity) tune?.level(loudness.music, 0.35, seconds)
+  tune?.level(loudness[song] * UNDER, 0.06)
+  if (seconds < Infinity) tune?.level(loudness[song], 0.35, seconds)
 }
 
 // seconds until the breath of steam is over

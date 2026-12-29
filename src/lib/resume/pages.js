@@ -1,4 +1,5 @@
 import { resume } from './content.js'
+import { byId } from '../../components/doodles/doodles.js'
 
 // The recipe book's pages, as markup. The facts are the shared resume content,
 // in its `page` wording; the kitchen words are only small labels beside plain
@@ -17,6 +18,12 @@ const img = (name, cls = '') => {
 }
 const chips = (items, colour = '') => `<ul class="chips ${colour}">${items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`
 const head = (small, big) => `<header><p class="small">${small}</p><h2>${big}</h2></header>`
+
+// one of Rain's own drawings, in the free space of a page (recipeBook.jsx)
+const doodles = { contents: ['cherries', 260, 325], skills: ['pomegranate', 300, 359] }
+const doodle = ([id, w, h], cls = '') => `<button type="button" class="doodle page-doodle ${cls}" data-doodle="${id}" data-sound="say" aria-label="${byId[id].name}"><span class="drawing"><img src="/paint/rain/${id}-base.webp" width="${w}" height="${h}" alt="" draggable="false"></span></button>`
+// under a page's words; pages that stand in the middle go on doing so
+const drawn = (html, art, cls) => `<div class="drawn"><div class="words${/^(<div class="(tight( bare)?|flow headed)">)?<header/.test(html) ? '' : ' middle'}">${html}</div>${doodle(art, cls)}</div>`
 
 // "Ingredients" are the tools named in each job's own bullets.
 const [bi, intern, web] = resume.work
@@ -131,6 +138,19 @@ export function makePages(phone, heightOf = () => 0) {
     const designed = pages.map((html) => ways.map((way) => way(html)).find(fits) ?? null)
     return { id, copy: designed.includes(null) ? deal(parts, heightOf) : designed }
   })
+  // a drawing goes on the first page of its chapter with room for it, smaller or
+  // with the words closer if need be; otherwise on a page of its own, so that it
+  // can always be found
+  const tight = (html) => (html.startsWith('<div class="flow') ? html : `<div class="tight">${html}</div>`)
+  for (const { id, copy } of made) {
+    const art = doodles[id]
+    if (!art) continue
+    const [n, html] = [(words) => drawn(words, art, phone ? 'small' : ''), (words) => drawn(words, art, 'small'), (words) => drawn(tight(words), art, 'small'),
+      // beside the chapter's title
+      (words) => (/^(<div class="[^"]*">)*<header/.test(words) ? drawn(words, art, 'small beside') : null)]
+      .flatMap((way) => copy.map((words, i) => [i, way(words)])).find(([, page]) => page && fits(page)) ?? [copy.length, `<div class="rest">${doodle(art)}</div>`]
+    copy[n] = html
+  }
   // an open book shows two pages: a picture page evens it out before the last
   if (!phone && made.reduce((n, c) => n + c.copy.length, 0) % 2) made.at(-2).copy.push(`<div class="rest">${img('tools')}</div>`)
   const where = {}

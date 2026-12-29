@@ -56,6 +56,13 @@ const pivots = {
   keys: [216, 118],
   camera: [172, 254],
   hills: [360, 318],
+  // Rain's drawings: the point they stand on
+  'mask-framed': [57, 134],
+  strawberry: [48, 73],
+  'cactus-sombrero': [86, 206],
+  campervan: [64, 84],
+  icecream: [38, 126],
+  pie: [50, 98],
   tent: [85, 112],
   teapot: [190, 278],
   'cup-you': [148, 168],
@@ -356,6 +363,10 @@ export function createDirector(root, onAct = () => {}) {
     set('camera', 5, 0, 0)
     set('hills', 6, 0, 0, { s: 1.06 })
     set('tent', 6, 104, -190, { s: 0.92 })
+    set('mask-framed', 1, 74, -136, { r: 1.5 })
+    set('strawberry', 3, -62, 2)
+    set('cactus-sombrero', 4, 16, -52)
+    set('campervan', 6, 60, -4)
     L.by = by
     copies.forEach((el) => css(el, 'top', `${L.head}px`))
 
@@ -665,6 +676,8 @@ export function createDirector(root, onAct = () => {}) {
   }
 
   // ---- scenes -------------------------------------------------------------
+  // Rain's drawings among the pictures about me, and in which one each is
+  const hidden = [['mask-framed', 1], ['strawberry', 3], ['cactus-sombrero', 4], ['campervan', 6]]
   function about(t) {
     const pos = clamp((t - cue.about) / PANEL, -1, 6)
     // stand still on each picture until it is drawn, then move on
@@ -700,6 +713,8 @@ export function createDirector(root, onAct = () => {}) {
       // out of the picture, out of reach of the Tab key
       show(things, rolled < window.innerWidth)
     }
+    // the drawings can be clicked, so only the one in the picture is there
+    for (const [name, i] of hidden) show(els[name], on && t > 0.1 && Math.abs(pan - i) < 0.95)
     ink.setTransform(1, 0, 0, 1, 0, 0)
     if (t > 0.1 && t < 13.1) {
       show(canvas, true)
@@ -778,6 +793,9 @@ export function createDirector(root, onAct = () => {}) {
       const a = ease(t, 14.25 + i * 0.09, 14.8 + i * 0.09)
       put(name, x, y0 + (1 - a) * 760, { s: k, r: Math.sin(a * PI) * (i % 2 ? 5 : -5), o: a > 0 ? mix(1, 0.72, Math.max(picked, chosen * (t < 16 ? 1 : 0))) : 0 })
     })
+    // and with them something for afterwards
+    const sweet = ease(t, 14.75, 15.3)
+    put('icecream', L.tall ? -252 : -262, (L.tall ? 92 : 76) + (1 - sweet) * 760, { o: sweet > 0 ? 1 : 0 })
     const j = ease(t, 14.5, 15.1)
     const lift = pulse(t, 15.7, 16.15, 17.05, 17.5)
     const tip = pulse(t, 16.1, 16.4, 16.85, 17.1)
@@ -1045,6 +1063,10 @@ export function createDirector(root, onAct = () => {}) {
       css(els['all-projects'], 'opacity', link.toFixed(3))
       css(els['all-projects'], 'transform', `translate3d(0,${((1 - link) * 18).toFixed(1)}px,0) rotate(-2.5deg)`)
     }
+
+    // a pie beside the small pot, for as long as the projects are out
+    const pie = pulse(t, 26.0, 26.3, 28.7, 28.95)
+    put('pie', tall ? 186 : 186, (tall ? 122 : 98) + (1 - pie) * 24, { s: mix(0.8, 1, pie), o: pie })
 
     // ---- the lid
     const lid = ease(t, 29.9, 30.35)

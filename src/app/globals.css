@@ -1209,19 +1209,16 @@ body {
   }
 }
 
-/* What the doodles say when tapped, on every page: on a phone in the size of
-   its ordinary text, and the bubble no larger than that needs. */
+/* On a phone in the size of its ordinary text, and no larger than that needs.
+   What the doodles say follows the same rule in doodles/doodles.css. */
 @media (max-width: 767px), (max-height: 500px) {
-  :root :is(.desk-say, .fridge-say, .ct-chirp, .fun-note) {
+  :root .fun-note {
     max-width: min(190px, 60vw);
     padding: 0.45rem 0.8rem 0.5rem;
     font-size: 16px;
     font-weight: 600;
     line-height: 1.3;
     border-width: 2.5px;
-  }
-  :root .ct-chirp {
-    border-radius: 1.3rem 1.6rem 1.4rem 1.5rem / 1.5rem 1.3rem 1.6rem 1.2rem;
   }
   :root .fun-note {
     padding: 0.7rem 2.3rem 0.8rem 1rem;

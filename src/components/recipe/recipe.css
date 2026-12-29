@@ -727,6 +727,53 @@ body:has(.recipe) {
   margin: 2.2em auto 1.8em;
 }
 
+/* a drawing of Rain's in the free space under a page's words; there it can
+   never lie over them, however small the page. Only its picture is turned: a
+   turned button in the book's own depth cannot be relied on to be hit. */
+.recipe .drawn {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.recipe .drawn > .words.middle {
+  flex: 1;
+  display: grid;
+  align-content: center;
+}
+.recipe .drawn > .words > div {
+  min-height: 0;
+}
+.recipe .page-doodle {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 5.2em;
+  margin: 0.5em 9% 0 auto;
+}
+.recipe .page-doodle.small {
+  width: 3.4em;
+  margin-top: 0;
+}
+.recipe .page-doodle.beside {
+  position: absolute;
+  top: 0;
+  right: 2%;
+  width: 2.7em;
+  margin: 0;
+}
+.recipe .rest .page-doodle {
+  width: min(12em, 55%);
+  margin: 0;
+}
+.recipe .page-doodle img,
+.recipe .page-doodle .drawing {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.recipe .page-doodle img {
+  rotate: 6deg;
+}
 /* pages dealt out on a small screen: part under part, pictures beside the words */
 .recipe .flow {
   display: flex;

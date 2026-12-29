@@ -7,6 +7,7 @@ import RoomDoor from '../room/roomDoor'
 import { sleep, travelling } from '../room/journey'
 import { LightOnWall } from '../room/wallLight'
 import { placeBook } from './place'
+import { hush, say } from '../doodles/collection'
 import { makePages } from '@/lib/resume/pages'
 import './recipe.css'
 
@@ -178,6 +179,7 @@ export default function RecipeBook() {
       to = Math.max(0, Math.min(count - 1, to))
       if (s.busy || !s.open || to === s.place) return
       s.busy = true
+      hush()
       play(Math.abs(to - s.place) > 1 ? 'page-riffle' : 'page-turn')
       const still = isStill()
       const way = Math.sign(to - s.place)
@@ -253,6 +255,8 @@ export default function RecipeBook() {
   }, [turn])
 
   const onClick = (e) => {
+    const doodle = e.target.closest('[data-doodle]')
+    if (doodle) say(doodle.dataset.doodle, doodle, e.detail === 0)
     const button = e.target.closest('[data-go]')
     if (button) goTo(button.dataset.go)
     // links in the pages' own markup go the way of all the site's links
