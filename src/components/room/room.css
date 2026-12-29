@@ -42,6 +42,7 @@
 .room-backdrop {inset:0}
 .room-wall,.room-floor {position:absolute;left:0;width:100%;background-repeat:no-repeat}
 .room-wall {top:0;overflow:hidden}
+.room-lit {position:absolute;inset:0;overflow:hidden;pointer-events:none;mix-blend-mode:soft-light;-webkit-mask-size:100% 100%;mask-size:100% 100%}
 .room-sunlight {position:absolute;left:0;top:0;overflow:visible;transform-origin:0 0;pointer-events:none}
 .room-shadow {position:absolute;border-radius:50%;background:#704a2c;opacity:.17;pointer-events:none}
 .room-object {position:absolute;inset:0}

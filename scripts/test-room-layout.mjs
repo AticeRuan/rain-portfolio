@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { layouts, sizes, boxFor, camera, depth, pose, backdropPose, timing, fitRoom, roomMotion, inFocus, sunlight } from '../src/components/room/roomLayout.js'
 import { landingOf, scenes } from '../src/components/room/scenes.js'
 import { billows } from '../src/components/room/steam.js'
-import { roomLightAt } from '../src/components/room/roomLight.js'
+import { roomLightAt, REST, CHANGE, lightSeconds, runLight } from '../src/components/room/roomLight.js'
 
 const targets=['bench','pantry','fridge','recipe','coffee-table']
 const ratios=[.39,.46,.7,.94,1,1.33,1.6,1.78,2.17,3]
@@ -113,17 +113,21 @@ test('billows overlap every part of any screen',()=>{
     }
   }
 })
-test('the window light creeps: no jump, no flicker, always on the wall',()=>{
+test('the window light rests, then changes slowly: no jump, no flicker, always on the wall',()=>{
   const numbers=l=>l.d.match(/-?[\d.]+/g).map(Number)
   let before=roomLightAt(0)
-  for(let t=.5;t<420;t+=.5){
+  for(let t=.05;t<200;t+=.05){
     const now=roomLightAt(t),a=numbers(before),b=numbers(now)
     assert.equal(a.length,b.length)
-    // in units of a light 100 wide, per half second
+    // in units of a light 100 wide, per twentieth of a second
     assert.ok(Math.max(...a.map((v,i)=>Math.abs(v-b[i])))<1.6,`jump at ${t}`)
-    assert.ok(Math.abs(now.alpha-before.alpha)<.012&&Math.abs(now.skew-before.skew)<.05&&now.alpha>.25&&now.alpha<.8)
+    assert.ok(Math.abs(now.alpha-before.alpha)<.012&&Math.abs(now.skew-before.skew)<.1&&now.alpha>.25&&now.alpha<.8)
     before=now
   }
+  assert.ok(REST>CHANGE)
+  assert.equal(roomLightAt(0).away,0)
+  assert.equal(roomLightAt(0).d,roomLightAt(REST-1).d)
+  runLight(true,1000);runLight(false,3000);assert.equal(lightSeconds(9000),2)
   for(const mode of ['wide','tall']){
     const [x,y,w,h]=sunlight[mode]
     assert.ok(x>0&&y>0&&x+w<=layouts[mode].width&&y+h<layouts[mode].ground)

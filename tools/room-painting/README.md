@@ -114,11 +114,12 @@ enlarged evenly from the line where they meet, never stretched.
 line where wall and floor meet (`ground`), or it looks hung on the wall. The
 framed painting is the room's own small landscape, not one of Rain's pictures. There is no window; its light stays.
 
-**Window light** (`roomLight.js`): the kitchen's own light (`melt` in
-`kitchen/light.js`), with only window pictures, driven by the clock: 50s from
-one to the next, while its lean, place and strength drift at other paces. It
-runs on the page's clock, so entering the room does not restart it. The beam
-that used to be painted on the wall is gone from the drafts.
+**Window light** (`roomLight.js`): the kitchen's own light and shapes
+(`kitchen/light.js`), driven by a clock instead of scrolling: 14s of rest and 8s
+of change for each. The clock stands still while the camera moves and goes on
+from there on the next visit. The same light falls over what hangs on the wall
+(`onWall` in `roomPicture.jsx`): a copy at the same place, masked by the piece's
+own picture, that moves with it and takes no clicks.
 
 The fridge's magnets are on the upper door.
 

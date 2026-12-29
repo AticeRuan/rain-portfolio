@@ -2,11 +2,12 @@
 
 import { useEffect, useRef } from 'react'
 import { layouts, fitRoom, boxFor, backdropPose, pose, timing, sunlightFor, propsFor, inFocus, roomMotion } from './roomLayout'
-import { roomLightAt } from './roomLight'
+import { lightSeconds, roomLightAt, runLight } from './roomLight'
 import { landingOf, modeOf } from './scenes'
 
 export const names = { bench: 'Kitchen Bench', pantry: 'Pantry', fridge: 'Fridge', recipe: 'Recipe Book', 'coffee-table': 'Coffee Table' }
 const ordered = ['picture', 'recipe', 'pantry', 'fridge', 'side-table', 'bench', 'rug', 'chair', 'coffee-table']
+const onWall = ['picture', 'recipe'] // flat on the wall: the window's light falls over them
 const hanging = ['picture', 'recipe', 'rug'] // no shadow on the floor
 export const art = (id) => `/paint/room/${id}.webp`
 export const roomArt = ['room-wide', 'room-tall', ...ordered].map(art)
@@ -19,23 +20,33 @@ function Sunlight({ x, y, w, h }) {
     const still = window.matchMedia('(prefers-reduced-motion: reduce)')
     let frame = 0
     let last = -Infinity
-    // The page's own clock, so the light carries on from visit to visit and
-    // through every move of the camera. It creeps: ten steps a second do.
+    let shown = null
+    let every = 100
+    // At rest it only creeps, and ten steps a second do; a change takes more.
     const draw = (now) => {
       frame = still.matches ? 0 : requestAnimationFrame(draw)
-      if (now - last < 100) return
+      if (now - last < every) return
       last = now
+      const seconds = still.matches ? 0 : lightSeconds(now)
+      if (seconds === shown) return
+      shown = seconds
       const el = light.current
       if (!el) return // the page is being left
-      const l = roomLightAt(still.matches ? 0 : now / 1000)
+      const l = roomLightAt(seconds)
+      every = l.changing ? 30 : 100
+      // the window fills the whole place, the drawn shapes a square in it
+      const side = Math.min(w, h) * 0.86
+      const lw = w + (side - w) * l.away
+      const lh = h + (side - h) * l.away
       el.firstElementChild.setAttribute('d', l.d)
-      el.style.transform = `translate(${(x + l.x * w).toFixed(2)}px,${(y + l.y * h).toFixed(2)}px) skewX(${l.skew.toFixed(3)}deg) scale(${w / SMALL},${h / SMALL})`
+      el.style.transform = `translate(${(x + (w - lw) / 2 + l.x * w).toFixed(2)}px,${(y + (h - lh) / 2 + l.y * h).toFixed(2)}px) skewX(${l.skew.toFixed(3)}deg) scale(${lw / SMALL},${lh / SMALL})`
       el.style.opacity = l.alpha.toFixed(4)
       el.style.filter = `blur(${l.blur.toFixed(2)}px)`
     }
     const start = () => {
       cancelAnimationFrame(frame)
       last = -Infinity
+      shown = null
       draw(performance.now())
     }
     start()
@@ -68,6 +79,13 @@ export default function RoomPicture({ width, height, full, target, instant, away
   useEffect(() => {
     if (target) lastTarget.current = target
   }, [target])
+
+  // the light keeps still while the camera moves
+  const resting = enabled && !target
+  useEffect(() => {
+    runLight(resting, performance.now())
+    return () => runLight(false, performance.now())
+  }, [resting])
 
   // like a lens settling on the target: the other pieces lose their edges
   const soft = Math.min(4, Math.max(2, width / 380))
@@ -130,6 +148,12 @@ export default function RoomPicture({ width, height, full, target, instant, away
               }
             >
               <img src={art(id)} alt="" draggable={false} style={{ inset: 0, width: '100%', height: '100%' }} />
+              {/* the same light as on the wall, at the same place, kept to the piece's own shape */}
+              {onWall.includes(id) && (
+                <span className="room-lit" style={{ maskImage: `url(${art(id)})`, WebkitMaskImage: `url(${art(id)})` }}>
+                  <Sunlight x={(sun.x - box.x) * unit} y={(sun.y - box.y) * unit} w={sun.w * unit} h={sun.h * unit} />
+                </span>
+              )}
               {id === 'bench' &&
                 propsFor(layout).map((p) => {
                   const w = box.w * p.w

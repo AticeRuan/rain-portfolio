@@ -1,66 +1,49 @@
-import { lights, melt, pane, piece } from '../kitchen/light.js'
+import { lights, melt } from '../kitchen/light.js'
 
-// The window's light on the room's wall: the kitchen's light (four pieces that
-// melt from one picture into the next), but only ever a window, and driven by
-// the clock instead of by scrolling. It is meant to be noticed only by someone
-// who looks away and back.
-const EACH = 50 // seconds from one picture to the next
+// The window's light on the room's wall. It takes the same shapes as the
+// kitchen's light, in the same order, but nothing is scrolled here: it changes
+// by the clock, more slowly, and rests a good while on each shape.
+export const REST = 14 // seconds a shape stays
+export const CHANGE = 8 // seconds it takes to become the next
 const TAU = Math.PI * 2
+const smooth = (t) => t * t * (3 - 2 * t)
 
-// one pane of a cruder window, given by its corners
-const four = (...panes) => panes.map(piece)
-const soft = (x, y, w, h) =>
-  piece(
-    Array.from({ length: 32 }, (_, i) => {
-      const a = (TAU * i) / 32
-      const round = (v) => Math.sign(v) * Math.abs(v) ** 0.62
-      return [x + (w / 2) * (1 + round(Math.cos(a))), y + (h / 2) * (1 + round(Math.sin(a)))]
-    })
-  )
-
-export const windows = [
-  { pieces: [pane(0, 0), pane(50, 0), pane(0, 50), pane(50, 50)], blur: lights[0].blur + 0.4, alpha: 0.7 },
-  // the sun lower: longer panes, leaning
-  {
-    pieces: four(
-      [[6, -6], [46, -2], [48, 45], [9, 42]],
-      [[52, -1], [90, 3], [91, 49], [54, 46]],
-      [[9, 48], [48, 51], [50, 104], [12, 101]],
-      [[54, 52], [91, 55], [92, 108], [56, 105]]
-    ),
-    blur: 1.3,
-    alpha: 0.6,
-  },
-  // a thin cloud passing: no corners left
-  { pieces: [soft(2, 4, 45, 42), soft(52, 0, 44, 45), soft(4, 51, 43, 44), soft(51, 50, 47, 42)], blur: 2.4, alpha: 0.46 },
-  // clear again, from higher up: broad and short
-  {
-    pieces: four(
-      [[-6, 10], [45, 6], [44, 46], [-5, 49]],
-      [[50, 6], [103, 3], [102, 43], [49, 46]],
-      [[-5, 54], [44, 51], [43, 89], [-4, 92]],
-      [[49, 51], [102, 48], [101, 86], [48, 89]]
-    ),
-    blur: 1.1,
-    alpha: 0.64,
-  },
-]
-
-// The light at a moment. The pictures come round in turn, but the lean, the
-// place and the strength each drift at a pace of their own, so the whole never
-// visibly repeats. `x` and `y` are shares of the light's own size.
+// The light at a moment. The lean, the place and the strength drift at a pace
+// of their own, so that it never stands quite still. `x` and `y` are shares of
+// the light's own size; `away` is 0 for the window and 1 for the drawn shapes.
 export function roomLightAt(seconds) {
-  const at = seconds / EACH
-  const i = Math.floor(at)
-  const t = at - i
-  const { d, blur, alpha } = melt(windows[i % windows.length], windows[(i + 1) % windows.length], t * t * (3 - 2 * t))
+  const step = REST + CHANGE
+  const i = Math.floor(seconds / step)
+  const t = smooth(Math.max(0, (seconds - i * step - REST) / CHANGE))
+  const from = i % lights.length
+  const to = (i + 1) % lights.length
+  const { d, blur, alpha } = melt(lights[from], lights[to], t)
+  const away = (from ? 1 - t : 0) + (to ? t : 0)
   const drift = (period, phase) => Math.sin((TAU * seconds) / period + phase)
   return {
     d,
     blur,
-    alpha: alpha * (0.95 + 0.05 * drift(173, 1)),
+    alpha: alpha * (0.86 + 0.16 * away) * (0.95 + 0.05 * drift(173, 1)),
     x: 0.05 * drift(287, 0.4),
     y: 0.035 * drift(223, 2.1),
-    skew: -17 + 3.5 * drift(331, 0),
+    // the drawn shapes lean less, or they would be hard to make out
+    skew: -17 + 6 * away + 3 * drift(331, 0),
+    away,
+    changing: t > 0,
+  }
+}
+
+// The one clock for all the light in the room, on the wall and on what hangs
+// there. It stands still while the camera moves, and goes on from there on the
+// next visit.
+let passed = 0
+let since = null
+export const lightSeconds = (now) => (passed + (since === null ? 0 : now - since)) / 1000
+export function runLight(run, now) {
+  if (run === (since !== null)) return
+  if (run) since = now
+  else {
+    passed += now - since
+    since = null
   }
 }
