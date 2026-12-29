@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { play } from '../kitchen/effects'
 import RoomDoor from '../room/roomDoor'
 import { sleep, travelling } from '../room/journey'
 import { LightOnWall } from '../room/wallLight'
@@ -69,9 +70,9 @@ function Face({ n, side, pages, live, turn, plain }) {
       {plain && <div className="board" />}
       <div className="paper" />
       <div className="copy" dangerouslySetInnerHTML={{ __html: pages[n] }} />
-      {n > 0 && <button type="button" className="turn prev" aria-label="Previous page" onClick={() => turn(-1)} />}
+      {n > 0 && <button type="button" className="turn prev" data-sound="" aria-label="Previous page" onClick={() => turn(-1)} />}
       <span className="no">{n + 1}</span>
-      {n < pages.length - 1 && <button type="button" className="turn next" aria-label="Next page" onClick={() => turn(1)} />}
+      {n < pages.length - 1 && <button type="button" className="turn next" data-sound="" aria-label="Next page" onClick={() => turn(1)} />}
       <i className="dim" />
     </div>
   )
@@ -161,6 +162,7 @@ export default function RecipeBook() {
       } else await sleep(isStill() ? 0 : 950)
       if (gone) return
       dim(0, OPEN)
+      play('book-open')
       at.current.open = true
       setOpen(true)
     }
@@ -178,6 +180,7 @@ export default function RecipeBook() {
       if (s.busy || !s.open || to === s.place) return
       s.busy = true
       hush()
+      play(Math.abs(to - s.place) > 1 ? 'page-riffle' : 'page-turn')
       const still = isStill()
       const way = Math.sign(to - s.place)
       const far = Math.abs(to - s.place) > 1
@@ -296,7 +299,7 @@ export default function RecipeBook() {
             ))}
           </div>
         </div>
-        <nav className="tabs" aria-label="Chapters" inert={!open}>
+        <nav className="tabs" data-sound="" aria-label="Chapters" inert={!open}>
           {chapters.map((c, i) => (
             <button key={c.id} type="button" data-go={c.id} aria-current={i === chapter ? 'true' : undefined} className={`tab ${c.colour}${!single && i <= chapter ? ' left' : ''}`} style={{ '--i': i }}>
               {c.tab}

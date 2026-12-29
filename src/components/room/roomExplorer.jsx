@@ -6,9 +6,12 @@ import { awayEase, benchProps, roomMotion } from './roomLayout'
 import RoomPicture, { roomArt } from './roomPicture'
 import { useRouter } from 'next/navigation'
 import { canSteam, raiseSteam, steamArt } from './steam'
+import { entrance } from '../kitchen/effects'
 import { pauseForRoom } from '../kitchen/sound'
 import SoundButton from '../kitchen/soundButton'
 import HomeName from '../homeName'
+import { coverEdges, roomEdges } from './edges'
+import { beginAgain } from './beginning'
 import { GROW, scenes } from './scenes'
 import { drawn, handOn, homeLayers, offerPassage, potIn, sleep, takeOver } from './journey'
 import { Disc } from './signs'
@@ -85,7 +88,7 @@ export default function RoomExplorer() {
   const router=useRouter()
   const openRef=useRef(false), busyRef=useRef(false), assets=useRef(null)
   const homeButton=useRef(null), overlay=useRef(null), visible=useRef(null)
-  const lock=useRef(null), mounted=useRef(true), benchEntry=useRef(false)
+  const lock=useRef(null), mounted=useRef(true), benchEntry=useRef(false), again=useRef(false)
   const loadArt=()=>{
     if (!assets.current) assets.current=Promise.allSettled(allArt.map(src=>{
       const img=new Image(); img.src=src; return img.decode()
@@ -100,6 +103,7 @@ export default function RoomExplorer() {
     document.documentElement.style.backgroundColor=oldPaper
     if(area)area.inert=wasInert
     lock.current=null
+    coverEdges(null)
     pauseForRoom(false)
   }
   const show=()=>{
@@ -110,6 +114,7 @@ export default function RoomExplorer() {
       scrollBar(false)
       // phones tint the space around their own bars with this
       document.documentElement.style.backgroundColor='#d9b27c'
+      coverEdges(roomEdges)
       if(area)area.inert=true
       pauseForRoom(true)
     }
@@ -133,11 +138,13 @@ export default function RoomExplorer() {
     const journey=takeOver('room')
     if(!journey&&(direct||!canSteam())){
       flushSync(()=>{setTarget(null);setInstant(true);show()})
+      entrance('enter-room')
       await drawn()
     } else {
       // from another page the steam is up already, and that page's piece is
       // where the room opens; from here, it is the counter
       const steam=journey?.steam??raiseSteam(from??potIn('.desk-pots,[data-s="pot-front"]'),{low:true})
+      if(!onward)entrance('enter-room')
       try {
         flushSync(()=>{setCounter(homeCounter());setInstant(true);setTarget(journey?.piece??'bench');setStaged(true);setOpen(true)})
         await steam.covered
@@ -174,8 +181,13 @@ export default function RoomExplorer() {
     try {
       await steam?.covered
       if(!mounted.current)return
-      if(benchEntry.current){window.scrollTo({top:0,behavior:'instant'});benchEntry.current=false}
+      const toTop=benchEntry.current
+      if(toTop){window.scrollTo({top:0,behavior:'instant'});benchEntry.current=false}
+      if(again.current){again.current=false;flushSync(beginAgain)}
       flushSync(hide)
+      // the browser may bring back its own idea of the place only now
+      if(toTop){await drawn();window.scrollTo({top:0,behavior:'instant'})}
+      entrance('enter-home')
       if(steam){
         home=homeArrives(homeButton.current?.closest('.area'))
         await drawn()
@@ -197,6 +209,7 @@ export default function RoomExplorer() {
       else leave()
     }
     if(location.hash==='#room')enter(true)
+    const quiet=location.hash==='#room'?null:entrance('enter-home')
     // have the room ready before it is asked for, once the page has settled
     const early=navigator.connection?.saveData?0:setTimeout(loadArt,4000)
     const withdraw=offerPassage((id,from)=>enter(false,id,from))
@@ -205,6 +218,7 @@ export default function RoomExplorer() {
     return ()=>{
       mounted.current=false
       clearTimeout(early)
+      quiet?.()
       withdraw()
       window.removeEventListener('popstate',sync)
       window.removeEventListener('hashchange',sync)
@@ -280,6 +294,8 @@ export default function RoomExplorer() {
   const goHome=e=>{
     if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
     e.preventDefault()
+    if(busyRef.current)return
+    again.current=true // the name leads to the very beginning
     choose('bench')
   }
   const onKeyDown=e=>{

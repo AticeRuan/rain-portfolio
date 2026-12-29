@@ -2,7 +2,6 @@
 export const stickers = {
   'cactus-juggler': [56.0, 75.7],
   'cactus-guitar': [54.7, 77.7],
-  'penguin': [77.7, 54.7],
   'mask-framed': [60.7, 70.0],
   'strawberry': [72.7, 58.0],
   'cactus-sombrero': [59.7, 71.0],
@@ -14,6 +13,7 @@ export const stickers = {
   'cactus-llama': [57.0, 74.3],
   'watermelon': [71.7, 59.0],
   'drink': [50.3, 84.7],
+  'penguin': [77.7, 54.7],
   'cake': [75.0, 56.3],
   'sheep': [73.0, 58.0],
   'letter-kiwi': [71.3, 59.3],

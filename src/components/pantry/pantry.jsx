@@ -5,9 +5,12 @@ import { createPortal, flushSync } from 'react-dom'
 import { usePathname, useRouter } from 'next/navigation'
 import { brush } from '@/app/fonts'
 import Doodle from '@/components/doodles/doodle'
+import { entrance, play } from '@/components/kitchen/effects'
 import RoomDoor from '@/components/room/roomDoor'
+import { coverEdges } from '@/components/room/edges'
 import { PackageParts, slipSrc } from './package'
 import { canvas, fitCupboard, placeOf } from './shelves'
+import { dragging } from './drag'
 import { putAway, takeOut } from './unpack'
 import ProjectPage from './projectPage'
 import { fills } from '@/lib/portfolio/fills'
@@ -63,10 +66,22 @@ function Shelves({ projects }) {
   const screens = fit ? Math.max(1, Math.ceil(list.length / fit.per)) : 1
   const [screen, setScreen] = useState(0)
   const turn = (to, behavior) => parts.current.rail.scrollTo({ left: to * fit.step, behavior })
+  const row = useRef({})
+  row.current = { step: fit?.step, count: screens }
+  useEffect(() => dragging(parts.current.scene, parts.current.rail, () => row.current), [])
+
+  const near = useRef(0) // the cupboard last heard
   const show = (kind) => {
     setOnly(kind)
+    near.current = 0 // they move along, and that is its own sound
     turn(0, 'instant')
   }
+  const passing = (to) => {
+    setScreen(to)
+    if (to !== near.current) play('cupboard', { gap: 0.35 })
+    near.current = to
+  }
+  useEffect(() => entrance('enter-pantry'), [])
 
   // ---- out of the package and back in, following the address
   const state = useRef({ busy: false, held: null, wanted })
@@ -126,6 +141,10 @@ function Shelves({ projects }) {
   }, [shown, go])
   useEffect(() => {
     document.title = shown ? `${shown.title} | Rain Ruan` : 'Pantry | Rain Ruan'
+    if (!shown) return
+    const tint = fills[shown.fill][1]
+    coverEdges([tint, tint])
+    return () => coverEdges(null)
   }, [shown])
 
   // ---- what a package shows once it is open is fetched ahead, so that a
@@ -140,13 +159,13 @@ function Shelves({ projects }) {
 
   return (
     <div className="pantry" ref={at('root')} style={{ '--brush': brush.style.fontFamily }}>
-      <div ref={at('scene')} className="pantry-scene">
+      <div ref={at('scene')} className="pantry-scene" data-more={screens > 1 || undefined}>
         <div ref={at('top')} className="pantry-top" data-scene-slide style={fit ? { '--wide': `${fit.width}px` } : undefined}>
           <div>
             <h1 className={brush.className}>Pantry</h1>
             <p>Everything I&apos;ve made, kept on the shelf. Open one.</p>
           </div>
-          <div className="pantry-kinds" role="group" aria-label="Show">
+          <div className="pantry-kinds" data-sound="shelves" role="group" aria-label="Show">
             {filters.map(({ kind, text, art }) => (
               <button key={kind} type="button" aria-pressed={only === kind} onClick={() => show(kind)}>
                 {art && <img src={`/paint/pantry/${art}.webp`} alt="" />}
@@ -162,7 +181,7 @@ function Shelves({ projects }) {
             className="pantry-rail"
             data-step={fit?.step}
             style={screens > 1 ? undefined : { overflow: 'visible' }}
-            onScroll={(e) => setScreen(Math.min(screens - 1, Math.round(e.currentTarget.scrollLeft / fit.step)))}
+            onScroll={(e) => passing(Math.min(screens - 1, Math.round(e.currentTarget.scrollLeft / fit.step)))}
           >
           <div className="pantry-cupboard" style={fit ? { width: screens * fit.step - (fit.step - fit.width), height: fit.height } : undefined}>
             {fit && Array.from({ length: screens }, (_, n) => (
@@ -201,9 +220,9 @@ function Shelves({ projects }) {
           </div>
           </div>
           {/* before all the cupboards, so that it is there whichever one is */}
-          {fit && <Doodle id="cactus-llama" className="pantry-doodle" data-tall={fit.xs.length < 4 || undefined} style={{ '--base': `${fit.base}px`, '--before': `${fit.before}px`, '--edge': `${fit.left + fit.width * (fit.xs.length < 4 ? 0.06 : 0.86)}px` }} />}
+          {fit && <Doodle id="cactus-llama" className="pantry-doodle" data-tall={fit.xs.length < 4 || undefined} style={{ '--base': `${fit.base}px`, '--before': `${fit.before}px`, '--edge': `${fit.left + fit.width * 0.86}px` }} />}
           {screens > 1 && (
-            <div className="pantry-turn" role="group" aria-label="Cupboards" style={{ bottom: fit.base / 2 }}>
+            <div className="pantry-turn" data-sound="" role="group" aria-label="Cupboards" style={{ bottom: fit.base / 2 }}>
               <button type="button" aria-label="Previous cupboard" disabled={screen === 0} onClick={() => turn(screen - 1, 'smooth')}>‹</button>
               <span aria-live="polite">{screen + 1} / {screens}</span>
               <button type="button" aria-label="Next cupboard" disabled={screen >= screens - 1} onClick={() => turn(screen + 1, 'smooth')}>›</button>

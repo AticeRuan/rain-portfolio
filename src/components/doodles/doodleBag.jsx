@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { usePathname } from 'next/navigation'
 import { brush } from '@/app/fonts'
+import { play } from '../kitchen/effects'
+import { setMusic } from '../kitchen/sound'
 import Drawing from '../gouache/drawing'
 import { byId, doodles } from './doodles'
 import { stickers } from './stickers'
@@ -68,7 +70,7 @@ function Bubble({ id, el, byKey, got, onCollect, onClose }) {
   return (
     <div ref={box} className="doodle-say">
       <p role="status">{byId[id].says}</p>
-      {got ? <p className="doodle-got">Already in your bag</p> : <button type="button" onClick={() => onCollect(id, el)}>Collect</button>}
+      {got ? <p className="doodle-got">Already in your bag</p> : <button type="button" data-sound="" onClick={() => onCollect(id, el)}>Collect</button>}
     </div>
   )
 }
@@ -130,6 +132,9 @@ export default function DoodleBag() {
   const busy = useRef(false)
   const count = found.length
   const full = count === total
+
+  // once everything is found the site plays another tune
+  useEffect(() => setMusic(full ? 'music-found' : 'music'), [full])
 
   const hush = useCallback(() => setSaid(null), [])
   const close = useCallback((back) => {
@@ -193,6 +198,7 @@ export default function DoodleBag() {
         await wait(480)
       }
       keep()
+      play(special === 'all' ? 'all-found' : 'collect')
       setLanding(null)
       setPlus((n) => n + 1)
       if (!special) return

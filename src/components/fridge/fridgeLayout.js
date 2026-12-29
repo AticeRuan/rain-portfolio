@@ -7,11 +7,11 @@
 //   at     each link's x, y and turn, in the order of `links`; k is their size
 export const fridges = {
   wide: {
-    w: 880, h: 1250, front: 790, door: 557, letters: { y: 56, k: 0.63 }, towel: { x: 135, y: 640, w: 196 },
+    w: 880, h: 1250, front: 790, door: 557, letters: { y: 56, k: 0.63 }, towel: { x: 135, y: 640, w: 196 }, penguin: { x: 492, y: 690, w: 206, turn: 4 },
     k: 0.84, at: [[40, 216, -3], [218, 232, 2.5], [402, 222, 2], [574, 236, -3.5]],
   },
   tall: {
-    w: 800, h: 1900, front: 744, door: 730, letters: { y: 58, k: 0.67 }, towel: { x: 100, y: 812, w: 225 },
+    w: 800, h: 1900, front: 744, door: 730, letters: { y: 58, k: 0.67 }, towel: { x: 100, y: 812, w: 225 }, penguin: { x: 398, y: 960, w: 262, turn: 4 },
     k: 0.97, at: [[428, 196, 2.5], [92, 178, -3], [104, 398, -2.5], [420, 478, 3]],
   },
 }
@@ -73,6 +73,9 @@ export const links = [
   },
 ]
 
+// A magnet on its own, with some thickness, on the lower door; it speaks too.
+export const penguin = { src: '/paint/doodles/penguin-magnet.webp', ratio: 357 / 502 }
+
 // STICK AROUND: the width of each painted letter (all are 104 high), its turn
 // and how far it is off the line.
 const widths = [64, 79, 62, 85, 83, 100, 86, 97, 101, 96, 86]
@@ -91,6 +94,7 @@ export function lettersOn({ front, letters: { y, k } }) {
 
 // What the room loads ahead.
 export const fridgeArt = (mode) => [
+  penguin.src,
   `/paint/fridge/fridge-${mode}.webp`,
   '/paint/fridge/towel.webp',
   ...links.flatMap(({ id, magnet }) => [`/paint/fridge/a-${id}.webp`, magnet.src]),

@@ -16,7 +16,7 @@
   visibility: hidden;
   pointer-events: none;
 }
-.area:has(.fridge-scene) :is(.menu-strip, .circles) {
+.area:has(.fridge-scene) .menu-strip {
   display: none;
 }
 /* nothing scrolls here, and no scroll bar shows (Rain's rule) */
@@ -169,6 +169,10 @@ html:has(.fridge-scene) {
   display: block;
   width: 100%;
   height: 100%;
+}
+/* the shadow is in the picture */
+.fridge-penguin .fridge-magnet {
+  inset: 0;
 }
 /* small on a phone: easier to hit */
 button.fridge-magnet::after {

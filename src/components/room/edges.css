@@ -1,0 +1,14 @@
+/* Above everything, the steam too, or Safari would look at that instead. */
+.edge {
+  position: fixed;
+  z-index: 200;
+  left: 0;
+  right: 0;
+  height: 12px;
+  pointer-events: none;
+  /* there are no letters in it: nothing is painted, but the colour is there */
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.edge-top { top: 0; }
+.edge-bottom { bottom: 0; }

@@ -21,7 +21,7 @@ const head = (small, big) => `<header><p class="small">${small}</p><h2>${big}</h
 
 // one of Rain's own drawings, in the free space of a page (recipeBook.jsx)
 const doodles = { contents: ['cherries', 260, 325], skills: ['pomegranate', 300, 359] }
-const doodle = ([id, w, h], cls = '') => `<button type="button" class="doodle page-doodle ${cls}" data-doodle="${id}" aria-label="${byId[id].name}"><span class="drawing"><img src="/paint/rain/${id}-base.webp" width="${w}" height="${h}" alt="" draggable="false"></span></button>`
+const doodle = ([id, w, h], cls = '') => `<button type="button" class="doodle page-doodle ${cls}" data-doodle="${id}" data-sound="say" aria-label="${byId[id].name}"><span class="drawing"><img src="/paint/rain/${id}-base.webp" width="${w}" height="${h}" alt="" draggable="false"></span></button>`
 // under a page's words; pages that stand in the middle go on doing so
 const drawn = (html, art, cls) => `<div class="drawn"><div class="words${/^(<div class="(tight( bare)?|flow headed)">)?<header/.test(html) ? '' : ' middle'}">${html}</div>${doodle(art, cls)}</div>`
 
@@ -56,7 +56,7 @@ const name = `<h1>${esc(resume.name)}</h1><p class="role">${esc(resume.title)}</
 const profile = resume.page.profile.map((t) => `<p>${esc(t)}</p>`)
 const mark = `<p class="mark"><span>${esc(resume.page.profileHighlight)}</span></p>`
 
-const line = ([id, title, note]) => `<li><button type="button" data-go="${id}"><b>${title}</b><i></i><span>{${id}}</span><small>${note}</small></button></li>`
+const line = ([id, title, note]) => `<li><button type="button" data-sound="" data-go="${id}"><b>${title}</b><i></i><span>{${id}}</span><small>${note}</small></button></li>`
 const lines = [['work', 'Work experience', 'Main dishes'], ['skills', 'Technical skills', 'Ingredients'], ['education', 'Education', 'Cooking school'], ['away', 'Full resume', 'To take away, as a PDF']].map(line)
 const contents = (list) => `<ol class="contents">${list.join('')}</ol>`
 

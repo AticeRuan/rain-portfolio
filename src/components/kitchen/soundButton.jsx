@@ -2,6 +2,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { brush } from '@/app/fonts'
 import { isOn, subscribe, toggle } from './sound'
+import './effects' // the sounds of what is pressed, on every page
 import './soundButton.css'
 
 // Turns the site's sound on and off. With `hint`, until it is on and while the

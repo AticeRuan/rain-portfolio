@@ -8,7 +8,7 @@ import { say } from './collection'
 // tap and it speaks. Other props go on the button (a place, a stage name).
 export default function Doodle({ id, className = '', ...rest }) {
   return (
-    <button type="button" data-doodle={id} aria-label={byId[id].name} className={`doodle ${className}`} onClick={(e) => say(id, e.currentTarget, e.detail === 0)} {...rest}>
+    <button type="button" data-doodle={id} data-sound="say" aria-label={byId[id].name} className={`doodle ${className}`} onClick={(e) => say(id, e.currentTarget, e.detail === 0)} {...rest}>
       <Drawing name={id} />
     </button>
   )

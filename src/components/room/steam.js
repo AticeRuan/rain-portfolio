@@ -1,3 +1,4 @@
+import { leave } from '../kitchen/effects.js'
 import { whoosh } from '../kitchen/sound.js'
 import { roomMotion } from './roomLayout.js'
 
@@ -37,6 +38,7 @@ const done = (animations, ms) =>
   Promise.race([Promise.all(animations.map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, ms + 500))])
 
 export function raiseSteam([fromX, fromY], { low = false, cover = roomMotion.cover } = {}) {
+  leave()
   whoosh({ low })
   const box = document.createElement('div')
   box.className = 'room-steam'
@@ -80,6 +82,7 @@ export function raiseSteam([fromX, fromY], { low = false, cover = roomMotion.cov
   return {
     covered: done(rising, cover),
     clear(arrive = roomMotion.arrive) {
+      box.dataset.lifting = '' // for the next scene's own sound
       const thinning = puffs.map(({ el, x, y, size, out, spin }) => {
         const delay = arrive * 0.2 * out
         const away = at(x + (x - W / 2) * 0.55, y + (y - H / 2) * 0.35 - H * 0.12, spin * 1.7, size * 1.3)

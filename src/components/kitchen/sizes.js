@@ -59,7 +59,6 @@ export const sizes = {
   'cup-rain': [280, 204],
   'tea-tag': [300, 148],
   // Rain's own drawings (doodles/doodles.js)
-  penguin: [162, 108],
   'mask-framed': [114, 134],
   strawberry: [96, 75],
   'cactus-sombrero': [172, 210],

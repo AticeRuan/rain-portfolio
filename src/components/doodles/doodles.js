@@ -5,7 +5,6 @@ export const doodles = [
   // the kitchen (home)
   { id: 'cactus-juggler', name: 'Juggling cactus', says: 'Rain doodled me. The juggling was my idea.' }, // the opening
   { id: 'cactus-guitar', name: 'Cactus with a ukulele', says: 'The kitchen owner doodled me mid-song. I never stopped.' }, // the opening
-  { id: 'penguin', name: 'Penguin in the lupins', says: 'Who says penguins can’t enjoy flowers? The resident doodler gave me a whole patch.' }, // on the laptop
   { id: 'mask-framed', name: 'Painted mask', says: 'Painted by Rain and her son. Now I get to watch over their little corner of the internet.' }, // on the wall at home
   { id: 'strawberry', name: 'Strawberries', says: 'Berry pleased to meet you! I grew from the kitchen owner’s pen.' }, // under the watering can
   { id: 'cactus-sombrero', name: 'Cactus in a sombrero', says: 'A little prickly, but excellent company. The boss around here doodled me.' }, // in the band
@@ -16,10 +15,11 @@ export const doodles = [
   { id: 'cherries', name: 'Cherries', says: 'Life is sweeter in pairs. Our chief doodling officer agrees.' }, // contents
   { id: 'pomegranate', name: 'Pomegranate', says: 'Every seed was a little test of patience for the one holding the pen.' }, // ingredients
   // the pantry
-  { id: 'cactus-llama', name: 'Cactus and llama', says: 'An unlikely friendship, but we make it work. The human in charge doodled us together.' }, // on the floor before the drawers
+  { id: 'cactus-llama', name: 'Cactus and piñata', says: 'An unlikely friendship, but we make it work. The human in charge doodled us together.' }, // on the floor before the drawers
   // the fridge
   { id: 'watermelon', name: 'Watermelon', says: 'Staying cool is my full-time job. Rain doodled me that way.' },
   { id: 'drink', name: 'Cold drink', says: 'Refreshing, but sadly undrinkable. Blame the chef’s paintbrush.' },
+  { id: 'penguin', name: 'Penguin in the lupins', says: 'Who says penguins can’t enjoy flowers? The resident doodler gave me a whole patch.' }, // a magnet on the lower door
   // the coffee table
   { id: 'cake', name: 'Cake', says: 'All the sweetness, none of the calories. That’s how the cook doodles.' },
   { id: 'sheep', name: 'Sheep', says: 'Kia pai tō rā: have a good day! The kitchen owner doodled my best side.' },

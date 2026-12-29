@@ -227,7 +227,6 @@ const KitchenStory = ({ children }) => {
         <div className="about-strip">
           {/* Rain's own drawings hide among the painted things; director.js
               has their places */}
-          <Doodle id="penguin" data-s="penguin" />
           <Doodle id="mask-framed" data-s="mask-framed" />
           <Doodle id="cactus-sombrero" data-s="cactus-sombrero" />
           <div aria-hidden="true">

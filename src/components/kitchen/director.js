@@ -57,7 +57,6 @@ const pivots = {
   camera: [172, 254],
   hills: [360, 318],
   // Rain's drawings: the point they stand on
-  penguin: [81, 87],
   'mask-framed': [57, 134],
   strawberry: [48, 73],
   'cactus-sombrero': [86, 206],
@@ -364,7 +363,6 @@ export function createDirector(root, onAct = () => {}) {
     set('camera', 5, 0, 0)
     set('hills', 6, 0, 0, { s: 1.06 })
     set('tent', 6, 104, -190, { s: 0.92 })
-    set('penguin', 0, -92, -286)
     set('mask-framed', 1, 74, -136, { r: 1.5 })
     set('strawberry', 3, -62, 2)
     set('cactus-sombrero', 4, 16, -52)
@@ -679,7 +677,7 @@ export function createDirector(root, onAct = () => {}) {
 
   // ---- scenes -------------------------------------------------------------
   // Rain's drawings among the pictures about me, and in which one each is
-  const hidden = [['penguin', 0], ['mask-framed', 1], ['strawberry', 3], ['cactus-sombrero', 4], ['campervan', 6]]
+  const hidden = [['mask-framed', 1], ['strawberry', 3], ['cactus-sombrero', 4], ['campervan', 6]]
   function about(t) {
     const pos = clamp((t - cue.about) / PANEL, -1, 6)
     // stand still on each picture until it is drawn, then move on
@@ -715,12 +713,8 @@ export function createDirector(root, onAct = () => {}) {
       // out of the picture, out of reach of the Tab key
       show(things, rolled < window.innerWidth)
     }
-    // the drawings can be clicked, so only the one in the picture is there; the
-    // penguin only once the camera has come close to its laptop
+    // the drawings can be clicked, so only the one in the picture is there
     for (const [name, i] of hidden) show(els[name], on && t > 0.1 && Math.abs(pan - i) < 0.95)
-    const up = on ? ease(t, 0.95, 1.2) : 0
-    css(els.penguin, 'opacity', up.toFixed(3))
-    if (up < 0.5) show(els.penguin, false)
     ink.setTransform(1, 0, 0, 1, 0, 0)
     if (t > 0.1 && t < 13.1) {
       show(canvas, true)

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { brush } from '@/app/fonts'
+import { entrance, play } from '@/components/kitchen/effects'
 import Drawing from '@/components/gouache/drawing'
 import Doodle from '@/components/doodles/doodle'
 import { byId } from '@/components/doodles/doodles'
@@ -30,7 +31,7 @@ const Layer = ({ name, className = '' }) => (
 const lightPlace = (W, H) => {
   const { tall, u, cut } = coffeeUnit(window.innerWidth, window.innerHeight)
   if (!tall) return { x: W / 2 - 660 * u, y: H - 392 * u, w: 640 * u, h: 368 * u, spot: { x: W / 2 - 370 * u, y: H - 190 * u, side: 330 * u } }
-  return { x: W / 2 - 170 * u, y: H - (cut ? 196 : 250) * u, w: 250 * u, h: (cut ? 190 : 236) * u, spot: { x: W / 2 + 20 * u, y: H - 105 * u, side: 170 * u } }
+  return { x: W / 2 - 170 * u, y: H - (cut ? 196 : 288) * u, w: 250 * u, h: (cut ? 190 : 236) * u, spot: { x: W / 2 + 20 * u, y: H - (cut ? 105 : 143) * u, side: 170 * u } }
 }
 
 const TROUBLE = {
@@ -71,6 +72,7 @@ export default function CoffeeTable() {
   const scene = useRef(null)
   useWriting(scene)
   const timer = useRef(0)
+  useEffect(() => entrance('enter-coffee'), [])
 
   useEffect(() => {
     let opening = 0
@@ -100,11 +102,15 @@ export default function CoffeeTable() {
     const letter = same ? posted.current : { id: crypto.randomUUID(), message, email }
     const { error } = checkLetter(letter)
     setTrouble(error)
+    if (error) play('tap')
     if (error) return e.currentTarget.elements[error]?.focus({ preventScroll: true })
     posted.current = letter
     document.activeElement?.blur()
     const delivering = deliver({ ...letter, fold })
     setPhase('posting')
+    // as coffee.css has it: in, sealed, off, and Kiwi comes down
+    if (still()) play('seal')
+    else [['letter-in', 0], ['seal', 1.33], ['letter-off', 1.6], ['kiwi-drop', 1.97]].forEach(([name, after]) => play(name, { after }))
     await new Promise((done) => (timer.current = setTimeout(done, still() ? 0 : POSTING)))
     setWaiting(true)
     const problem = await delivering
@@ -115,6 +121,7 @@ export default function CoffeeTable() {
     setPhase(problem ? 'returning' : 'sent')
   }
   useEffect(() => {
+    if (phase === 'open') play('letter-out', { after: still() ? 0 : 0.35 })
     if (phase === 'sent') note.current?.focus({ preventScroll: true })
     if (phase !== 'returning') return
     const opening = setTimeout(() => setPhase('open'), still() ? 0 : 450)
@@ -133,7 +140,7 @@ export default function CoffeeTable() {
           <Layer name="frame" />
           <Drawing name="sheep" className="ct-sheep ct-sheep-words" />
           {/* the whole picture speaks, frame and all */}
-          <button type="button" data-doodle="sheep" className="ct-sheep-button" aria-label={byId.sheep.name} onClick={(e) => say('sheep', e.currentTarget.parentElement, e.detail === 0)} />
+          <button type="button" data-doodle="sheep" data-sound="say" className="ct-sheep-button" aria-label={byId.sheep.name} onClick={(e) => say('sheep', e.currentTarget.parentElement, e.detail === 0)} />
         </div>
         {/* the same light, over the portrait */}
         <div className="ct-lit">
@@ -170,7 +177,7 @@ export default function CoffeeTable() {
             <Layer name="envelope-back" />
             <div className="ct-slot">
               <div className="ct-letter gouache-paper" inert={locked}>
-                <form id="letter" className="ct-form" noValidate onSubmit={handleSubmit}>
+                <form id="letter" className="ct-form" noValidate onSubmit={handleSubmit} onInput={() => play('scribble', { gap: 0.34, rate: 0.85 + Math.random() * 0.3 })}>
                   <label htmlFor="letter-message">Dear Rain,</label>
                   <textarea id="letter-message" name="message" maxLength={LONGEST} value={message} onChange={(e) => setMessage(e.target.value)} />
                   <label htmlFor="letter-email">My email address is:</label>
@@ -189,7 +196,7 @@ export default function CoffeeTable() {
             </div>
             <Layer name="envelope-front" />
             <Layer name="envelope-flap" />
-            <button type="submit" form="letter" className="ct-send" disabled={locked}>
+            <button type="submit" form="letter" className="ct-send" data-sound="" disabled={locked}>
               Send
             </button>
             <p className="ct-address">
@@ -198,7 +205,7 @@ export default function CoffeeTable() {
             </p>
           </div>
           <div className="ct-kiwi">
-            <button type="button" data-doodle="letter-kiwi" aria-label={byId['letter-kiwi'].name} onClick={(e) => say('letter-kiwi', e.currentTarget, e.detail === 0)}>
+            <button type="button" data-doodle="letter-kiwi" data-sound="chirp" aria-label={byId['letter-kiwi'].name} onClick={(e) => say('letter-kiwi', e.currentTarget, e.detail === 0)}>
               <Drawing name="letter-kiwi" className="ct-kiwi-drawing" />
             </button>
           </div>

@@ -3,9 +3,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import RoomDoor from '../room/roomDoor'
 import WallLight, { pageSeconds } from '../room/wallLight'
+import { entrance } from '../kitchen/effects'
 import { subscribe } from '../kitchen/sound'
 import DoorThing, { swing } from './doorThing'
-import { fridgeAt, fridges, lettersOn, links } from './fridgeLayout'
+import { fridgeAt, fridges, lettersOn, links, penguin } from './fridgeLayout'
 import { loadMagnetSounds } from './magnetSound'
 import { byId } from '../doodles/doodles'
 import { hush, say } from '../doodles/collection'
@@ -30,7 +31,7 @@ function Note({ link, ...hang }) {
         </span>
       </a>
       {magnet.doodle ? (
-        <button type="button" className="fridge-magnet" style={box} data-doodle={magnet.doodle} aria-label={byId[magnet.doodle].name} onClick={(e) => say(magnet.doodle, e.currentTarget, e.detail === 0)}>
+        <button type="button" className="fridge-magnet" style={box} data-doodle={magnet.doodle} data-sound="say" aria-label={byId[magnet.doodle].name} onClick={(e) => say(magnet.doodle, e.currentTarget, e.detail === 0)}>
           <Paint src={magnet.src} />
         </button>
       ) : (
@@ -71,6 +72,7 @@ export default function FridgeScene() {
     return () => timers.forEach(clearTimeout)
   }, [])
 
+  useEffect(() => entrance('enter-fridge'), [])
   useEffect(() => {
     loadMagnetSounds()
     // a listener of its own: a second copy of the page, leaving, must not take it along
@@ -102,6 +104,11 @@ export default function FridgeScene() {
                 return <Note key={link.id} link={link} x={left} y={top} turn={turn} scale={f.k} {...hang} />
               })}
             </nav>
+            <DoorThing id="penguin" className="fridge-penguin" x={f.penguin.x} y={f.penguin.y} turn={f.penguin.turn} w={f.penguin.w} h={f.penguin.w * penguin.ratio} {...hang}>
+              <button type="button" className="fridge-magnet" data-doodle="penguin" data-sound="say" aria-label={byId.penguin.name} onClick={(e) => say('penguin', e.currentTarget, e.detail === 0)}>
+                <Paint src={penguin.src} />
+              </button>
+            </DoorThing>
             {lettersOn(f).map(({ src, ...letter }, i) => (
               <DoorThing key={src} id={`letter-${i}`} className="fridge-letter" small aria-hidden="true" {...letter} {...hang}>
                 <Paint src={src} />

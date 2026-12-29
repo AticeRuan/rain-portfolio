@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { brush } from '@/app/fonts'
+import { play } from '../kitchen/effects'
 
 const art = (name) => `/paint/coffee/${name}.webp`
 
@@ -157,11 +158,13 @@ export default function TeaThings({ post }) {
     if (!d || d.id !== e.pointerId) return
     const [x, y] = [e.clientX - d.x, e.clientY - d.y]
     if (!dragged.current && Math.hypot(x, y) < 6) return
+    if (!dragged.current) play('cup-up', { rate: THINGS[d.name].pours === 'tea' ? 0.8 : 1 })
     dragged.current = true
     setHeld(d.name)
     move(d.name, [d.at[0] + x / size.current.unit, d.at[1] + y / size.current.unit])
   }
   const up = () => {
+    if (drag.current && dragged.current) play('cup-down', { rate: THINGS[drag.current.name].pours === 'tea' ? 0.82 : 1 })
     drag.current = null
     setHeld(null)
   }
@@ -170,6 +173,7 @@ export default function TeaThings({ post }) {
     if (!way || busy(name)) return
     e.preventDefault()
     const step = read().wide / 40
+    play('cup-down', { level: 0.6, gap: 0.3 })
     move(name, [moved[name][0] + way[0] * step, moved[name][1] + way[1] * step])
   }
 
@@ -180,7 +184,14 @@ export default function TeaThings({ post }) {
     next.current = CUPS.find((c) => c !== cup)
     const { pours } = THINGS[jug]
     const fill = () => setCups((all) => ({ ...all, [cup]: (pours === 'tea' ? pourTea : pourMilk)(all[cup]) }))
-    if (still()) return fill()
+    if (still()) {
+      play(pours)
+      return fill()
+    }
+    const rate = pours === 'tea' ? 0.8 : 1
+    play('cup-up', { rate })
+    play(pours, { after: GO / 1000 })
+    play('cup-down', { rate, after: (GO + POUR + BACK) / 1000 - 0.04 })
     const going = { jug, cup, style: reach(read(), moved, jug, cup) }
     const later = (step, ms) => setTimeout(() => setPour(step && { ...going, step }), ms)
     setPour({ ...going, step: 'go' })
@@ -193,7 +204,7 @@ export default function TeaThings({ post }) {
   }
 
   return (
-    <div ref={root} className="ct-things">
+    <div ref={root} className="ct-things" data-sound="">
       {Object.entries(THINGS).map(([name, thing]) => {
         const [dx, dy] = moved[name]
         const mine = pour?.jug === name && pour
