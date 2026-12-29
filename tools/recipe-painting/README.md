@@ -8,6 +8,9 @@ python paint_recipe.py --program ../../../List-to-Share/tools/painting [names...
 ```
 
 The closed book is the Room's own draft turned upright, so both are one drawing.
+Its picture (soft technology signs) and Rain's word "Raincipe" are `COVER_ART` in
+`room-painting/drafts_room.py`: after a change, paint both `cover` here and the Room's
+`recipe` (`paint_room.py --scale 2 recipe`), so the cover does not jump on the way in.
 The rest is new, neutral art, not Rain's own illustrations.
 
 - `src/lib/resume/content.js` has the words, shared with the PDF.

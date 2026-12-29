@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "room-painting"))
 from drafts_room import (  # noqa: E402
     p, s, e, r, g, solid, INK, PLUM, PLUM_L, RED, RED_L, RED_D, CREAM, PAPER, CREAM_D, CREAM_DD,
     COB, COB_L, COB_D, YEL, YEL_L, YEL_D, CORAL, CORAL_L, CORAL_D, WOOD, WOOD_L, WOOD_D, WOOD_DD,
-    SIL, SIL_L, SIL_D, LEAF, LEAF_L, LEAF_D, MINT, MINT_L, MINT_D, MINT_DD)
+    SIL, SIL_L, SIL_D, LEAF, LEAF_L, LEAF_D, MINT, MINT_L, MINT_D, MINT_DD, COVER_ART)
 
 BRICK, BRICK_D = "#b74d39", "#8e3e30"
 A = {}
@@ -31,8 +31,7 @@ def upright(body, pad):
 
 art("cover", 132.4, 158.4, upright(
     p("M16 46L140 36L150 185L26 196Z", BRICK) + p("M16 46L33 45L43 194L26 196Z", BRICK_D)
-    + p("M41 63L124 57L130 145L48 151Z", CREAM) + e(86, 91, 25, 20, YEL_L)
-    + s("M67 109Q86 119 106 105M76 92Q82 75 98 80", LEAF_D, 4) + s("M63 132L111 128", WOOD_D, 3), 4), 84, .53, 7)
+    + COVER_ART, 4), 84, .53, 7)
 art("block", 146, 176, upright(
     p("M21 55L146 45L157 195L31 204Z", WOOD_DD) + p("M24 49L146 39L156 188L33 198Z", CREAM_D)
     + p("M127 182L140 181L141 210L134 205L130 211Z", YEL), 4), 80, .53, 6)
