@@ -314,7 +314,7 @@ export default function RoomExplorer() {
   return <>
     <button ref={homeButton} className="room-entry" type="button" onClick={openRoom}
       onPointerEnter={loadArt} onFocus={loadArt} disabled={busy||open} hidden={open&&!staged} aria-haspopup="dialog" aria-label="Explore the Kitchen">
-      <Disc picture="room" say="See the whole kitchen">Explore the Kitchen</Disc>
+      <Disc picture="room" say="View the website menu">Explore the Kitchen</Disc>
     </button>
     {open&&createPortal(
       <section ref={overlay} className={staged?"room-overlay room-staged":"room-overlay"} role="dialog" tabIndex={-1} aria-modal="true" aria-label="Explore the kitchen" onKeyDown={onKeyDown}>
