@@ -61,18 +61,24 @@ The light on the wall goes by the clock, not by the scrolling (`createLight` in
 the page is scrolled it leaves, and goes round its drawn shapes. Back at the
 opening it melts into the window again. With reduced motion it stays the window.
 
-After the seasoning one end of the spaghetti is a red line again (`thread.js`,
-drawn by `inkLeaves`, `inkThread` and `inkEnding` in `director.js`). It leaves the
-plate, runs on down behind the potatoes and the projects, and points on there with
-an arrow and a tiny bubble, "Keep going", so that nobody takes "View all
-projects" for the end of the page. It stays in sight in front of the smoke, and
+The red line is one thing all the way: spaghetti, line, pot, line, tag (`thread.js`,
+drawn by `inkLeaves`, `inkThread` and `inkEnding` in `director.js`). After the
+seasoning the camera is close to the right tool and the rest is soft (a stop). The
+next push first brings everything back into focus; only then, in the hold `leaves`,
+one end of the spaghetti is a red line again and leaves the plate. It hangs behind
+the potatoes, its end in sight below the arm. The peeling goes on (`chore`, without
+sound) for as long as nobody scrolls. In the hold `gathers` the hands go and the
+line becomes the red pot. Under the projects it comes out from beneath the pot,
+right to an arrow and a tiny bubble, "Keep going", so that nobody takes "View all
+projects" for the end of the page. Behind the potatoes and under the lidded pot it is
+an arrow only when the page rests. It stays in sight in front of the smoke, and
 once the smoke lifts it gathers into the "Email me" tag. The teapot and the cups
 are simply there; the line has no part in them.
 
-At the opening there is no scroll icon. When nobody scrolls for 7 seconds, "Rain"
-turns into a red arrow pointing down with a tiny "scroll down" beside it, stays 5
-seconds and is the name again; then again every 8 seconds (`beckon` in
-`director.js`). Scrolling at any moment goes on with the story as usual.
+At the opening there is no scroll icon. When nobody scrolls for 6 seconds, the tail
+of "Rain" grows a little and points down, a tiny "scroll down" beside it (`hanging`
+in `director.js`). It stays until somebody scrolls; the name stays written.
+Scrolling at any moment goes on with the story as usual.
 
 Three dots half way down the right edge (`actDots.jsx`; `acts` in `timeline.js`)
 go straight to an act's finished picture: Hello ("A little bit about me"), How I

@@ -19,7 +19,12 @@ export const cue = {
   end: 36.3,
 }
 export const POTATOES = [18.0, 23.9]
-const PEELED = 21.04 // all three are done, and the hands about to go
+export const PEELED = 21.04 // three are done; the hands go on for as long as nobody scrolls
+// The story stands still again: the hands go, and the red line becomes the pot.
+export const GATHERS = 21.06
+// The story stands still here, seasoned, while first everything comes back into
+// focus and only then one end of the spaghetti becomes the red line.
+export const LEAVES = 17.75
 const TANGLE = 9.6 // the whole line is one tangle, about to come undone
 // The acts, for the dots at the side: where each begins, and the finished
 // picture that its dot shows (the last: the end of the page). The opening
@@ -37,6 +42,7 @@ export const stills = [
   [cue.turn + 0.6, TANGLE],
   [10.3, 13.6],
   [cue.tools + 0.2, 17.7],
+  [LEAVES, LEAVES + 0.03],
   [cue.automate + 0.4, PEELED],
   [cue.machine, 22.75],
   [cue.projects - 0.4, 27.5],
@@ -55,12 +61,14 @@ export const holds = [
   [10.85, 10.85, 0.8, 'undone'],
   [13.4, 13.72, 1.1, 'pasta'],
   [15.66, 15.66, 1.7, 'tool'],
-  [17.6, 17.7, 1.4, 'seasoned'],
+  [17.6, 17.7, 0.6, 'seasoned'],
+  [LEAVES, LEAVES, 0.45, 'leaves'],
   // less scroll than story: one swipe for the potatoes peeled by hand, one for
   // the machine (`unhurried` in director.js keeps the pace)
   [POTATOES[0], PEELED, POTATOES[0] - PEELED + 0.45],
   [PEELED, PEELED, 1.05, 'by-hand'],
-  [PEELED, 23.4, PEELED - 23.4 + 0.6],
+  [GATHERS, GATHERS, 0.4, 'gathers'],
+  [GATHERS, 23.4, GATHERS - 23.4 + 0.6],
   [23.4, POTATOES[1], 0.6, 'by-machine'],
   [26.2, 28.6, 1, 'projects'],
   [31.6, 31.6, 2.4, 'pot'],
@@ -99,11 +107,17 @@ export function held(scroll, name) {
 }
 
 // What a glide plays through, at an even pace: the story without its pauses,
-// but with the moment in which the right tool comes forward, and hardly any of
-// the stretch in which the projects just wait to be read.
+// and hardly any of the stretch in which the projects just wait to be read.
+// But some things happen while the story stands still, and those are played:
+// [place, name, how long, in how much of the pause].
 const TOOL = 15.66
-const COMES = 0.4 // of the tool's hold
-const toolHold = holds.find((h) => h[3] === 'tool')[2]
+const COMES = 0.4
+const played = [
+  [TOOL, 'tool', COMES, COMES], // the right tool comes forward
+  [LEAVES, 'leaves', 2, 1], // the red line leaves the plate
+  [GATHERS, 'gathers', 2.2, 1], // and becomes the pot
+]
+const pause = (name) => holds.find((h) => h[3] === name)[2]
 const WAIT = [26.3, 28.6]
 const HASTE = 0.03
 const waited = (WAIT[1] - WAIT[0]) * (1 - HASTE)
@@ -112,17 +126,25 @@ function stretch(play) {
   if (play <= WAIT[0]) return play
   return Math.min(WAIT[0] + (play - WAIT[0]) / HASTE, play + waited)
 }
-const after = (story) => squeeze(story) + COMES // a place later than the tool
+const after = (story) => squeeze(story) + played.reduce((sum, [at, , long]) => sum + (story > at ? long : 0), 0)
 export function playAt(scroll) {
   const story = storyAt(scroll)
-  if (story < TOOL) return story
-  return story === TOOL ? TOOL + Math.min(COMES, held(scroll, 'tool')) : after(story)
+  const here = played.find(([at]) => at === story)
+  return after(story) + (here ? here[2] * Math.min(1, held(scroll, here[1]) / here[3]) : 0)
 }
 export function scrollFor(play) {
-  if (play <= TOOL) return scrollAt(play)
-  if (play <= TOOL + COMES) return scrollAt(TOOL) + (play - TOOL) * toolHold
-  return scrollAt(stretch(play - COMES))
+  let before = 0
+  for (const [at, name, long, share] of played) {
+    const on = play - before - at
+    if (on <= 0) break
+    if (on <= long) return scrollAt(at) + (on / long) * share * pause(name)
+    before += long
+  }
+  return scrollAt(stretch(play - before))
 }
+// The stretch that is never rushed through: from the line leaving the plate to
+// the last potato.
+export const UNHURRIED = [after(LEAVES), after(POTATOES[1])]
 // Where a glide comes to rest: once per picture about me, once to three times
 // in each of the scenes after that. The top and the bottom are added to these.
 export const stops = [

@@ -14,7 +14,7 @@
   }
 }
 .kitchen-run {
-  height: calc(var(--beat) * 44.7); /* length in timeline.js */
+  height: calc(var(--beat) * 44.77); /* length in timeline.js */
 }
 .kitchen-talk-pause {
   height: calc(var(--beat) * 2.4); /* cue.end - cue.join */
@@ -128,7 +128,8 @@
   pointer-events: none;
 }
 
-/* beside the arrow that "Rain" becomes when nobody scrolls */
+/* beside the tail of "Rain", which points down when nobody scrolls; it may stand
+   on the title, so it has the names' cream edge */
 .kitchen-down {
   position: fixed;
   left: 0;
@@ -138,6 +139,8 @@
   pointer-events: none;
   color: #17352e;
   font-size: clamp(0.7rem, 1.5svh, 0.85rem);
+  -webkit-text-stroke: 5px #fffdf2;
+  paint-order: stroke fill;
   line-height: 1;
   font-weight: 700;
   white-space: nowrap;

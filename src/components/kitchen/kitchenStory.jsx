@@ -280,7 +280,7 @@ const KitchenStory = ({ children }) => {
           <div aria-hidden="true">
             {paints(17, ['pot-back', 'soup'])}
             {paints(17, copies('bubble#', 7))}
-            {paints(17, copies('spud-peeled#done', 3))}
+            {paints(17, [...copies('spud-peeled#done', 3), 'spud-peeled#more'])}
             {paints(17, copies('spud-peeled#out', 5))}
             {paints(17, copies('steam#', 3))}
           </div>

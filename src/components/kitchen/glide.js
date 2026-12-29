@@ -44,6 +44,6 @@ export function nextStop(stops, at, way) {
 }
 
 // Long scenes take longer to glide through than short ones, in seconds.
-export const glideTime = (distance) => clamp(0.55 + 0.95 * Math.abs(distance), 0.8, 4.2)
+export const glideTime = (distance, most = 4.2) => clamp(0.55 + 0.95 * Math.abs(distance), 0.8, most)
 // quick to answer, slow to settle
 export const glideEase = (p) => mix(1 - (1 - p) ** 1.7, p * p * (3 - 2 * p), 0.35)
