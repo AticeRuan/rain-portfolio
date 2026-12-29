@@ -3,6 +3,9 @@ import { revalidateTag, unstable_cache } from 'next/cache'
 import dbConnect from '@/lib/dbConnect'
 import PortfolioItem from '@/models/item'
 import { fillFor } from './fills'
+import { nameFrom } from './names'
+import { without } from './parts'
+import { texts } from './preview'
 import { colourOf } from './pictures'
 import { cleanProject, filmId } from './schema'
 import { written } from './written'
@@ -11,25 +14,18 @@ export const kindOf = { development: 'can', design: 'bag', media: 'box' }
 
 // A project as it stands: what is in the database, and for those from before
 // there were blocks, the page in written.js until one is saved.
-const whole = (item) => ({ ...written[item._id], ...item })
+const whole = (item) => without({ ...written[item._id], ...item, ...texts[item._id] })
 const plain = (doc) => JSON.parse(JSON.stringify(doc))
+const added = (_id) => ({ _id, createdAt: texts[_id].date })
 const time = (item) => Date.parse(item.date ?? item.createdAt)
 
 export async function readProjects() {
   await dbConnect()
   const items = plain(await PortfolioItem.find().select('-__v').lean())
+  items.push(...Object.keys(texts).filter((id) => !items.some((item) => item._id === id)).map(added))
   return items.map(whole).sort((a, b) => time(b) - time(a) || Date.parse(b.createdAt) - Date.parse(a.createdAt))
 }
 
-// "HupCast: Voice-Coached Workout Timer" goes on a package as "HupCast"
-export function nameFrom(title) {
-  let name = ''
-  for (const word of title.split(/:|, | - /)[0].trim().split(/\s+/)) {
-    if (name && `${name} ${word}`.length > 18) break
-    name = `${name} ${word}`.trim()
-  }
-  return name.slice(0, 24)
-}
 // on two lines, as even as its words allow
 function lines(name) {
   const words = name.split(' ')
@@ -48,7 +44,7 @@ export const shelfProjects = unstable_cache(async () => {
   const slugs = new Set()
   const used = []
   return items.map((item, i) => {
-    const name = item.name ?? nameFrom(item.title)
+    const name = item.name ?? nameFrom(item.subtitle ?? item.title)
     let slug = slugOf(name) || item._id
     if (slugs.has(slug)) slug = `${slug}-${item._id.slice(-4)}`
     slugs.add(slug)
@@ -62,18 +58,24 @@ export const shelfProjects = unstable_cache(async () => {
       kind,
       name: lines(name),
       title: item.title,
+      subtitle: item.subtitle ?? null,
       desc: item.desc,
       hashtag: item.hashtag ?? null,
       picture: film ? `https://i.ytimg.com/vi/${film}/mqdefault.jpg` : item.img,
       film: film && item.img,
       links: (item.link ?? []).map(({ site, url }) => ({ site, url })),
       skills: item.skills ?? [],
+      status: item.status ?? null,
+      story: item.story ?? {},
+      glance: item.glance ?? [],
+      flow: item.flow ?? [],
+      timeline: item.timeline ?? [],
       blocks: item.blocks?.length ? item.blocks : null,
       fill,
       label: `/api/item/${item._id}/label?v=${versionOf(item)}`,
     }
   })
-}, ['pantry-projects-1'], { tags: ['projects'], revalidate: 60 })
+}, ['pantry-projects-4'], { tags: ['projects'], revalidate: 60 })
 
 // changes with the picture, so a painted label can be kept for good
 export const versionOf = (item) => createHash('sha256').update(`1 ${item.category} ${item.img}`).digest('hex').slice(0, 10)
@@ -92,6 +94,8 @@ export async function changeProject(id, from) {
   if (!project) return { missing: true, errors: ['No such project'] }
   const { value, errors } = cleanProject(from, { partial: true, kept: project })
   if (errors.length) return { errors }
+  // the address is made from the name, so a new title or subtitle must not change it
+  if ((value.title || value.subtitle !== undefined) && !value.name && !project.name) value.name = nameFrom(project.subtitle ?? project.title)
   const given = Object.entries(value)
   const $set = Object.fromEntries(given.filter(([, v]) => v !== null))
   const $unset = Object.fromEntries(given.filter(([, v]) => v === null).map(([key]) => [key, 1]))
@@ -112,5 +116,5 @@ export async function readProject(id) {
   if (!isId(id)) return null
   await dbConnect()
   const found = await PortfolioItem.findById(id).select('-__v').lean()
-  return found && whole(plain(found))
+  return found ? whole(plain(found)) : texts[id] ? whole(added(id)) : null
 }

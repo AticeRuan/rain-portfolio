@@ -49,10 +49,17 @@ const PortfolioItem =
             required: true,
           },
         ],
+        subtitle: { type: String, trim: true }, // the project's own name
         // The rest is optional; lib/portfolio/schema.js says what each may hold.
         name: String, // printed on the package; made from the title without it
         date: Date, // when the project was finished; the shelves go by it
         fill: String, // the package's colour; chosen from the picture without it
+        status: Schema.Types.Mixed,
+        story: Schema.Types.Mixed,
+        glance: { type: [Schema.Types.Mixed], default: undefined },
+        flow: { type: [Schema.Types.Mixed], default: undefined },
+        timeline: { type: [Schema.Types.Mixed], default: undefined },
+        leaveOut: { type: [String], default: undefined }, // parts Rain does not want shown
         blocks: { type: [Schema.Types.Mixed], default: undefined }, // its page
       },
       {

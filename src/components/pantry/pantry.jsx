@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { createPortal, flushSync } from 'react-dom'
 import { usePathname, useRouter } from 'next/navigation'
 import { brush } from '@/app/fonts'
+import { heading, reading } from './fonts'
 import Doodle from '@/components/doodles/doodle'
 import { entrance, play } from '@/components/kitchen/effects'
 import RoomDoor from '@/components/room/roomDoor'
@@ -12,6 +13,7 @@ import { coverEdges } from '@/components/room/edges'
 import { PackageParts, slipSrc } from './package'
 import { canvas, fitCupboard, placeOf } from './shelves'
 import { dragging } from './drag'
+import { fullTitle } from '@/lib/portfolio/names'
 import { putAway, takeOut } from './unpack'
 import ProjectPage from './projectPage'
 import { fills } from '@/lib/portfolio/fills'
@@ -141,7 +143,7 @@ function Shelves({ projects }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [shown, go])
   useEffect(() => {
-    document.title = shown ? `${shown.title} | Rain Ruan` : 'Pantry | Rain Ruan'
+    document.title = shown ? `${fullTitle(shown)} | Rain Ruan` : 'Pantry | Rain Ruan'
     if (!shown) return
     const tint = fills[shown.fill][1]
     coverEdges([tint, tint])
@@ -200,7 +202,7 @@ function Shelves({ projects }) {
                   ref={at(`p-${project.id}`)}
                   href={`${HOME}/${encodeURIComponent(project.slug)}`}
                   className={`pack ${project.kind}${i < 0 ? ' out' : ''}`}
-                  aria-label={`Open ${project.title}`}
+                  aria-label={`Open ${fullTitle(project)}`}
                   tabIndex={i < 0 ? -1 : undefined}
                   aria-hidden={i < 0 || undefined}
                   draggable={false}
@@ -236,13 +238,13 @@ function Shelves({ projects }) {
 
       <div ref={at('dim')} className="pantry-dim" aria-hidden="true" />
       {shown && (
-        <div ref={at('detail')} className="pantry-detail" tabIndex={-1} role="dialog" aria-modal="true" aria-label={shown.title} style={{ '--tint': fills[shown.fill][1] }} onScroll={follows}>
+        <div ref={at('detail')} className="pantry-detail" tabIndex={-1} role="dialog" aria-modal="true" aria-label={fullTitle(shown)} style={{ '--tint': fills[shown.fill][1] }} onScroll={follows}>
           <div className="pantry-spread">
             <aside className={shown.kind}>
               <div ref={at('dish')} className="pantry-dish" />
               <button ref={at('back')} type="button" className="pantry-plain" onClick={() => go(null)}>Put it back</button>
             </aside>
-            <article ref={at('sheet')} className="pantry-sheet"><ProjectPage project={shown} /></article>
+            <article ref={at('sheet')} className={`pantry-sheet ${heading.variable} ${reading.variable}`}><ProjectPage project={shown} /></article>
           </div>
         </div>
       )}

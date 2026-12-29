@@ -69,7 +69,8 @@ const Bottle = ({ name, text }) => (
 const kinds = { development: 'Development', design: 'Design', media: 'Media production' }
 const LatestProjects = ({ onFocus, onChange }) => {
   const { data, loading, error, refetch } = useRead()
-  const latest = [...data].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 3)
+  // they come in the order of the pantry's shelves, newest first
+  const latest = data.slice(0, 3)
   useEffect(onChange, [data, error, loading, onChange])
   return (
     <div data-s="projects" className="kitchen-projects" onFocus={onFocus}>
@@ -91,6 +92,7 @@ const LatestProjects = ({ onFocus, onChange }) => {
                 </span>
                 <span className="card-words">
                   <strong>{project.title}</strong>
+                  {project.subtitle && <em>{project.subtitle}</em>}
                   <small>{kinds[project.category]}</small>
                   <span>{project.desc}</span>
                 </span>

@@ -167,14 +167,25 @@ from before work as they are.
 
 | Field | |
 | --- | --- |
-| `title`, `desc` | the full title; the project in a paragraph |
+| `title`, `desc` | what it is, short, key words first (`Voice-Coached Workout Timer`); the project in a paragraph |
+| `subtitle` | its own name (`HupCast`), shown under the title |
 | `category` | `development`, `design` or `media` |
 | `img` | a picture (see below), or for `media` the address of a YouTube film |
-| `name` | what is printed on the package, at most 24 characters. Made from the title without it |
+| `name` | what is printed on the package, at most 24 characters. The web address comes from it. Made from the subtitle, or the title, without it |
 | `date` | when it was finished, such as `2024-05-31`. The shelves go by it, or by the day it was added |
 | `hashtag`, `link`, `skills` | as before. `link` is a list of `{ site, url }`, `site` one of `website`, `github`, `figma`, `youtube` |
 | `fill` | the package's colour, to choose it yourself: `red orange yellow green teal blue plum pink navy` |
-| `blocks` | its page, from top to bottom |
+| `status` | where it stands: `{ stage, text, on }`, `stage` one of `building trial live finished paused retired`, `on` the day this was true |
+| `glance` | up to six short facts, `{ label, value }` |
+| `story` | `{ why, solves, hard: [{ title, text }], making, learnt, outcome }` |
+| `flow` | how somebody uses it: `{ title, text, ways }`, `ways` being up to three choices |
+| `timeline` | how it grew: `{ when, title, text }`, or `next: true` for what is still to come. Only the first needs a date: leave `when` out where moments are close together. Dates as exact as known: `2024`, `2024-05`, `2024-05-31` |
+| `leaveOut` | parts Rain does not want shown; a sync does not ask for them again |
+| `blocks` | the rest of its page, from top to bottom |
+
+What a project does not have leaves no trace on its page, no heading either.
+These parts find their usual place by themselves; a block of type `glance`,
+`why`, `flow`, `timeline` or `making` puts one somewhere else.
 
 | Block | |
 | --- | --- |
@@ -182,13 +193,15 @@ from before work as they are.
 | `{ type: 'video', url, title }` | a YouTube film |
 | `{ type: 'lead', text }` | a sentence or two in large letters |
 | `{ type: 'text', title, text }` | a paragraph; an empty line starts a new one |
+| `{ type: 'chapter', title, when, text, src, alt }` | a chapter of the project told as a story, framed, its picture on top; numbered by itself |
+| `{ type: 'compare', title, before, after, from, to, alt }` | an old and a new picture of the same shape, with a line to pull from side to side |
 | `{ type: 'list', title, items }` | points |
 | `{ type: 'steps', title, items }` | numbered points |
 | `{ type: 'cards', title, cards: [{ title, text }] }` | short pieces side by side |
 | `{ type: 'note', text }` | a remark on a slip of paper |
 | `{ type: 'skills' }`, `{ type: 'links' }` | where the ingredients and the buttons go |
 
-Every `title` is optional, except in a card.
+Every `title` is optional, except in a card and a chapter.
 
 ### The API
 
@@ -214,6 +227,11 @@ address as a custom connector in the AI's settings, and type the key on the page
 that opens. The AI can then list, read, add and change projects, and make a link
 for adding a picture; it cannot delete. A connection lasts until it has not been
 used for 60 days. A new `PORTFOLIO_KEY` ends all of them at once.
+
+Told to "sync this project", the AI begins with `sync_project`. It answers which
+parts of the page are there, missing or left out, where to look for each and what
+to ask Rain (`parts.js`). A new project is not saved while a part is neither
+given nor left out; after a change, the answer names what is still missing.
 
 Preview deployments use the same database as the live site if they have the same
 `MONGODB_URI`: what is saved there is saved for real.

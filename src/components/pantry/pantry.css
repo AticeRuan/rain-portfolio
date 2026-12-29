@@ -78,17 +78,19 @@ body:has(.pantry-detail) :is(.room-entry,.signs){visibility:hidden}
 }
 
 /* the project's own page */
-.pantry-sheet{background:var(--paper);padding:clamp(24px,4.4vw,60px);padding-bottom:80px;margin-top:104px;font-weight:500}
-.pantry-sheet h2{font-size:clamp(30px,3.6vw,48px);line-height:1.08;text-wrap:balance}
-.pantry-sheet h3{font-size:25px;line-height:1.08;margin:34px 0 8px;text-wrap:balance}
-.pantry-sheet p,.pantry-sheet li{max-width:66ch;margin:0 0 .7em;text-wrap:pretty;overflow-wrap:anywhere}
+.pantry-sheet{background:var(--paper);padding:clamp(24px,4.4vw,60px);padding-bottom:80px;margin-top:104px;font:400 18px/1.65 var(--reading)}
+.pantry-sheet :is(h2,h3,.subtitle,.status b,.flow h4,.cards h4,.timeline span,.flow>li>b),.pantry-sheet ol li::before{font-family:var(--heading);font-weight:600}
+.pantry-sheet h2{font-size:clamp(31px,3.5vw,46px);line-height:1.14;letter-spacing:-.012em;text-wrap:balance}
+.pantry-sheet .subtitle{margin:5px 0 0;font-size:clamp(20px,1.8vw,24px);line-height:1.25;opacity:.78}
+.pantry-sheet h3{font-size:26px;line-height:1.2;margin:42px 0 8px;text-wrap:balance}
+.pantry-sheet p,.pantry-sheet li{max-width:36em;margin:0 0 .7em;text-wrap:pretty;overflow-wrap:anywhere}
 .pantry-sheet ul{padding-left:1.2em;list-style:disc}
 .pantry-sheet li::marker{color:var(--red)}
 .pantry-sheet .meta{display:flex;flex-wrap:wrap;gap:4px 18px;margin:10px 0 24px;font-weight:600}
 .meta b{color:var(--red);font-weight:600}
 .pantry-sheet .shot{width:100%;height:auto;max-height:62vh;object-fit:contain;object-position:left;border-radius:4px;background:left/contain no-repeat}
 .pantry-sheet .film{width:100%;aspect-ratio:16/9;border:0;border-radius:4px;background:var(--tint)}
-.pantry-sheet .lead{font-size:clamp(20px,2vw,25px);line-height:1.4;font-weight:600;max-width:34em;margin:0 0 1em}
+.pantry-sheet .lead{font-size:clamp(20px,2vw,25px);line-height:1.45;font-weight:400;max-width:32em;margin:0 0 1em}
 .block-picture+.block,.block-video+.block{margin-top:1.6em}
 .block+.block-picture,.block+.block-video{margin-top:1.6em}
 .pantry-sheet .facts{border:3px solid var(--ink);padding:16px 20px 18px;margin-top:36px;max-width:640px;border-radius:3px 5px 4px 6px}
@@ -99,12 +101,97 @@ body:has(.pantry-detail) :is(.room-entry,.signs){visibility:hidden}
 .links a+a{background:var(--ink)}
 .pantry-sheet ol{list-style:none;counter-reset:s}
 .pantry-sheet ol li{counter-increment:s;position:relative;padding:4px 0 4px 52px;min-height:44px;margin-bottom:10px}
-.pantry-sheet ol li::before{content:counter(s);position:absolute;left:0;top:0;width:38px;height:38px;display:grid;place-items:center;background:var(--tint);border-radius:50% 46% 52% 48%;font:22px/1 var(--brush)}
+.pantry-sheet ol li::before{content:counter(s);position:absolute;left:0;top:0;width:38px;height:38px;display:grid;place-items:center;background:var(--tint);border-radius:50% 46% 52% 48%;font-size:20px;line-height:1}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px;margin-top:12px}
+/* four stand two and two, not three and one */
+@media(min-width:1000px){.cards:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}}
 .cards section{background:var(--tint);padding:16px 18px;border-radius:5px 8px 4px 7px}
 .cards h4{font-size:20px;line-height:1.15}
 .pantry-sheet .cards p{margin:8px 0 0}
-.pantry-sheet .note{width:fit-content;margin:34px 0 0;padding:14px 20px;background:var(--tint);border-radius:4px 7px 5px 8px;font-weight:600}
+.pantry-sheet h4{font-weight:700}
+/* where it stands: a tag from the shelf's edge */
+.pantry-sheet .status{--c:#cfe3b4;display:flex;flex-wrap:wrap;align-items:center;gap:2px 16px;width:fit-content;max-width:100%;margin:-6px 0 28px;padding:10px 24px 11px 50px;font-weight:600;line-height:1.35;background:radial-gradient(circle at 25px 50%,#fffdf2 0 7px,#17352e55 7.5px 9px,transparent 9.5px),var(--c);clip-path:polygon(17px 0,100% 1px,99.6% 100%,17px 99%,0 72%,0 28%)}
+.status b{font-size:21px;line-height:1.2}
+.pantry-sheet .status small{font-size:14px;font-weight:500}
+.status.trial,.pantry-sheet .status.trial{--c:#fbd96b}
+.pantry-sheet .status.building{--c:#f6b98a}
+.pantry-sheet :is(.status.finished,.status.paused,.status.retired){--c:#dcdccb}
+.glance{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:14px 26px;margin:26px 0 8px;padding:16px 0 18px;border-block:3px solid var(--ink)}
+.glance dt{font-size:15px;color:var(--red);font-weight:600}
+.glance dd{margin:0;font-weight:600;line-height:1.35}
+/* the path of a person through it */
+.block-flow{container-type:inline-size}
+.pantry-sheet .flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:46px;padding:0;margin:18px 0 0;max-width:none}
+.pantry-sheet .flow>li{grid-area:var(--row)/var(--col);margin:0;padding:18px 18px 16px;background:var(--tint);border-radius:9px 15px 8px 13px;max-width:none}
+.pantry-sheet .flow>li:nth-child(even){border-radius:14px 8px 15px 9px}
+.pantry-sheet .flow>li::before{content:none}
+.flow>li>b{position:absolute;left:-10px;top:-12px;width:38px;height:38px;display:grid;place-items:center;background:var(--red);color:#fff;border-radius:50% 46% 52% 48%;font-size:19px;line-height:1}
+.pantry-sheet .flow h4{font-size:19px;line-height:1.25;margin-left:14px}
+.pantry-sheet .flow p{margin:7px 0 0;line-height:1.45;font-size:17px}
+.pantry-sheet .flow ul{list-style:none;padding:0;margin:9px 0 0;display:grid;gap:20px}
+.pantry-sheet .flow ul li{position:relative;margin:0;padding:8px 11px;background:var(--paper);border-radius:5px 8px 6px 9px;line-height:1.35;font-size:17px}
+.pantry-sheet .flow ul li::before{content:none}
+.pantry-sheet .flow ul li+li::before{content:"or";position:absolute;left:12px;top:-20px;width:auto;height:auto;background:none;font:inherit;line-height:20px;font-weight:600;color:var(--red)}
+.flow svg{position:absolute;width:40px;height:24px;fill:var(--red)}
+.flow .right{left:calc(100% + 3px);top:calc(50% - 12px)}
+.flow .left{right:calc(100% + 3px);top:calc(50% - 12px);rotate:180deg}
+.flow .down{left:calc(50% - 20px);top:calc(100% + 11px);rotate:90deg}
+@container (max-width:639px){
+  .pantry-sheet .flow{grid-template-columns:minmax(0,1fr);gap:42px;padding-left:10px}
+  .pantry-sheet .flow>li{grid-area:auto}
+  .pantry-sheet .flow svg{left:calc(50% - 20px);right:auto;top:calc(100% + 9px);rotate:90deg}
+}
+/* the story, in Rain's own words */
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:0 36px}
+.hard{display:grid;gap:14px;margin-top:12px}
+.hard section{background:var(--tint);padding:15px 20px 13px;border-radius:5px 9px 6px 8px}
+.pantry-sheet .hard p{margin:3px 0 0}
+/* a chapter: a framed page of a story book, its number on the frame */
+.pantry-sheet .chapter{position:relative;margin:52px 0 0;padding:clamp(18px,2.4vw,30px);border:3px solid var(--ink);border-radius:4px 6px 5px 7px;outline:1px solid color-mix(in srgb,var(--ink) 45%,transparent);outline-offset:-10px}
+.pantry-sheet .meta+.block .chapter,.pantry-sheet .status+.block .chapter{margin-top:44px}
+.pantry-sheet .chapter .number{position:absolute;left:50%;top:0;translate:-50% -52%;display:flex;gap:12px;margin:0;padding:2px 18px;background:var(--paper);font:600 21px/1.3 var(--heading);white-space:nowrap}
+.chapter .number span{color:var(--red)}
+.pantry-sheet .chapter .shot{display:block;margin-top:4px;max-height:none}
+.pantry-sheet .chapter h3{margin:26px 0 12px;text-align:center;font-size:clamp(28px,2.8vw,36px)}
+.told{max-width:33em;margin:0 auto;padding-bottom:6px;font-size:19px;line-height:1.7}
+.told p:first-child::first-letter{float:left;margin:7px 9px 0 0;font:600 63px/46px var(--heading);color:var(--red)}
+/* then and now, with a line to pull */
+.compare{position:relative;margin-top:14px;border-radius:4px;overflow:hidden;line-height:0}
+.compare img{width:100%;height:auto}
+.compare .before{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--at)) 0 0)}
+.compare b{position:absolute;bottom:12px;padding:5px 12px;background:var(--paper);border-radius:5px 8px 6px 7px;font:600 17px/1.2 var(--heading);pointer-events:none}
+.compare .from{left:12px}
+.compare .to{right:12px}
+.compare input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.compare i{position:absolute;top:0;bottom:0;left:var(--at);width:4px;margin-left:-2px;background:var(--paper);pointer-events:none}
+.compare svg{position:absolute;left:50%;top:50%;translate:-50% -50%;width:48px;height:48px;padding:12px 9px;background:var(--red);border:3px solid var(--paper);border-radius:50% 46% 52% 48%;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.compare input:focus-visible~i svg{outline:3px solid var(--ink);outline-offset:2px}
+@media(max-width:767px){
+  .pantry-sheet .chapter{margin-inline:-8px;padding:20px 16px 12px;outline-offset:-8px}
+  .pantry-sheet .chapter .number{font-size:19px;padding:2px 12px}
+  .told{font-size:18px}
+}
+/* how it grew: a painted line with a drop for each moment */
+.pantry-sheet .timeline{isolation:isolate;padding:0;margin:14px 0 0}
+.pantry-sheet .timeline li{display:grid;grid-template-columns:118px minmax(0,1fr);gap:46px;margin:0;padding:0 0 24px;max-width:none}
+.pantry-sheet .timeline li::before{content:"";left:131px;top:5px;width:20px;height:20px;background:var(--red);border-radius:52% 46% 55% 44%;z-index:1}
+.timeline li:not(:last-child)::after{content:"";position:absolute;left:139px;top:14px;bottom:-14px;width:5px;background:var(--red);border-radius:3px 2px 4px 2px;rotate:.25deg}
+.timeline li:has(+.next)::after{background:repeating-linear-gradient(var(--red) 0 8px,transparent 8px 15px)!important}
+.pantry-sheet .timeline .next::before{background:var(--paper);border:4px solid var(--red)}
+.timeline span{text-align:right;font-size:17px;line-height:30px;white-space:nowrap}
+.timeline h4{font-size:18px;line-height:30px}
+.pantry-sheet .timeline p{margin:0;max-width:56ch}
+@media(max-width:767px){
+  .pantry-sheet .timeline li{display:block;padding:0 0 22px 38px}
+  .pantry-sheet .timeline li::before{left:0}
+  .timeline li:not(:last-child)::after{left:8px}
+  .timeline span:empty{display:none}
+  .timeline span:not(:empty){display:block;text-align:left;color:var(--red)}
+  .timeline h4{line-height:1.35}
+  .pantry-sheet .status{margin-top:-10px}
+  .glance{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+}
+.pantry-sheet .note{width:fit-content;margin:34px 0 0;padding:14px 20px;background:var(--tint);border-radius:4px 7px 5px 8px}
 .beside{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
 
 @media(max-width:1300px){.pantry-kinds{gap:6px}.pantry-kinds button{padding:4px 10px;font-size:14px}}
