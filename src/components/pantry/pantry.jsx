@@ -14,6 +14,7 @@ import { PackageParts, slipSrc } from './package'
 import { canvas, fitCupboard, placeOf } from './shelves'
 import { dragging } from './drag'
 import { fullTitle } from '@/lib/portfolio/names'
+import { tabTitle } from '@/lib/site'
 import { putAway, takeOut } from './unpack'
 import ProjectPage from './projectPage'
 import { fills } from '@/lib/portfolio/fills'
@@ -143,7 +144,7 @@ function Shelves({ projects }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [shown, go])
   useEffect(() => {
-    document.title = shown ? `${fullTitle(shown)} | Rain Ruan` : 'Pantry | Rain Ruan'
+    document.title = tabTitle(shown ? fullTitle(shown) : 'Portfolio')
     if (!shown) return
     const tint = fills[shown.fill][1]
     coverEdges([tint, tint])

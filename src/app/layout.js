@@ -5,11 +5,13 @@ import Edges from '@/components/room/edges'
 import Raindrop from '@/components/raindrop'
 import DoodleBag from '@/components/doodles/doodleBag'
 import { NextUIProvider } from '@nextui-org/system'
+import { isPreview, me, site } from '@/lib/site'
 
+// Each page has its own title and description (pageMeta in lib/site.js).
 export const metadata = {
-  title: 'Rain Ruan | Designer and Developer',
-  description:
-    'A portfolio website for Rain Ruan, a designer and developer based in New Zealand.',
+  metadataBase: new URL(site),
+  title: `${me} | Designer and Developer`,
+  ...(isPreview && { robots: { index: false, follow: false } }),
 }
 
 // The paintings reach under a phone's own bars and round its notch; what has to

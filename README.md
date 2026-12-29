@@ -84,6 +84,16 @@ The project is deployed with Vercel and connected to the GitHub repository. Chan
 This repository is actively maintained as both a personal portfolio and a practical project for improving modern web development, deployment and dependency-management workflows.
 
 
+## Search engines and shared links
+
+`src/lib/site.js` holds the site's address and `pageMeta`, which gives a page its
+title, description, one true address and the picture shown with a shared link. A
+new page calls it in its `metadata` and is added to `src/app/sitemap.js`; projects
+are listed there by themselves, from the database, and take their title,
+description and picture from it too. Previews tell search engines not to list
+them. The picture for all other pages is `public/share.jpg` (1200 x 630).
+`npm run test:site` checks it.
+
 ## Resume
 
 The Resume navigation item opens `/resume`, a responsive HTML CV in the site's gouache style.

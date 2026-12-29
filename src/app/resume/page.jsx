@@ -1,10 +1,12 @@
 import { brush } from '@/app/fonts'
 import RecipeBook from '@/components/recipe/recipeBook'
+import { pageMeta, tabTitle } from '@/lib/site'
 
-export const metadata = {
-  title: 'Resume | Rain Ruan',
+export const metadata = pageMeta({
+  title: tabTitle('Resume'),
   description: 'Professional experience, education and technical skills of Rain Ruan.',
-}
+  path: '/resume',
+})
 
 export default function ResumePage() {
   return (
