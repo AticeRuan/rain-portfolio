@@ -37,6 +37,7 @@
   display:flex;justify-content:space-between;align-items:center;pointer-events:none;
 }
 .room-top > * {pointer-events:auto}
+@media(max-aspect-ratio:95/100){.room-top{padding-right:calc(1.1rem + env(safe-area-inset-right))}}
 @media(max-width:767px),(max-height:480px){.room-top{height:4rem;padding:0 calc(1.1rem + env(safe-area-inset-right)) 0 calc(1rem + env(safe-area-inset-left))}}
 .room-picture {position:absolute;inset:0;overflow:hidden}
 .room-layer {position:absolute;transform-origin:0 0}
@@ -51,6 +52,35 @@
 .room-object img {position:absolute;max-width:none;user-select:none}
 .room-object-clickable {cursor:pointer;outline:none}
 .room-object-clickable:hover,.room-object-clickable:focus-visible {filter:drop-shadow(0 0 5px #fffdf2) drop-shadow(0 0 3px #fffdf2)}
+/* the labels on the pieces, bubbles like the ones at the round buttons (signs.css) */
+.room-tags {position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .15s}
+.room-tags[data-shown='true'] {opacity:1;transition:opacity .35s}
+.room-tag {position:absolute;translate:-50% calc(-100% - 11px);cursor:pointer}
+.room-tag[data-side='below'] {translate:-50% 11px}
+.room-tags[data-shown='true'] .room-tag {pointer-events:auto}
+.room-tag-paper {
+  display:block;position:relative;width:max-content;padding:.22rem .7rem .28rem;text-align:center;
+  font-size:15px;font-weight:700;line-height:1.3;color:#17352e;background:#fffefb;
+  border:2.5px solid #17352e;border-radius:1rem 1.2rem 1.05rem 1.15rem / 1.1rem 1rem 1.2rem .95rem;
+  transform-origin:50% 100%;animation:room-tag .3s cubic-bezier(.3,1.6,.5,1);
+}
+.room-tag-paper::after {
+  content:'';position:absolute;left:50%;bottom:-8px;width:11px;height:11px;margin-left:-5.5px;
+  background:inherit;border:solid #17352e;border-width:0 2.5px 2.5px 0;border-radius:0 0 3px;rotate:45deg;
+}
+[data-side='below'] .room-tag-paper {transform-origin:50% 0}
+[data-side='below'] .room-tag-paper::after {bottom:auto;top:-8px;rotate:225deg}
+.room-tag small {display:none}
+@keyframes room-tag {from{transform:scale(.8)}}
+@media(max-width:1100px),(max-height:640px){.room-tag-paper{font-size:14px;padding:.12rem .55rem .18rem}}
+/* a finger cannot rest on a piece: the page's name stands under the piece's */
+@media(hover:none) and (min-height:481px){
+  .room-tag-paper{font-size:13px;line-height:1.2;padding:.16rem .5rem .22rem;border-width:2px}
+  .room-tag small{display:block;font-size:12px;font-weight:500;line-height:1.2}
+}
+@media(hover:none) and (min-height:481px) and (max-height:600px){.room-tag-paper{font-size:12px;padding:.1rem .45rem .16rem}.room-tag small{font-size:11.5px}}
+@media(hover:none) and (min-width:700px) and (min-height:700px){.room-tag-paper{font-size:16px}.room-tag small{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.room-tag-paper{animation:none}}
 @media(prefers-reduced-motion:reduce){.room-layer{transition:none!important}.room-button:hover{transform:none}}
 
 /* Over both scenes, and taking every touch while one is swapped for the other.

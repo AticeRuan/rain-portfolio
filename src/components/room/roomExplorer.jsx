@@ -13,7 +13,7 @@ import HomeName from '../homeName'
 import { coverEdges, roomEdges } from './edges'
 import { beginAgain } from './beginning'
 import { GROW, scenes } from './scenes'
-import { drawn, handOn, homeLayers, offerPassage, potIn, sleep, takeOver } from './journey'
+import { address, atRoom, drawn, handOn, homeLayers, offerPassage, potIn, sleep, takeOver } from './journey'
 import { Disc } from './signs'
 import './room.css'
 
@@ -160,7 +160,7 @@ export default function RoomExplorer() {
     if(onward){goToScene(onward);return}
     // the room itself takes the focus: no ring on a button nobody asked for
     flushSync(()=>{setInstant(false);markBusy(false)});overlay.current?.focus({preventScroll:true})
-    if(location.hash!=='#room')leave()
+    if(!atRoom())leave()
   }
   const leave=async ()=>{
     if(!openRef.current||busyRef.current)return
@@ -198,18 +198,18 @@ export default function RoomExplorer() {
     if(!mounted.current)return
     // drawn first: a button still disabled cannot take the focus
     flushSync(()=>{setAway(false);setTarget(null);markBusy(false)});homeButton.current?.focus({preventScroll:true})
-    if(location.hash==='#room')enter()
+    if(atRoom())enter()
   }
   // coming straight to the room, not even at first
-  useLayoutEffect(()=>{if(location.hash==='#room')scrollBar(false)},[])
+  useLayoutEffect(()=>{if(atRoom())scrollBar(false)},[])
   useEffect(()=>{
     mounted.current=true
     const sync=()=>{
-      if(location.hash==='#room')enter()
+      if(atRoom())enter()
       else leave()
     }
-    if(location.hash==='#room')enter(true)
-    const quiet=location.hash==='#room'?null:entrance('enter-home')
+    if(atRoom())enter(true)
+    const quiet=atRoom()?null:entrance('enter-home')
     // have the room ready before it is asked for, once the page has settled
     const early=navigator.connection?.saveData?0:setTimeout(loadArt,4000)
     const withdraw=offerPassage((id,from)=>enter(false,id,from))
@@ -255,7 +255,7 @@ export default function RoomExplorer() {
   },[open])
   const openRoom=()=>{
     if(busyRef.current)return
-    history.pushState({...history.state,rainRoom:true},'',`${location.pathname}${location.search}#room`)
+    history.pushState({...history.state,rainRoom:true},'',`${location.pathname}${location.search}${address}`)
     enter()
   }
   const closeRoom=()=>{

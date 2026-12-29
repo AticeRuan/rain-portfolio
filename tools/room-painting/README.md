@@ -1,7 +1,7 @@
 # Explore the Kitchen (the room)
 
 Visitors see it as "Explore the Kitchen"; in the code it is the room, and its
-address is /#room.
+address is /#menu (an old /#room link still opens it).
 
 The room is a preview phase layered 2.5D scene, not a composite illustration.
 The furniture drafts are drawn in code and painted by the **same** original
@@ -17,10 +17,12 @@ Do not put original artwork into the room until Rain approves the placement.
 No artwork from the unmarked kit is used here. The neutral props, painted
 laptop and pots are already part of the existing site. Recipe hangs from the
 wall, and the fridge is closed. The coffee table has only the tea in the
-overview. The room has no text labels or functional page content.
+overview. Each piece that leads somewhere has a small label with its name; under a
+pointer it says what the page is, on touch screens it says both (`tags` in
+roomPicture.jsx).
 
 The scene uses two compositions in `src/components/room/roomLayout.js` and
-shared furniture assets. Camera transforms differ by layer depth. The /#room hash is linkable; the homepage stays mounted, retains scroll and
+shared furniture assets. Camera transforms differ by layer depth. The /#menu hash is linkable; the homepage stays mounted, retains scroll and
 restores sound settings when exiting. Other furniture can be inspected by
 zooming; page content and cross-route transitions are not implemented yet.
 

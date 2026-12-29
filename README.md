@@ -240,4 +240,4 @@ No extra runtime dependencies. Other pages keep their design for a later round.
 
 ### Room exploration (development preview)
 
-See [room painting and camera notes](tools/room-painting/README.md). The temporary homepage Explore the Kitchen link opens the layered room at /#room and returns to the same scroll position. The other page designs and the final Explore menu have not been integrated.
+See [room painting and camera notes](tools/room-painting/README.md). The temporary homepage Explore the Kitchen link opens the layered room at /#menu and returns to the same scroll position. The other page designs and the final Explore menu have not been integrated.

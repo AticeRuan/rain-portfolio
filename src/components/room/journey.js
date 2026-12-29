@@ -8,6 +8,13 @@ import { GROW, landingOf, modeOf, scenes } from './scenes'
 // Going from one page of the site to another behind the steam. The steam hangs
 // on the document itself, so it outlives the page that raised it; whichever
 // page comes next takes it over from here.
+// The address of the full kitchen. It used to be #room: such links still open it.
+export const address = '#menu'
+export const atRoom = () => {
+  if (location.hash === '#room') history.replaceState(history.state, '', `${location.pathname}${location.search}${address}`)
+  return location.hash === address
+}
+
 let under = null // { steam, piece, to: 'page' or 'room' }
 
 export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -54,7 +61,7 @@ export async function goToRoom(router, piece) {
   // the home page waits behind the room, at its very beginning
   const go = () => {
     window.scrollTo({ top: 0, behavior: 'instant' })
-    router.push('/#room', { scroll: false })
+    router.push(`/${address}`, { scroll: false })
   }
   if (!canSteam()) return go()
   leaving = true

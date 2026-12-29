@@ -1,12 +1,19 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { layouts, fitRoom, boxFor, backdropPose, pose, timing, sunlightFor, propsFor, inFocus, roomMotion } from './roomLayout'
 import { runLight } from './roomLight'
 import WallLight from './wallLight'
 import { landingOf, modeOf } from './scenes'
 
 export const names = { bench: 'Kitchen Bench', pantry: 'Pantry', fridge: 'Fridge', recipe: 'Recipe Book', 'coffee-table': 'Coffee Table' }
+// what each of them really is
+export const pages = { bench: 'Home', pantry: 'Portfolio', fridge: 'Social links', recipe: 'Resume', 'coffee-table': 'Contact' }
+// Where a piece's label points: shares of its box. 'below' hangs under it.
+const tags = {
+  wide: { fridge: [0.5, 0], bench: [0.465, -0.2], recipe: [0.5, 0], pantry: [0.4, 0], 'coffee-table': [0.3, 0.05] },
+  tall: { fridge: [0.62, 0], bench: [0.46, 0.3, 'below'], recipe: [0.42, 1, 'below'], pantry: [0.5, 0], 'coffee-table': [0.28, 0.04] },
+}
 const ordered = ['picture', 'recipe', 'pantry', 'fridge', 'side-table', 'bench', 'rug', 'chair', 'coffee-table']
 const onWall = ['picture', 'recipe'] // flat on the wall: the window's light falls over them
 const hanging = ['picture', 'recipe', 'rug'] // no shadow on the floor
@@ -19,6 +26,7 @@ export const roomArt = ['room-wide', 'room-tall', ...ordered].map(art)
 // is what is certainly visible, and holds the composition; `full` is the
 // height painted, floor running on below, for whatever a phone's bars uncover.
 export default function RoomPicture({ width, height, full, target, instant, away, counter, choose, enabled }) {
+  const [near, setNear] = useState(null) // the piece under the pointer, or with the focus
   const mode = modeOf(width, height)
   const layout = fitRoom(layouts[mode], width / height)
   const unit = width / layout.width
@@ -36,6 +44,12 @@ export default function RoomPicture({ width, height, full, target, instant, away
     runLight(resting, performance.now())
     return () => runLight(false, performance.now())
   }, [resting])
+
+  // a finger has no resting place, so it does not count
+  const reach = (id) => ({
+    onPointerEnter: (e) => e.pointerType !== 'touch' && setNear(id),
+    onPointerLeave: () => setNear(null),
+  })
 
   // like a lens settling on the target: the other pieces lose their edges
   const soft = Math.min(4, Math.max(2, width / 380))
@@ -84,7 +98,8 @@ export default function RoomPicture({ width, height, full, target, instant, away
               className={canChoose ? 'room-object room-object-clickable' : 'room-object'}
               role={canChoose ? 'button' : undefined}
               tabIndex={canChoose ? 0 : undefined}
-              aria-label={canChoose ? names[id] : undefined}
+              aria-label={canChoose ? `${names[id]}: ${pages[id]}` : undefined}
+              {...(names[id] && { ...reach(id), onFocus: () => setNear(id), onBlur: () => setNear(null) })}
               onClick={canChoose ? () => choose(id) : undefined}
               onKeyDown={
                 canChoose
@@ -116,6 +131,21 @@ export default function RoomPicture({ width, height, full, target, instant, away
           </div>
         )
       })}
+      {/* Labels over all the pieces: what a piece is and, under a pointer, what its
+          page is. Without a pointer to rest there, both (room.css). */}
+      <div className="room-tags" data-shown={resting} aria-hidden="true">
+        {Object.entries(tags[mode]).map(([id, [x, y, side = 'above']]) => {
+          const box = boxFor(layout, id)
+          return (
+            <span key={id} className="room-tag" data-side={side} style={{ left: (box.x + box.w * x) * unit, top: (box.y + box.h * y) * unit }} {...reach(id)} onClick={() => resting && choose(id)}>
+              <span key={near === id ? 'page' : 'name'} className="room-tag-paper">
+                {near === id ? pages[id] : names[id]}
+                <small>{pages[id]}</small>
+              </span>
+            </span>
+          )
+        })}
+      </div>
     </div>
   )
 }

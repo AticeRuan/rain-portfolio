@@ -4,13 +4,11 @@ import { useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { prepareTurn, turnTo } from './journey'
 import { wayTo } from './roomLayout'
-import { names } from './roomPicture'
+import { names, pages } from './roomPicture'
 import './signs.css'
 
 // from left to right as they stand in the room
 const order = ['fridge', 'bench', 'recipe', 'coffee-table', 'pantry']
-// what each of them really is, for the bubble
-const pages = { bench: 'Home', pantry: 'Portfolio', fridge: 'Social links', recipe: 'Resume', 'coffee-table': 'Contact' }
 const pictures = { bench: 'kitchen' }
 const sceneOf = { '/': 'bench', '/contact': 'coffee-table', '/fridge': 'fridge', '/resume': 'recipe', '/portfolio': 'pantry' }
 
