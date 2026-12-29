@@ -8,7 +8,7 @@ import { cleanProject, filmId, isPicture } from '../src/lib/portfolio/schema.js'
 import { cupboardLanding, fitCupboard, placeOf } from '../src/components/pantry/shelves.js'
 import { written } from '../src/lib/portfolio/written.js'
 
-const least = { title: 'A thing', desc: 'What it is.', category: 'development', img: '/assets/projects/hupcast.jpg' }
+const least = { title: 'A thing', desc: 'What it is.', category: 'development', img: '/assets/a-thing.jpg' }
 
 test('a project with only the old fields is let in as it is', () => {
   assert.deepEqual(cleanProject(least), { value: least, errors: [] })
