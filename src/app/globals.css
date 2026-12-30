@@ -260,9 +260,6 @@ body {
 .gouache-ink {
   background: #17352e url('/paint/inkx.webp') 0 0 / 220px;
 }
-.gouache-mint-wash {
-  background: #b5dfce url('/paint/mintx.webp') 0 0 / 380px;
-}
 .circles li:nth-child(3n) {
   background: #b5dfce;
 }

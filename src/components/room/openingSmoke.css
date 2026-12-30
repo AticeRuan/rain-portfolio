@@ -1,0 +1,43 @@
+/* The smoke over a page that is opened directly (openingSmoke.jsx): the billows
+   lie where steam.js has them once they cover, five by three, or three by five
+   on a tall screen. */
+.opening-smoke {
+  --lift: 1.4s;
+  position: fixed; top: 0; left: 0; right: 0; z-index: 155; overflow: hidden;
+  height: 100vh; height: 100lvh; pointer-events: none;
+  /* it swells slowly while a slow phone is still reading the scripts */
+  animation: opening-swell 12s linear both, opening-over 1s 12s linear forwards;
+}
+.opening-wash { position: absolute; inset: 0; background: #fffdf6; }
+.opening-smoke img {
+  --size: max(72vw, 120vh);
+  position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%);
+  width: var(--size); height: calc(var(--size) * .84375); max-width: none;
+  translate: -50% -50%; rotate: var(--spin); will-change: translate, rotate, scale, opacity;
+}
+@media (max-aspect-ratio: 1/1) {
+  .opening-smoke img { --size: max(120vw, 72vh); --x: var(--tx) !important; --y: var(--ty) !important; --out: var(--tout) !important; }
+}
+.opening-smoke[data-lifting] .opening-wash { animation: opening-wash calc(var(--lift) * .22) linear both; }
+.opening-smoke[data-lifting] img { animation: opening-lift calc(var(--lift) * .84) calc(var(--lift) * .16 * var(--out)) linear both; }
+@keyframes opening-swell { to { transform: scale(1.15); } }
+@keyframes opening-over { to { opacity: 0; visibility: hidden; } }
+@keyframes opening-wash { to { opacity: 0; } }
+/* They part from the middle: those there thin out where they are, the outer
+   ones stay thick and drift off the screen, all a little upwards. */
+@keyframes opening-lift {
+  0% { opacity: 1; animation-timing-function: ease-in; }
+  30% {
+    opacity: calc(.12 + .8 * var(--out)); scale: 1.03; rotate: calc(var(--spin) * 1.15);
+    translate: calc(-50% + (var(--x) - 50) * .32vw) calc(-50% + (var(--y) - 50) * .3vh - 2vh);
+  }
+  62% { opacity: calc(.62 * var(--out)); }
+  100% {
+    opacity: 0; scale: 1.12; rotate: calc(var(--spin) * 2);
+    translate: calc(-50% + (var(--x) - 50) * 1.7vw) calc(-50% + (var(--y) - 50) * 1.5vh - 14vh);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .opening-smoke { animation: opening-over 1s 12s linear forwards; }
+  .opening-smoke img { display: none; }
+}

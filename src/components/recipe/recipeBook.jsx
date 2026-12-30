@@ -151,7 +151,7 @@ export default function RecipeBook() {
     root.current?.querySelectorAll(`[data-sheet="${i}"] > .face > .dim`).forEach((el) => el.animate([{ opacity: 0 }, { opacity: 0.34, offset: 0.45 }, { opacity: 0 }], { duration: ms, easing: 'ease-in-out' }))
   }, [])
 
-  // It opens by itself: once the steam has gone, or after the usual page wipe.
+  // It opens by itself: once the steam has gone, or after the opening smoke.
   useEffect(() => {
     let gone = false
     const steamed = travelling() // the steam is taken over just after this

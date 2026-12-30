@@ -123,13 +123,8 @@ footer sizing. The complete footer and final scene fit together on ordinary desk
 mobile and exceptionally short or zoomed windows retain natural scrolling. The fixed menu
 keeps its painted divider on Portfolio and other unchanged routes, but not on Home or Contact.
 
-The Contact page opens the letter diagonally from the upper-right corner, behind the stationary
-kiwi. Its reverse uses the site’s hand-painted cream swatch and the roll starts immediately on entry,
-without the general route wipe or a delayed fade. The paper and thicker matte roll share an animated
-CSS progress value. The final form
-is larger on desktop, with shorter-screen adjustments and a stacked layout on smaller devices.
-Reduced-motion preferences and browsers without the required CSS geometry receive the fully
-opened form without the roll animation.
+On the Contact page the letter waits in its envelope and comes up once the smoke of the scene
+change, or of the opening, has gone. With reduced motion it is simply there.
 
 Keep the letter animation local to Contact and avoid real form submissions during testing.
 
