@@ -338,6 +338,9 @@ export function createDirector(root, onAct = () => {}) {
     L.k = k
     L.ground = H - 48 // where things stand on the lowered desk
     L.drop = root.querySelector('.gouache-desk').offsetHeight - 100
+    // what of the desk's painting is still below the screen once it stands lower
+    const top = root.querySelector('.desk-top')
+    L.under = Math.max(0, top.parentElement.offsetTop + top.offsetTop + top.offsetHeight + L.drop - H) + 4
     L.turnX = 6 * pitch + (tall ? 520 : 760)
     L.turnR = 130
     // the whole stave stands on the screen, however narrow that is
@@ -937,7 +940,9 @@ export function createDirector(root, onAct = () => {}) {
       css(els.laptop, 'transform', `translate3d(${lx.toFixed(1)}px,${ly.toFixed(1)}px,0) scale(${mix(from[2], 1, near).toFixed(4)})`)
       css(els.laptop.lastElementChild, 'opacity', ease(t, 0.35, 0.85).toFixed(3))
       const rolled = (pan + 1) * L.pitch * L.u + (camX - pan * L.pitch) * L.u
-      css(els.desk, 'transform', `translate3d(0,${(drop - camY).toFixed(1)}px,0)`)
+      // the last of it leaves by the top as well, before it is taken away
+      const rest = L.under * ease(t, cue.pasta - 0.55, cue.pasta)
+      css(els.desk, 'transform', `translate3d(0,${(drop - camY - rest).toFixed(1)}px,0)`)
       css(els.desk, '--roll', `${(-(rolled % 1200)).toFixed(1)}px`)
       css(els.desk, '--pan', `${(-rolled).toFixed(1)}px`)
       // out of the picture, out of reach of the Tab key
@@ -1150,7 +1155,9 @@ export function createDirector(root, onAct = () => {}) {
       const bx = -52 + 104 * reach
       const by = row && !back ? 12 - 5 * Math.sin(PI * reach) : -24 - 14 * Math.sin(PI * reach)
       const off = 1 - pulse(f, 0.08, 0.19, 0.78, 0.9)
-      put('hand-right', hx + (bx + off * 74) * hs + gone * 1280 + wait * 1100, hy + (by - off * 12 - back * 20) * hs, { s: hs, r: mix(-1, 6, reach) })
+      // it leaves the picture whole, however wide that is
+      const out = Math.max(1280, 1060 + (L.W - L.cx) / L.u)
+      put('hand-right', hx + (bx + off * 74) * hs + gone * out + wait * 1100, hy + (by - off * 12 - back * 20) * hs, { s: hs, r: mix(-1, 6, reach) })
       // the curl hanging off the blade
       put('peel#live', hx + (bx + 4) * hs, hy + (by + 6) * hs, { s: 0.2 + 0.62 * pull, r: -8 + 20 * pull, o: pulling ? 1 : 0 })
     } else hide('hand-left', 'hand-left-thumb', 'spud#hand', 'spud-peeled#hand', 'hand-right', 'peel#live')
@@ -1369,7 +1376,9 @@ export function createDirector(root, onAct = () => {}) {
     const lid = ease(t, 29.9, 30.35)
     const open = ease(t, 31.75, 32.2)
     const rim = inPot(230, 92)
-    put('lid', rim[0] + (1 - lid) * 560 - open * 330, rim[1] + 24 * ps - Math.sin(lid * PI) * 130 - (1 - lid) * 260 - open * 210 - Math.abs(rattle) * 5 - pop * 62 * ps, {
+    // it comes in from outside the picture, however wide that is
+    const away = Math.max(560, (L.W - L.cx) / L.u - rim[0] + 230 * ps)
+    put('lid', rim[0] + (1 - lid) * away - open * 330, rim[1] + 24 * ps - Math.sin(lid * PI) * 130 - (1 - lid) * 260 - open * 210 - Math.abs(rattle) * 5 - pop * 62 * ps, {
       s: ps * 0.93,
       r: (1 - lid) * 24 - open * 38 + rattle * 1.5 + pop * 11 * side + sway,
       o: lid > 0 ? 1 : 0,
