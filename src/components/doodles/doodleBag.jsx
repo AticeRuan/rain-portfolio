@@ -9,6 +9,7 @@ import Drawing from '../gouache/drawing'
 import { byId, doodles } from './doodles'
 import { stickers } from './stickers'
 import { collection, onSay } from './collection'
+import { startHints } from './hints'
 import Confetti, { prepareConfetti } from './confetti'
 import './doodles.css'
 
@@ -138,6 +139,9 @@ export default function DoodleBag() {
   const nearly = count >= total - 3
   useEffect(() => { if (nearly) { prepareMusic('music-found'); prepareConfetti() } }, [nearly])
   useEffect(() => setMusic(full ? 'music-found' : 'music'), [full])
+
+  // those not found yet stir now and then
+  useEffect(() => startHints(), [])
 
   const hush = useCallback(() => setSaid(null), [])
   const close = useCallback((back) => {
