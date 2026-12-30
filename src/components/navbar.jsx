@@ -20,7 +20,7 @@ const Navbar = () => {
     <div className="h-full flex items-center justify-between pl-[calc(1rem+env(safe-area-inset-left))] md:pl-[calc(2.5rem+env(safe-area-inset-left))] z-[100]">
       <HomeName onClick={goHome} />
       <div className="nav-speaker fixed">
-        <SoundButton hint={isHome || pathname === '/fridge'} />
+        <SoundButton hint={isHome || pathname === '/social'} />
       </div>
     </div>
   )

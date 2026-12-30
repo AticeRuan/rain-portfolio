@@ -4,7 +4,7 @@ import { pageMeta, tabTitle } from '@/lib/site'
 export const metadata = pageMeta({
   title: tabTitle('Social links'),
   description: 'Where to find Rain Ruan: GitHub, LinkedIn, Medium and email, all on the fridge door.',
-  path: '/fridge',
+  path: '/social',
 })
 
 export default function FridgePage() {

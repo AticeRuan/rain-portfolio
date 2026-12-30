@@ -6,5 +6,5 @@ export const dynamic = 'force-dynamic'
 
 export default async function sitemap() {
   const projects = await shelfProjects()
-  return ['/', '/portfolio', ...projects.map(({ slug }) => `/portfolio/${encodeURIComponent(slug)}`), '/resume', '/fridge', '/contact'].map((path) => ({ url: site + path }))
+  return ['/', '/portfolio', ...projects.map(({ slug }) => `/portfolio/${encodeURIComponent(slug)}`), '/resume', '/social', '/contact'].map((path) => ({ url: site + path }))
 }

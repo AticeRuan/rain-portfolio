@@ -13,7 +13,7 @@ const wood = '#ddb57d'
 const scenes = {
   '/': ['#f9d565', '#8bc2b0'],
   '/portfolio': ['#f8dc85', wood],
-  '/fridge': ['#f9dc80', '#80d5cd'],
+  '/social': ['#f9dc80', '#80d5cd'],
   '/contact': ['#f9cb45', '#e6c593'],
   '/resume': ['#f9d870', '#f0b92c'],
 }
