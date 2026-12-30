@@ -260,7 +260,7 @@ export default function RecipeBook() {
     const button = e.target.closest('[data-go]')
     if (button) goTo(button.dataset.go)
     // links in the pages' own markup go the way of all the site's links
-    const link = e.target.closest('.copy a:not([download])')
+    const link = e.target.closest('.copy a:not([download], [target])')
     if (link && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
       e.preventDefault()
       router.push(link.getAttribute('href'))

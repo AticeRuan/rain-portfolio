@@ -359,6 +359,10 @@ body:has(.recipe) {
 .recipe .hello p:not(.small,.role) {
   font-size: 1.06em;
 }
+.recipe p:not(.more) > .apps {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
 .recipe .mark {
   font-weight: 650;
 }

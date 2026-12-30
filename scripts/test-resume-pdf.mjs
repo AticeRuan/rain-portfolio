@@ -44,6 +44,8 @@ test('the recipe book holds the same facts on both kinds of page', async () => {
     }
     for (const text of [resume.name, resume.title, resume.page.profileHighlight, resume.education.degree, resume.education.institution, resume.education.award]) assert.ok(html.includes(text.replaceAll('&', '&amp;')), text)
     assert.ok(html.includes('href="/resume/download"'))
+    // Rain Dev: from the first page's words and from the last page
+    assert.equal(html.split('href="https://rain-dev.site/en/" target="_blank"').length, 3)
     // the contents page leads to the chapters
     for (const id of ['work', 'skills', 'education', 'away']) assert.match(copy[1], new RegExp(`data-go="${id}".*?<span>${where[id] + 1}</span>`))
     assert.ok(!html.includes('undefined'))
