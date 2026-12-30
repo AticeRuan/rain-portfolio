@@ -72,7 +72,7 @@ export const resume = {
   projects: [
     {
       title: 'Danzi | Collaborative List App',
-      organisation: 'Independent Developer & UX Designer | In development',
+      organisation: 'Independent Developer & UX Designer',
       date: 'December 2026',
       bullets: [
         'Designed a mobile-first checklist for everyday tasks, with link-based sharing, household groups and item assignment without account registration.',

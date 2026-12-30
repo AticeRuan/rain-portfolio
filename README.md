@@ -108,7 +108,7 @@ experience focused on software development, digital design and technical problem
 The current BI Analyst role explicitly covers data engineering across SAP BW and AWS,
 including SQL, dbt and database design; the profile highlights ongoing analytics engineering learning.
 The current role also describes collaboration on the Next Gen Data programme and enterprise problem-solving.
-The newest projects are Danzi (in development) and HupCast. The skills include MCP configuration
+The newest projects are Danzi and HupCast. The skills include MCP configuration
 and integration, context engineering and AI-assisted development.
 The profile also describes AI-assisted development (vibe coding) as a human-led practice,
 with user-centred evaluation, code review, testing and iterative UX refinement.

@@ -18,7 +18,7 @@ test('resume generates a two-page A4 PDF with contact links', async () => {
 })
 
 test('latest projects and AI integration skills remain in the shared data', () => {
-  assert.ok(resume.projects.some((project) => project.title.startsWith('Danzi') && project.organisation.includes('In development')))
+  assert.ok(resume.projects.some((project) => project.title.startsWith('Danzi')))
   assert.ok(resume.projects.some((project) => project.title.startsWith('HupCast') && project.bullets.some((bullet) => bullet.includes('Model Context Protocol'))))
   const items = resume.skills.flatMap((group) => group.items)
   for (const skill of ['Enterprise Solutions', 'Vibe Coding', 'MCP Configuration & Integration', 'Context Engineering', 'SAP BW', 'SQL', 'dbt Cloud', 'ETL', 'Power BI', 'Database Design', 'AWS', 'Amazon Athena']) {
