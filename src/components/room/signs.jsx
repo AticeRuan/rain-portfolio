@@ -11,7 +11,7 @@ import './signs.css'
 // from left to right as they stand in the room
 const order = ['fridge', 'bench', 'recipe', 'coffee-table', 'pantry']
 const pictures = { bench: 'kitchen' }
-const sceneOf = { '/': 'bench', '/contact': 'coffee-table', '/fridge': 'fridge', '/resume': 'recipe', '/portfolio': 'pantry' }
+const sceneOf = { '/': 'bench', '/contact': 'coffee-table', '/social': 'fridge', '/resume': 'recipe', '/portfolio': 'pantry' }
 
 // `tail`: the disc is a bubble, with a small pointed tail of the same paper
 export const Disc = ({ picture, say, tail, children }) => (

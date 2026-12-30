@@ -1,5 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // the Fridge's first address
+  redirects: async () => [{ source: '/fridge', destination: '/social', permanent: true }],
   images: {
     // Firebase says nothing of how long a picture may be kept, and one that is
     // replaced gets a new address there; so its small versions are kept a month

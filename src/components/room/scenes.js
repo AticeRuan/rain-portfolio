@@ -45,7 +45,7 @@ export const scenes = {
     art: ['cupboard-wide', 'cupboard-tall', 'can-lid', ...['red', 'orange', 'yellow', 'green', 'teal', 'blue', 'plum', 'pink', 'navy'].flatMap((colour) => [`can-fill-${colour}`, `bag-fill-${colour}`, `box-fill-${colour}`])].map((name) => `/paint/pantry/${name}.webp`),
   },
   fridge: {
-    href: '/fridge',
+    href: '/social',
     art: [...new Set([...fridgeArt('wide'), ...fridgeArt('tall')])],
     wide: (W, H) => fridgeLanding(W, H, GROW),
     tall: (W, H) => fridgeLanding(W, H, GROW),
