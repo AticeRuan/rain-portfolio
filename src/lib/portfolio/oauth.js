@@ -1,9 +1,17 @@
 import { originOf } from './access'
 
-export const SCOPE = 'portfolio'
+// Two doors with the same key, but what is given for one does not open the
+// other: an AI that reads letters from strangers cannot change the projects with
+// it, and one that keeps the projects cannot read the letters.
+const DOORS = { portfolio: '/api/mcp', letters: '/api/mcp/letters' }
+export const SCOPES = Object.keys(DOORS)
 export const HOUR = 3600
-export const resourceOf = (req) => `${originOf(req)}/api/mcp`
-export const metadataOf = (req) => `${originOf(req)}/.well-known/oauth-protected-resource/api/mcp`
+export const resourceOf = (req, door) => `${originOf(req)}${DOORS[door]}`
+export const metadataOf = (req, door) => `${originOf(req)}/.well-known/oauth-protected-resource${DOORS[door]}`
+// Which door an address belongs to, if any
+export const doorOf = (req, resource) => SCOPES.find((door) => resourceOf(req, door) === resource)
+// Which one a program asks for. Some name only the scope; one that names neither means the portfolio
+export const doorAsked = (req, params) => (params.has('resource') ? doorOf(req, params.get('resource')) : params.get('scope') === 'letters' ? 'letters' : 'portfolio')
 export const open = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Cache-Control': 'no-store' }
 export const fail = (error, error_description, status = 400) => Response.json({ error, error_description }, { status, headers: open })
 

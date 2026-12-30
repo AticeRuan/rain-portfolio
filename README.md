@@ -59,7 +59,7 @@ The application requires:
 | Variable | Purpose |
 | --- | --- |
 | `MONGODB_URI` | Server-side connection string for the MongoDB portfolio database |
-| `PORTFOLIO_KEY` | Optional. Opens adding and changing projects, for the API and for an AI. At least 20 characters, best a random one from a password manager; without it nothing can be changed from outside |
+| `PORTFOLIO_KEY` | Optional. Opens adding and changing projects, for the API and for an AI, and reading the letters, for an AI. At least 20 characters, best a random one from a password manager; without it nothing can be changed from outside |
 
 `MONGODB_URI` is intentionally server-only and should not use the `NEXT_PUBLIC_` prefix.
 
@@ -230,8 +230,15 @@ of the browser: an admin page should ask for it, or hold it on its server.
 `https://<the site>/api/mcp` is an MCP server. Set `PORTFOLIO_KEY`, add the
 address as a custom connector in the AI's settings, and type the key on the page
 that opens. The AI can then list, read, add and change projects, and make a link
-for adding a picture; it cannot delete. A connection lasts until it has not been
+for adding a picture; it cannot delete, and it cannot read letters. A connection lasts until it has not been
 used for 60 days. A new `PORTFOLIO_KEY` ends all of them at once.
+
+`https://<the site>/api/mcp/letters` is a second one, for the letters from the
+contact page, connected in the same way and with the same key. The AI can read
+them (`new_letters`, `latest_letters`) and mark them as passed on
+(`mark_forwarded`, the field `forwarded`), so none needs access to MongoDB. The
+two are apart on purpose: letters are private, and strangers write them, so an AI
+that reads them gets nothing with which it could change the projects.
 
 Told to "sync this project", the AI begins with `sync_project`. It answers which
 parts of the page are there, missing or left out, where to look for each and what
