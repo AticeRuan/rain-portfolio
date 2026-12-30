@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import { Cooking, useCooked } from '../cooking'
 import Compare from './compare'
 import { slipSrc } from './package'
 
@@ -18,25 +19,31 @@ const Status = ({ stage, text, on }) => stage === 'finished'
   : <p className={`status ${stage}`}><b>{stages[stage]}</b>{text && <span>{text}</span>}<small>{day(on)}</small></p>
 const Head = ({ children }) => (children ? <h3>{children}</h3> : null)
 const Film = ({ src, title }) => <iframe className="film" src={src} title={title} loading="lazy" allow="fullscreen; picture-in-picture; encrypted-media" allowFullScreen />
-const Picture = ({ src, alt, under }) => (
-  // the small one that came out of the package holds its place meanwhile
-  <Image className="shot" src={src} alt={alt} width={1200} height={900} sizes="(max-width: 767px) 94vw, 62vw" style={under && { backgroundImage: `url("${under}")` }} />
-)
+function Picture({ src, alt, under, size: [width, height] = [1200, 900] }) {
+  const [here, img] = useCooked()
+  return (
+    <span className="frame">
+      {!here && <Cooking />}
+      {/* the small one that came out of the package holds its place meanwhile */}
+      <Image className="shot" src={src} alt={alt} width={width} height={height} sizes="(max-width: 767px) 94vw, 62vw" style={under && { backgroundImage: `url("${under}")` }} {...img} />
+    </span>
+  )
+}
 const Text = ({ of }) => of.split(/\n\s*\n/).map((part, i) => <p key={i}>{part}</p>)
 const Points = ({ as: List, title, items }) => items?.length ? <><Head>{title}</Head><List>{items.map((text, i) => <li key={i}>{text}</li>)}</List></> : null
 
 const draw = {
-  picture: ({ src, alt }, project) => {
-    if (src) return <Picture src={src} alt={alt ?? ''} />
+  picture: ({ src, alt, size }, project) => {
+    if (src) return <Picture src={src} alt={alt ?? ''} size={size} />
     if (project.film) return <Film src={project.film} title={project.title} />
-    return <Picture src={project.picture} alt={alt ?? `Picture of ${project.title}`} under={slipSrc(project)} />
+    return <Picture src={project.picture} alt={alt ?? `Picture of ${project.title}`} under={slipSrc(project)} size={project.size} />
   },
   video: ({ url, title }, project) => <Film src={url} title={title ?? project.title} />,
   lead: ({ text }) => <p className="lead">{text}</p>,
   text: ({ title, text }) => <><Head>{title}</Head><Text of={text} /></>,
-  chapter: ({ title, when, text, src, alt, number }) => <section className="chapter">
+  chapter: ({ title, when, text, src, alt, size, number }) => <section className="chapter">
     <p className="number">Chapter {numbers[number - 1] ?? number}{when && <span>{day(when)}</span>}</p>
-    {src && <Picture src={src} alt={alt ?? ''} />}
+    {src && <Picture src={src} alt={alt ?? ''} size={size} />}
     <Head>{title}</Head>
     <div className="told"><Text of={text} /></div>
   </section>,

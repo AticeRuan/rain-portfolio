@@ -45,6 +45,7 @@
 @media(hover:hover){.pantry-cupboard .pack:hover>*{translate:0 -4%;rotate:-1.5deg}}
 .pack.in-hand{transition:none;transform-origin:50% 50%}
 .in-hand>*{transition:none}
+.in-hand img,.pantry-sheet .shot[style]{animation:none}
 .pack .back{z-index:0;opacity:0}
 .pack .slip{z-index:2}
 .in-hand>.body,.in-hand>.face{z-index:3}
@@ -56,7 +57,11 @@
 .pack .strip{transform-origin:94% 14%;clip-path:polygon(0 0,100% 0,100% 17.4%,91% 15.6%,83% 17.8%,75% 15.8%,67% 18.2%,59% 16.4%,51% 18.6%,43% 16.4%,35% 18.4%,27% 15.8%,19% 18%,12% 15.6%,5% 17.8%,0 15.8%)}
 .pack .slip{position:absolute;left:14%;top:22%;width:70%;height:58%;background:var(--paper);padding:4%;visibility:hidden}
 .pack.box .slip{left:12%}
-.slip img{width:100%;height:100%;object-fit:cover}
+.slip img{position:relative;width:100%;height:100%;object-fit:cover}
+/* where the label's picture will be */
+.pack .pot{--pot:112%;position:absolute;left:14%;top:28%;width:70%;height:29%}
+.pack.bag .pot{top:22%;height:36%}
+.pack.box .pot{left:9%;top:22%;height:40%}
 
 /* over the shelves, under the menu bar */
 .pantry-dim{position:fixed;inset:0;z-index:56;background:#3a2212;opacity:0;pointer-events:none}
@@ -89,6 +94,8 @@ body:has(.pantry-detail) :is(.room-entry,.signs){visibility:hidden}
 .pantry-sheet .meta{display:flex;flex-wrap:wrap;gap:4px 18px;margin:10px 0 24px;font-weight:600}
 .meta b{color:var(--red);font-weight:600}
 .pantry-sheet .shot{width:100%;height:auto;max-height:62vh;object-fit:contain;object-position:left;border-radius:4px;background:left/contain no-repeat}
+.pantry-sheet .frame{position:relative;display:block}
+.pantry-sheet .frame:has(.cooking){background:color-mix(in srgb,var(--tint) 45%,var(--paper));border-radius:4px}
 .pantry-sheet .film{width:100%;aspect-ratio:16/9;border:0;border-radius:4px;background:var(--tint)}
 .pantry-sheet .lead{font-size:clamp(20px,2vw,25px);line-height:1.45;font-weight:400;max-width:32em;margin:0 0 1em}
 .block-picture+.block,.block-video+.block{margin-top:1.6em}
@@ -158,6 +165,8 @@ body:has(.pantry-detail) :is(.room-entry,.signs){visibility:hidden}
 /* then and now, with a line to pull */
 .compare{position:relative;margin-top:14px;border-radius:4px;overflow:hidden;line-height:0}
 .compare img{width:100%;height:auto}
+.compare.waits{background:color-mix(in srgb,var(--tint) 45%,var(--paper))}
+.compare.waits>:is(img,b,i,input){visibility:hidden}
 .compare .before{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--at)) 0 0)}
 .compare b{position:absolute;bottom:12px;padding:5px 12px;background:var(--paper);border-radius:5px 8px 6px 7px;font:600 17px/1.2 var(--heading);pointer-events:none}
 .compare .from{left:12px}

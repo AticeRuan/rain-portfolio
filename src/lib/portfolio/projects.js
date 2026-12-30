@@ -5,7 +5,7 @@ import PortfolioItem from '@/models/item'
 import { fillFor } from './fills'
 import { nameFrom } from './names'
 import { without } from './parts'
-import { colourOf } from './pictures'
+import { colourOf, sizeOf } from './pictures'
 import { cleanProject, filmId } from './schema'
 import { written } from './written'
 
@@ -33,11 +33,16 @@ const slugOf = (name) => name.toLowerCase().normalize('NFKD').replace(/[^\p{L}\p
 
 // a picture's colour never changes, so it is worked out once
 const colour = unstable_cache(colourOf, ['pantry-colour-1'])
+// nor does its size: [width, height], or nothing if it cannot be read
+const readSize = unstable_cache(sizeOf, ['pantry-size-1'])
+const size = (src) => (src && !filmId(src) ? readSize(src).catch(() => undefined) : undefined)
 
 // Everything the pantry shows, newest first.
 export const shelfProjects = unstable_cache(async () => {
   const items = await readProjects()
   const colours = await Promise.all(items.map((item) => (item.fill ? null : colour(item.img, kindOf[item.category]).catch(() => null))))
+  const sizes = await Promise.all(items.map((item) => size(item.img)))
+  const pages = await Promise.all(items.map((item) => Promise.all((item.blocks ?? []).map(async (block) => ({ ...block, size: await size(block.src) })))))
   const slugs = new Set()
   const used = []
   return items.map((item, i) => {
@@ -60,6 +65,7 @@ export const shelfProjects = unstable_cache(async () => {
       hashtag: item.hashtag ?? null,
       picture: film ? `https://i.ytimg.com/vi/${film}/mqdefault.jpg` : item.img,
       film: film && item.img,
+      size: sizes[i],
       links: (item.link ?? []).map(({ site, url }) => ({ site, url })),
       skills: item.skills ?? [],
       status: item.status ?? null,
@@ -67,12 +73,12 @@ export const shelfProjects = unstable_cache(async () => {
       glance: item.glance ?? [],
       flow: item.flow ?? [],
       timeline: item.timeline ?? [],
-      blocks: item.blocks?.length ? item.blocks : null,
+      blocks: pages[i].length ? pages[i] : null,
       fill,
       label: `/api/item/${item._id}/label?v=${versionOf(item)}`,
     }
   })
-}, ['pantry-projects-4'], { tags: ['projects'], revalidate: 60 })
+}, ['pantry-projects-5'], { tags: ['projects'], revalidate: 60 })
 
 // changes with the picture, so a painted label can be kept for good
 export const versionOf = (item) => createHash('sha256').update(`1 ${item.category} ${item.img}`).digest('hex').slice(0, 10)

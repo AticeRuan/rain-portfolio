@@ -1,0 +1,16 @@
+/* the pot that cooks until a picture is ready, in the middle of what holds it */
+.cooking{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;opacity:0;animation:cooking-in .3s .25s forwards}
+.cooking span{position:relative;display:block;height:min(var(--pot,78%),128px);aspect-ratio:230/280;animation:cooking-sway 1.4s ease-in-out infinite}
+.cooking span,.cooking span::before,.cooking span::after{background:center/contain no-repeat}
+.cooking span{background-image:url(/paint/pantry/cook-pot.webp)}
+.cooking span::before,.cooking span::after{content:"";position:absolute;inset:0}
+.cooking span::before{background-image:url(/paint/pantry/cook-steam.webp);animation:cooking-steam 1.4s ease-in-out infinite}
+.cooking span::after{background-image:url(/paint/pantry/cook-lid.webp);transform-origin:50% 48%;animation:cooking-lid 1.4s ease-in-out infinite}
+@keyframes cooking-in{to{opacity:1}}
+@keyframes cooking-sway{0%,100%{rotate:-1deg}50%{rotate:1deg}}
+@keyframes cooking-lid{0%,56%,100%{transform:none}10%{transform:translateY(-6%) rotate(-7deg)}22%{transform:translateY(-1%) rotate(3deg)}34%{transform:translateY(-5%) rotate(6deg)}46%{transform:translateY(-1%) rotate(-2deg)}}
+@keyframes cooking-steam{0%{opacity:0;transform:translateY(16%)}35%{opacity:.95}100%{opacity:0;transform:translateY(-6%)}}
+@media(prefers-reduced-motion:reduce){.cooking span,.cooking span::before,.cooking span::after{animation:none}}
+/* what was cooked is served gently */
+[data-cooked=late]{animation:cooked .35s}
+@keyframes cooked{from{opacity:0}}

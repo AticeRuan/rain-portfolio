@@ -27,6 +27,11 @@ async function forLabel(img, kind) {
   return data
 }
 export const colourOf = async (img, kind) => mainHue(await forLabel(img, kind))
+// as it is shown, so that a page can keep its place
+export async function sizeOf(img) {
+  const { width, height, orientation } = await sharp(await load(img)).metadata()
+  return orientation > 4 ? [height, width] : [width, height]
+}
 export async function labelOf(img, kind) {
   const { data, width, height } = paintLabel(await forLabel(img, kind), kind)
   return sharp(data, { raw: { width, height, channels: 4 } }).webp({ quality: 85 }).toBuffer()
