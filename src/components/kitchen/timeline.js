@@ -53,7 +53,6 @@ export const stills = [
 // Where the story lingers: [from, to, extra beats of scroll, name]. With
 // `from` equal to `to` the story stands still while the page scrolls on.
 export const holds = [
-  [-0.25, 1.05, 0.5, 'name'],
   // every picture about me, once it stands in the middle and is drawn
   ...Array.from({ length: 7 }, (_, i) => {
     const at = cue.about + (i + DRAWN) * PANEL

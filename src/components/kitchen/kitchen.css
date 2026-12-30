@@ -14,7 +14,7 @@
   }
 }
 .kitchen-run {
-  height: calc(var(--beat) * 42.97); /* length in timeline.js */
+  height: calc(var(--beat) * 42.47); /* length in timeline.js */
 }
 .kitchen-talk-pause {
   height: calc(var(--beat) * 2.4); /* cue.end - cue.join */

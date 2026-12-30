@@ -21,7 +21,8 @@ imagination) are gone.
 - With a mouse or a trackpad, one push glides on to the next place to stop
   (`stops` in `timeline.js`, `glide.js`): once per picture in "A little bit
   about me", just before the red line leaves the screen, and one to three times
-  in the later scenes. A push the other way turns it round, more pushes carry
+  in the later scenes. The opening, where "Rain" comes undone, goes at about the
+  pace of the pictures after it (1.9 seconds). A push the other way turns it round, more pushes carry
   it further, and a click, a key or a touch lets go of it. Touch, keys, the
   scrollbar and reduced motion scroll as the browser does.
 - The closing screen has the same bench as the scenes before it, and none of

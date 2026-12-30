@@ -1511,9 +1511,11 @@ export function createDirector(root, onAct = () => {}) {
     const to = nextStop([top, ...stops.filter((s) => s > top && s < bottom - 0.3), bottom], on ? glide.to : at, way)
     if (to === null) return
     sound.push(at, to, way)
-    // time to see the red line leave the plate, and become the pot
+    // "Rain" comes undone at the pace of the pictures after it; there is time
+    // to see the red line leave the plate, and become the pot
+    const undoes = Math.min(at, to) < 0.6
     const leaves = Math.min(at, to) < UNHURRIED[1] - 0.6 && Math.max(at, to) > UNHURRIED[0]
-    glide = { from: at, to, way, time: glideTime(to - at, leaves ? 6 : 4.2) * (on ? 0.7 : 1), start: null }
+    glide = { from: at, to, way, time: glideTime(to - at, undoes ? 1.9 : leaves ? 6 : 4.2) * (on ? 0.7 : 1), start: null }
     if (!frame) frame = requestAnimationFrame(tick)
   }
   const pushes = createPushes()
