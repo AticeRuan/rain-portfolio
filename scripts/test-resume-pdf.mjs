@@ -18,7 +18,7 @@ test('resume generates a two-page A4 PDF with contact links', async () => {
 })
 
 test('latest projects and AI integration skills remain in the shared data', () => {
-  assert.ok(resume.projects.some((project) => project.title.startsWith('Danzi') && project.organisation.includes('In development')))
+  assert.ok(resume.projects.some((project) => project.title.startsWith('Danzi')))
   assert.ok(resume.projects.some((project) => project.title.startsWith('HupCast') && project.bullets.some((bullet) => bullet.includes('Model Context Protocol'))))
   const items = resume.skills.flatMap((group) => group.items)
   for (const skill of ['Enterprise Solutions', 'Vibe Coding', 'MCP Configuration & Integration', 'Context Engineering', 'SAP BW', 'SQL', 'dbt Cloud', 'ETL', 'Power BI', 'Database Design', 'AWS', 'Amazon Athena']) {
@@ -44,6 +44,8 @@ test('the recipe book holds the same facts on both kinds of page', async () => {
     }
     for (const text of [resume.name, resume.title, resume.page.profileHighlight, resume.education.degree, resume.education.institution, resume.education.award]) assert.ok(html.includes(text.replaceAll('&', '&amp;')), text)
     assert.ok(html.includes('href="/resume/download"'))
+    // Rain Dev: from the first page's words and from the last page
+    assert.equal(html.split('href="https://rain-dev.site/en/" target="_blank"').length, 3)
     // the contents page leads to the chapters
     for (const id of ['work', 'skills', 'education', 'away']) assert.match(copy[1], new RegExp(`data-go="${id}".*?<span>${where[id] + 1}</span>`))
     assert.ok(!html.includes('undefined'))

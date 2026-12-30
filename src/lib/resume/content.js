@@ -22,6 +22,7 @@ export const resume = {
     { label: 'LinkedIn', text: 'linkedin.com/in/rain-ruan', href: 'https://www.linkedin.com/in/rain-ruan/' },
     { label: 'GitHub', text: 'github.com/AticeRuan', href: 'https://github.com/AticeRuan' },
     { label: 'Website', text: 'rain-ruan.info', href: 'https://rain-ruan.info' },
+    { label: 'Live apps', text: 'rain-dev.site/en', href: 'https://rain-dev.site/en/' },
   ],
   work: [
     {
@@ -71,7 +72,7 @@ export const resume = {
   projects: [
     {
       title: 'Danzi | Collaborative List App',
-      organisation: 'Independent Developer & UX Designer | In development',
+      organisation: 'Independent Developer & UX Designer',
       date: 'December 2026',
       bullets: [
         'Designed a mobile-first checklist for everyday tasks, with link-based sharing, household groups and item assignment without account registration.',

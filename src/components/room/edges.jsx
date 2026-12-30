@@ -13,7 +13,7 @@ const wood = '#ddb57d'
 const scenes = {
   '/': ['#f9d565', '#8bc2b0'],
   '/portfolio': ['#f8dc85', wood],
-  '/social': ['#f9dc80', '#80d5cd'],
+  '/social': ['#f9dc80', '#f4c23a'], // the wall's yellow, not the fridge's blue (Rain's wish)
   '/contact': ['#f9cb45', '#e6c593'],
   '/resume': ['#f9d870', '#f0b92c'],
 }

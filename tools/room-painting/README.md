@@ -91,7 +91,10 @@ They replace the menu. `Signs` (`signs.jsx`, put on every page by
 `TransitionProvider`) shows a paper bubble for each other place, with a small tail that points
 to where it stands in the room
 (`wayTo` in `roomLayout.js`). `.room-entry` is a disc without a tail for the
-whole kitchen: the last in the row on a wide screen, larger and in the bottom
+whole kitchen: at the left of the row on a wide screen, outside the
+thread that is wound round the four (Rain's wish; `loopOfThread.jsx`, at home it
+is taken up while the name comes undone, told by `kitchen/undone.js`: its top first, then the discs slip
+out, then the rest, and the other way round on the way back), larger and in the bottom
 right corner on a phone. Back to top (home page) is
 bottom left. Names stand under them only on
 screens from 1900px wide. Under the pointer or for the keyboard a bubble says

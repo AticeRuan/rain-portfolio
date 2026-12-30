@@ -53,7 +53,9 @@ const biDish = `<section class="dish first">${img('dish-data', 'dish-art')}<h3>$
 const school = `<h3>${esc(e.degree)}</h3><p class="facts"><b>${esc(e.institution)}</b><span>${esc(e.location)}</span><span>${esc(e.date)}</span></p><p class="award">${esc(e.award)}</p>`
 
 const name = `<h1>${esc(resume.name)}</h1><p class="role">${esc(resume.title)}</p>`
-const profile = resume.page.profile.map((t) => `<p>${esc(t)}</p>`)
+// Rain Dev, the site of Rain's own apps
+const apps = (words) => `<a class="apps" href="${resume.contact.find(({ label }) => label === 'Live apps').href}" target="_blank" rel="noopener">${words}</a>`
+const profile = resume.page.profile.map((t) => `<p>${esc(t).replace('apps of my own', apps)}</p>`)
 const mark = `<p class="mark"><span>${esc(resume.page.profileHighlight)}</span></p>`
 
 const line = ([id, title, note]) => `<li><button type="button" data-sound="" data-go="${id}"><b>${title}</b><i></i><span>{${id}}</span><small>${note}</small></button></li>`
@@ -62,7 +64,7 @@ const contents = (list) => `<ol class="contents">${list.join('')}</ol>`
 
 const bag = `${img('bag', 'bag')}<h2>Take it home</h2>`
 const download = '<p>The whole resume on paper, projects included.</p><a class="btn red" href="/resume/download" download="Rain_Ruan_Resume.pdf">Download PDF</a>'
-const more = '<p class="more"><a href="/portfolio">See my work in the Pantry</a><a href="/contact">Talk over a cup of tea</a></p>'
+const more = `<p class="more"><a href="/portfolio">See my work in the Pantry</a>${apps('View my live apps')}<a href="/contact">Talk over a cup of tea</a></p>`
 
 // A part that is a function gives itself in n pieces, for a screen too small for
 // all of it.

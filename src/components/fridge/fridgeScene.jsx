@@ -6,7 +6,7 @@ import WallLight, { pageSeconds } from '../room/wallLight'
 import { entrance } from '../kitchen/effects'
 import { subscribe } from '../kitchen/sound'
 import DoorThing, { swing } from './doorThing'
-import { fridgeAt, fridges, lettersOn, links, penguin } from './fridgeLayout'
+import { fridgeAt, fridges, LINE, lettersOn, links, penguin, towelLength } from './fridgeLayout'
 import { loadMagnetSounds } from './magnetSound'
 import { byId } from '../doodles/doodles'
 import { hush, say } from '../doodles/collection'
@@ -86,7 +86,7 @@ export default function FridgeScene() {
   const tall = mode === 'tall'
   // the drawn shapes on the wall beside the fridge, where that is wide enough
   const spot = !tall && x > 250 ? { x: x / 2, y: H * 0.46, side: Math.min(x * 0.72, H * 0.46) } : null
-  const hang = { place, height: H, onLift: hush }
+  const hang = { place, height: tall ? H - LINE : H, onLift: hush }
 
   return (
     <>
@@ -98,7 +98,11 @@ export default function FridgeScene() {
           <div className="fridge-cast" style={{ left: x + f.w * k * 0.2, top: y + 40 * k, width: f.w * k * 0.86, height: f.h * k }} />
           <div className="fridge-body" style={{ width: f.w, height: f.h, transform: `translate(${x}px,${y}px) scale(${k})` }}>
             <Paint src={`/paint/fridge/fridge-${mode}.webp`} className="fridge-doors" />
-            <Paint src="/paint/fridge/towel.webp" className="fridge-towel" style={{ left: f.towel.x, top: f.towel.y, width: f.towel.w }} />
+            {tall ? (
+              <div className="fridge-towel" style={{ left: f.towel.x, top: f.towel.y, width: f.towel.w, height: towelLength(place, H - LINE) }} />
+            ) : (
+              <Paint src="/paint/fridge/towel.webp" className="fridge-towel" style={{ left: f.towel.x, top: f.towel.y, width: f.towel.w }} />
+            )}
             <h1 className="sr-only">Stick around</h1>
             <nav aria-label="Social links">
               {links.map((link, i) => {
