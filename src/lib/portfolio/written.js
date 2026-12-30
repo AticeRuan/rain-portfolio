@@ -21,7 +21,7 @@ export const written = {
     blocks: [
       { type: 'lead', text: 'Your workout, your way. A coach in your pocket.' },
       { type: 'picture' },
-      { type: 'text', title: 'Press Start', text: 'HupCast (呼哈练) is a phone-first workout timer for the web, in Chinese and English. Add exercises by time or by count, press Start, and a voice coach takes you through it.' },
+      { type: 'text', title: 'Press Start', text: 'HupCast is a phone-first workout timer for the web, in Chinese and English. Add exercises by time or by count, press Start, and a voice coach takes you through it.' },
       { type: 'list', title: 'What the coach does', items: ['Names each exercise, counts down, calls halfway and adds encouragement, with every line scheduled so sounds never overlap.', 'Speaks with Azure AI voices and falls back to the device’s own voice.'] },
       { type: 'list', title: 'Easy to follow without sound', items: ['A small body figure shows which parts of the body each exercise trains, and the screen’s colours make the workout easy to follow.', 'Workouts can be paused and shrunk to a floating button.', 'Lists can be reordered by dragging and saved, and training is recorded in history charts.'] },
       { type: 'text', title: 'Let your AI build the workout', text: 'External AI assistants such as Claude or ChatGPT can connect through an MCP server secured with OAuth to add exercises or build a complete new workout list. They can only add, never read, change or delete what is already there.' },
