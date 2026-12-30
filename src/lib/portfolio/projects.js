@@ -40,9 +40,12 @@ const size = (src) => (src && !filmId(src) ? readSize(src).catch(() => undefined
 // Everything the pantry shows, newest first.
 export const shelfProjects = unstable_cache(async () => {
   const items = await readProjects()
-  const colours = await Promise.all(items.map((item) => (item.fill ? null : colour(item.img, kindOf[item.category]).catch(() => null))))
-  const sizes = await Promise.all(items.map((item) => size(item.img)))
-  const pages = await Promise.all(items.map((item) => Promise.all((item.blocks ?? []).map(async (block) => ({ ...block, size: await size(block.src) })))))
+  // side by side, or the first visit after a release takes too long
+  const [colours, sizes, pages] = await Promise.all([
+    Promise.all(items.map((item) => (item.fill ? null : colour(item.img, kindOf[item.category]).catch(() => null)))),
+    Promise.all(items.map((item) => size(item.img))),
+    Promise.all(items.map((item) => Promise.all((item.blocks ?? []).map(async (block) => ({ ...block, size: await size(block.src) }))))),
+  ])
   const slugs = new Set()
   const used = []
   return items.map((item, i) => {

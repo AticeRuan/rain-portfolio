@@ -1,4 +1,4 @@
-/* ---- a doodle in its place: still, until it is pointed at */
+/* ---- a doodle in its place: still, until it is pointed at or gives a hint (hints.js) */
 .doodle { display: block; padding: 0; cursor: pointer; pointer-events: auto; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .doodle .drawing { width: 100%; }
 .doodle .drawing > span { animation: none; }

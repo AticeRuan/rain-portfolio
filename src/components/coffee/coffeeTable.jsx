@@ -81,7 +81,8 @@ export default function CoffeeTable() {
     const open = () => {
       // Come through the room, the page is still under the steam: wait for it.
       if (document.querySelector('.room-steam')) opening = setTimeout(open, 100)
-      else opening = setTimeout(() => setPhase('open'), still() ? 0 : 350)
+      // Opened directly, it waits until the opening smoke has all but gone.
+      else opening = setTimeout(() => setPhase('open'), still() ? 0 : document.querySelector('.opening-smoke') ? 1000 : 350)
     }
     open()
     return () => clearTimeout(opening)

@@ -4,7 +4,7 @@ import Drawing from '../gouache/drawing'
 import { byId } from './doodles'
 import { say } from './collection'
 
-// One of Rain's drawings, standing still until it is pointed at; a click or a
+// One of Rain's drawings, standing still until it is pointed at or gives a hint; a click or a
 // tap and it speaks. Other props go on the button (a place, a stage name).
 export default function Doodle({ id, className = '', ...rest }) {
   return (

@@ -76,8 +76,9 @@ in `scenes.js`.
    `<RoomDoor from="fridge" />`, the button to the whole kitchen. The steam
    comes from an element marked `data-steam-from`, if there is one.
 
-`TransitionProvider` takes over the steam and leaves out the page's usual wipe.
-Reached any other way, the page opens as before. Reduced motion simply goes
+`TransitionProvider` takes over the steam. Reached any other way, such as the
+first page of a visit, the page starts under the same smoke, which lifts by itself
+(`openingSmoke.jsx`), the same on every page. Reduced motion simply goes
 from page to page.
 
 The home page comes closer by growing from the middle of its bottom edge.
