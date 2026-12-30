@@ -45,6 +45,14 @@ export function fridgeLanding(W, H, grow) {
   return { x: 0.5, y: (y + half) / H, fx: 122 / 264, fy: (8 + ((half - EDGE * k) * grow) / s) / 500, w: (264 * s) / W }
 }
 
+// The copyright line at the foot of a phone's screen, px: nothing hangs down into it.
+export const LINE = 18
+// How far the towel hangs down on a phone.
+export function towelLength({ mode, k, y }, foot) {
+  const { towel } = fridges[mode]
+  return Math.max(170, Math.min((towel.w * 644) / 392, (foot - y) / k - towel.y))
+}
+
 // Anywhere on the two doors that can be seen, but never lost off an edge.
 export function onDoor(spot, w, h, { mode, k, y }, H) {
   return {

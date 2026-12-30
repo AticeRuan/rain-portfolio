@@ -157,10 +157,8 @@ header :is(a, button) { pointer-events: auto; }
   .room-entry.room-entry { --d: 56px; --off: 18px; right: calc(var(--off) + env(safe-area-inset-right)); top: calc(100svh - var(--off) - 2px - var(--d)); }
   .room-entry .sign-cut { filter: drop-shadow(0 0 1px #17352eb0) drop-shadow(1px 4px 5px #3c260c80); }
   .area:has([data-aside='true']) .room-entry:not(:focus-visible) { translate: calc(var(--off) + var(--d) * .45) 0; }
-  /* the copyright line ends before it, and at home begins after the button
-     back to the top */
-  .area .gouache-floor { padding-left: 8px; padding-right: 82px; }
-  .area:has([data-at='bench']) .gouache-floor { padding-left: 60px; }
+  /* the copyright line runs under it, in the middle of the screen */
+  .area .gouache-floor { padding-inline: 4px; padding-bottom: 2px; white-space: nowrap; }
   /* it would lie on the letter when the keyboard is up */
   .area:has(form :focus) .room-entry { visibility: hidden; }
 }

@@ -49,10 +49,9 @@ html:has(.fridge-scene) {
 }
 @media (max-aspect-ratio: 95/100) {
   .area:has(.fridge-scene) .gouache-floor {
-    /* on one line beside the two discs in the corner (room/signs.css) */
-    padding-inline: 10px 114px;
-    justify-content: flex-start;
-    font-size: min(0.7rem, 2.5vw);
+    padding-bottom: 2px;
+    font-size: min(0.7rem, 2.8vw);
+    line-height: 1.2;
     white-space: nowrap;
   }
 }
@@ -88,6 +87,11 @@ html:has(.fridge-scene) {
 }
 .fridge-towel {
   position: absolute;
+}
+/* on a phone its middle gets shorter where the screen is low (towelLength) */
+div.fridge-towel {
+  border: 0 solid transparent;
+  border-image: url('/paint/fridge/towel.webp') 70 0 205 fill / 40px 0 118px stretch;
 }
 
 /* whatever hangs on the door; held, it comes off a little */

@@ -217,7 +217,7 @@ html:has(.coffee-scene) { overflow: hidden; overscroll-behavior: none; }
   .ct-sent { left: calc(196 * var(--u)); width: calc(184 * var(--u)); top: calc(106 * var(--u)); font-size: calc(14.5 * var(--u)); }
   .ct-sent strong { font-size: calc(32 * var(--u)); }
   .ct-sent { left: calc(208 * var(--u)); width: calc(174 * var(--u)); }
-  .ct-foot { left: 0; right: 0; padding: 0 82px 0 8px; text-align: center; white-space: nowrap; font-size: min(11px, 2.7vw); bottom: 2px; }
+  .ct-foot { left: 0; right: 0; text-align: center; white-space: nowrap; font-size: min(0.7rem, 2.8vw); line-height: 1.2; color: #fff6e0; text-shadow: 0 0 1px #5d3516, 0 0 2px #5d3516, 0 0 3px #5d3516, 0 0 4px #5d3516; bottom: 2px; }
 }
 
 /* ---- low windows: the letter begins higher up, so there is room to write */
