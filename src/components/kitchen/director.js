@@ -7,6 +7,7 @@ import { createPushes, glideEase, glideTime, nextStop } from './glide.js'
 import { createSound } from './sound.js'
 import { DONE, DRAWN, GATHERS, LEAVES, PANEL, PEELED, UNHURRIED, actAt, acts, cue, held, length, playAt, scrollAt, scrollFor, stills, stops, storyAt } from './timeline.js'
 import { TAGGED, createEnding, createWay, curve, lifted } from './thread.js'
+import { tellUndone } from './undone.js'
 import { createWriting } from './write.js'
 import { CHANGE, REST } from '../room/roomLight.js'
 
@@ -515,9 +516,11 @@ export function createDirector(root, onAct = () => {}) {
         if (opening() && !callFrame) callFrame = requestAnimationFrame(call)
       }, WAITS * 1000)
   }
+  // (the still picture of the opening lies a little after its beginning)
+  const undone = (t) => (reduced.matches && t < 0 ? 0 : range(t, L.open + 0.015, 1.04))
   function inkName(t, laptop) {
     if (reduced.matches && t < 0) t = L.open // the still picture of the opening
-    const k = range(t, L.open + 0.015, 1.04)
+    const k = undone(t)
     const text = (t > L.open + 0.015 && !reduced.matches) || calling > 0
     css(nameText, 'opacity', text ? '0' : '1')
     const above = text && t < 0.62
@@ -1467,6 +1470,7 @@ export function createDirector(root, onAct = () => {}) {
     gathering = t === GATHERS ? held(scrolled, 'gathers') : t > GATHERS ? 1 : 0
     leaving = t === LEAVES ? held(scrolled, 'leaves') : t > LEAVES ? 1 : 0
     load(raw)
+    tellUndone(undone(t))
     const stage = root.querySelector('.kitchen-stage')
     const on = t < cue.covered + 0.25
     show(stage, on)
@@ -1671,6 +1675,7 @@ export function createDirector(root, onAct = () => {}) {
       clearTimeout(lightNext)
       cancelAnimationFrame(callFrame)
       clearTimeout(callTimer)
+      tellUndone(0)
       sound.destroy()
       line = null
       window.removeEventListener('scroll', onScroll)

@@ -83,26 +83,48 @@ header :is(a, button) { pointer-events: auto; }
 .area:has(form :focus) :is(.sign, .room-entry) .sign-cut, :is(.sign, .room-entry):hover .sign-cut { animation: none; }
 
 /* The four stand in one line, always in the same order (signs.jsx); which way
-   each place lies, the tails say. The way to the whole kitchen (.room-entry)
-   comes last. --n counts them, --step is from one to the next. */
+   each place lies, the tails say. --n counts them, --step is from one to the
+   next. The way to the whole kitchen (.room-entry) is not one of them. */
 .sign:nth-child(1) { --n: 0; }
 .sign:nth-child(2) { --n: 1; }
 .sign:nth-child(3) { --n: 2; }
 .sign:nth-child(4) { --n: 3; }
-.room-entry { --n: 4; }
-/* ---- wide screens: a row at the top of every page, at the same place */
-:is(.signs, .room-entry) { --d: 60px; --row: 44px; --step: 96px; }
-:is(.sign, .room-entry) { --x: calc(50vw + (var(--n) - 2) * var(--step)); --y: var(--row); }
+/* ---- wide screens: a row at the top of every page, at the same place. A thread
+   wound round the four places makes them a group, and at home it is taken up
+   while the name comes undone, and leads their drawing back (loopOfThread.jsx); the way to the whole kitchen, as
+   large as they are, stands outside it at the left (Rain's wish). --pad is from
+   the outer discs to the line, --gap from the line to that disc. */
+:is(.signs, .room-entry) { --d: 60px; --row: 44px; --step: 96px; --pad: 17px; --gap: 18px; --foot: 0px; --line: #2b9c98; }
+:is(.sign, .room-entry) { --y: var(--row); }
+.sign { --x: calc(50vw + (var(--d) + var(--gap)) / 2 + (var(--n) - 1.5) * var(--step)); }
+.room-entry { --x: calc(50vw - var(--pad) - (var(--d) + var(--gap) + 3 * var(--step)) / 2); }
 @media (min-aspect-ratio: 95/100) and (min-height: 481px) {
   /* twice, to win over room.css in whichever order the two are loaded */
   .room-entry.room-entry { left: 0; right: auto; top: 0; translate: calc(var(--x) - 50%) calc(var(--y) - 50%); }
+  .room-entry .sign-cut { filter: drop-shadow(1.4px 0 0 var(--line)) drop-shadow(-1.4px 0 0 var(--line)) drop-shadow(0 1.4px 0 var(--line)) drop-shadow(0 -1.4px 0 var(--line)) drop-shadow(1px 1.5px .8px #3c260c4d); }
+  .signs .signs-thread {
+    display: block; position: fixed; z-index: calc(var(--over, 55) - 1); top: 3px; overflow: visible; pointer-events: none;
+    left: calc(50vw + (var(--gap) - 3 * var(--step)) / 2 - var(--pad)); width: calc(3 * var(--step) + var(--d) + 2 * var(--pad));
+    height: calc(2 * (var(--row) - 3px) + var(--foot));
+  }
 }
+/* the thread: its darker side, itself, and the twist in it */
+.signs-thread { display: none; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.signs-thread path:nth-child(1) { stroke: #8f3520; stroke-width: 3.6; translate: .5px .9px; }
+.signs-thread path:nth-child(2) { stroke: #cf5534; stroke-width: 3; }
+.signs-thread path:nth-child(3) { stroke: #f2a086; stroke-width: 1; stroke-dasharray: 2.5 5; }
+/* its bubble opens to the left, away from the group, where the name leaves room */
+@media (min-aspect-ratio: 95/100) and (min-height: 481px) and (min-width: 1000px) {
+  .room-entry .sign-say { left: auto; right: calc(100% + 14px); top: 50%; translate: 0 -50%; transform-origin: 100% 50%; border-radius: .8rem .9rem .8rem 1rem; }
+  .room-entry .sign-say::after { left: auto; right: -9.5px; top: 50%; margin: -7px 0 0; rotate: 135deg; }
+}
+@media (max-width: 1199px) { .room-entry .sign-say { max-width: 9.5em; text-align: center; } }
 
 /* Home: once the story begins the row draws back, half over the top edge and
    half see-through, and a disc comes out for a pointer, the keyboard or a first
    tap (signs.jsx). Only here: on the other pages they never hide or fade. Over
    the menu bar, whose strip of wall appears at the closing screen. */
-[data-at='bench'] { --over: 60; }
+[data-at='bench'] { --over: 61; }
 [data-at='bench'] .sign { position: fixed; left: 0; top: 0; margin: 0; translate: calc(var(--x) - 50%) calc(var(--y) - 50%); }
 [data-at='bench'] .sign, .area:has([data-at='bench']) .room-entry {
   transition: translate .6s cubic-bezier(.3, .8, .3, 1), opacity .3s;
@@ -138,11 +160,11 @@ header :is(a, button) { pointer-events: auto; }
 }
 
 /* the names under them end before what the page shows */
-@media (min-width: 1900px) { :is(.signs, .room-entry) { --row: 41px; --step: 116px; } }
+@media (min-width: 1900px) { :is(.signs, .room-entry) { --row: 41px; --step: 116px; --pad: 38px; --gap: 60px; --foot: 18px; } }
 @media (min-aspect-ratio: 95/100) and (max-width: 1199px) {
   :is(.signs, .room-entry) { --d: 54px; --step: 76px; }
 }
-@media (min-aspect-ratio: 95/100) and (max-width: 899px) { :is(.signs, .room-entry) { --d: 46px; --step: 54px; } }
+@media (min-aspect-ratio: 95/100) and (max-width: 899px) { :is(.signs, .room-entry) { --d: 46px; --step: 54px; --pad: 13px; --gap: 12px; } }
 @media (min-aspect-ratio: 95/100) and (max-height: 760px) { :is(.signs, .room-entry) { --d: 50px; --row: 36px; } }
 @media (min-aspect-ratio: 95/100) and (max-width: 899px) and (max-height: 760px) { :is(.signs, .room-entry) { --d: 46px; } }
 
@@ -171,4 +193,4 @@ header :is(a, button) { pointer-events: auto; }
 @media (prefers-reduced-motion: reduce) { [data-at='bench'] .sign, .area .room-entry { transition: none !important; } .signs .sign .sign-say, .room-entry .sign-say { transition: none !important; } :is(.sign, .room-entry) .sign-cut { animation: none; transition: none; } }
 
 /* while the eye turns towards one of them (turnTo in journey.js) */
-[data-turning] .signs .sign { opacity: 0 !important; }
+[data-turning] .signs .sign, [data-turning] .signs-thread { opacity: 0 !important; }

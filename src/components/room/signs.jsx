@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { prepareTurn, turnTo } from './journey'
 import { wayTo } from './roomLayout'
 import { names, pages } from './roomPicture'
+import LoopOfThread from './loopOfThread'
 import { scenes } from './scenes'
 import './signs.css'
 
@@ -66,14 +67,19 @@ export default function Signs({ path }) {
     return () => clearTimeout(later)
   }, [router, here])
   const nav = useRef(null)
-  // On the home page the row draws back over the top edge once the story begins.
+  // whether the thread leads the row, and wants it drawn back (loopOfThread.jsx)
+  const row = useRef({ led: false, aside: false, move() {} })
+  // On the home page the row draws back over the top edge once the story begins:
+  // where there is a thread round it, as soon as that is off its top.
   useEffect(() => {
     if (here !== 'bench') return
     const set = nav.current.dataset
     const move = () => {
-      set.aside = window.scrollY > window.innerHeight * 0.12
+      const { led, aside } = row.current
+      set.aside = led ? aside : window.scrollY > window.innerHeight * 0.12
       delete set.out
     }
+    row.current.move = move
     move()
     window.addEventListener('scroll', move, { passive: true })
     return () => window.removeEventListener('scroll', move)
@@ -101,6 +107,8 @@ export default function Signs({ path }) {
           <Disc tail picture={`${pictures[id] ?? id}-${paper}`} say={pages[id]}>{names[id]}</Disc>
         </a>
       ))}
+      {/* last, for the discs are counted (signs.css) */}
+      <LoopOfThread key={here} row={here === 'bench' ? row : null} />
     </nav>
   )
 }

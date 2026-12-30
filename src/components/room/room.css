@@ -5,7 +5,7 @@
   font:inherit;font-size:clamp(.76rem,1.3vw,.96rem);font-weight:600;
   padding:.45rem .8rem;cursor:pointer;white-space:nowrap;
 }
-/* the way to the whole kitchen, a paper disc: the last in the row on a wide
+/* the way to the whole kitchen, a paper disc: at the left of the row on a wide
    screen (signs.css), in the corner on a phone */
 .room-entry {
   position:fixed;z-index:61;width:var(--d);height:var(--d);
