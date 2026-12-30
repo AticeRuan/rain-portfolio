@@ -22,7 +22,7 @@ export const resume = {
     { label: 'LinkedIn', text: 'linkedin.com/in/rain-ruan', href: 'https://www.linkedin.com/in/rain-ruan/' },
     { label: 'GitHub', text: 'github.com/AticeRuan', href: 'https://github.com/AticeRuan' },
     { label: 'Website', text: 'rain-ruan.info', href: 'https://rain-ruan.info' },
-    { label: 'Apps', text: 'rain-dev.site/en', href: 'https://rain-dev.site/en/' },
+    { label: 'Live apps', text: 'rain-dev.site/en', href: 'https://rain-dev.site/en/' },
   ],
   work: [
     {

@@ -54,7 +54,7 @@ const school = `<h3>${esc(e.degree)}</h3><p class="facts"><b>${esc(e.institution
 
 const name = `<h1>${esc(resume.name)}</h1><p class="role">${esc(resume.title)}</p>`
 // Rain Dev, the site of Rain's own apps
-const apps = (words) => `<a class="apps" href="${resume.contact.find(({ label }) => label === 'Apps').href}" target="_blank" rel="noopener">${words}</a>`
+const apps = (words) => `<a class="apps" href="${resume.contact.find(({ label }) => label === 'Live apps').href}" target="_blank" rel="noopener">${words}</a>`
 const profile = resume.page.profile.map((t) => `<p>${esc(t).replace('apps of my own', apps)}</p>`)
 const mark = `<p class="mark"><span>${esc(resume.page.profileHighlight)}</span></p>`
 
@@ -64,7 +64,7 @@ const contents = (list) => `<ol class="contents">${list.join('')}</ol>`
 
 const bag = `${img('bag', 'bag')}<h2>Take it home</h2>`
 const download = '<p>The whole resume on paper, projects included.</p><a class="btn red" href="/resume/download" download="Rain_Ruan_Resume.pdf">Download PDF</a>'
-const more = `<p class="more"><a href="/portfolio">See my work in the Pantry</a>${apps('See my apps at Rain Dev')}<a href="/contact">Talk over a cup of tea</a></p>`
+const more = `<p class="more"><a href="/portfolio">See my work in the Pantry</a>${apps('View my live apps')}<a href="/contact">Talk over a cup of tea</a></p>`
 
 // A part that is a function gives itself in n pieces, for a screen too small for
 // all of it.
