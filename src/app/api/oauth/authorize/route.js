@@ -1,5 +1,5 @@
 import { isKey, open, originOf, sign } from '@/lib/portfolio/access'
-import { resourceOf, sameReturn } from '@/lib/portfolio/oauth'
+import { doorAsked, resourceOf, sameReturn } from '@/lib/portfolio/oauth'
 
 const safe = (text) => String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 const page = (body, status = 200) => new Response(
@@ -25,14 +25,19 @@ const sendBack = (req, back, params, answer) => {
 const wrong = (req, params) =>
   params.get('response_type') !== 'code' ? 'unsupported_response_type'
     : params.get('code_challenge_method') !== 'S256' || !/^[\w-]{43}$/.test(params.get('code_challenge') ?? '') ? 'invalid_request'
-      : (params.get('resource') ?? resourceOf(req)) !== resourceOf(req) ? 'invalid_target'
+      : !doorAsked(req, params) ? 'invalid_target'
         : null
 
-function ask({ client, back }, params, bad) {
+const DOES = {
+  portfolio: (name) => `<h1>Let ${name} change your portfolio?</h1><p>It will be able to add projects and change them. It cannot delete any, and it cannot read your letters.</p>`,
+  letters: (name) => `<h1>Let ${name} read your letters?</h1><p>It will be able to read what visitors wrote to you on the contact page, with their email addresses, and to mark letters as passed on. It cannot change your projects.</p>`,
+}
+
+function ask({ client, back }, params, door, bad) {
   const kept = [...params].filter(([name]) => name !== 'key').map(([name, value]) => `<input type="hidden" name="${safe(name)}" value="${safe(value)}">`).join('')
   const { hostname, protocol } = new URL(back)
   return page(
-    `<h1>Let ${safe(client.name)} change your portfolio?</h1><p>It will be able to add projects and change them. It cannot delete any. You will be sent to <b>${safe(hostname)}</b>.</p>${
+    `${DOES[door](safe(client.name))}<p>You will be sent to <b>${safe(hostname)}</b>.</p>${
       protocol === 'http:' ? '<p>That is a program on this computer. Go on only if you started this yourself.</p>' : ''
     }${bad ? '<p class="bad" role="alert">That is not the key.</p>' : ''}<form method="post"><label>Portfolio key<input type="password" name="key" required autofocus autocomplete="current-password"></label>${kept}<button>Connect</button></form>`,
     bad ? 401 : 200,
@@ -45,7 +50,7 @@ export function GET(req) {
   const asked = read(params)
   if (!asked) return lost()
   const error = wrong(req, params)
-  return error ? sendBack(req, asked.back, params, { error }) : ask(asked, params)
+  return error ? sendBack(req, asked.back, params, { error }) : ask(asked, params, doorAsked(req, params))
 }
 export async function POST(req) {
   const params = new URLSearchParams(await req.text())
@@ -55,8 +60,8 @@ export async function POST(req) {
   if (error) return sendBack(req, asked.back, params, { error })
   if (!isKey(params.get('key'))) {
     await new Promise((resolve) => setTimeout(resolve, 1000))
-    return ask(asked, params, true)
+    return ask(asked, params, doorAsked(req, params), true)
   }
-  const code = sign('code', { client: asked.client.id, back: asked.back, challenge: params.get('code_challenge'), resource: resourceOf(req) }, 120)
+  const code = sign('code', { client: asked.client.id, back: asked.back, challenge: params.get('code_challenge'), resource: resourceOf(req, doorAsked(req, params)) }, 120)
   return sendBack(req, asked.back, params, { code })
 }

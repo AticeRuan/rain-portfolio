@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { checkLetter, LONGEST } from '../src/lib/letters/check.js'
 import { ALL, EACH, fromHere, markOf, postLetter } from '../src/lib/letters/post.js'
+import { markForwarded, MOST, readLetters } from '../src/lib/letters/read.js'
 
 const id = (n = 0) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
 const hello = { id: id(), message: ' Hello Rain ', email: 'a@b.co' }
@@ -58,4 +59,38 @@ test('only the site itself may post, and no address is kept', () => {
   assert.equal(markOf(at, 's', 0), markOf(at, 's', 1000))
   assert.notEqual(markOf(at, 's', 0), markOf(at, 's', 864e5))
   assert.equal(markOf(new Headers(), 's'), '')
+})
+
+// Enough of the database to read and mark.
+function drawer(kept) {
+  const has = (which) => kept.filter((l) => (!('forwarded' in which) || l.forwarded === null) && (!which._id || which._id.$in.includes(l._id)))
+  return {
+    find: (which) => {
+      let found = has(which)
+      const chain = {
+        sort: ({ createdAt }) => ((found = [...found].sort((a, b) => createdAt * (a.createdAt - b.createdAt))), chain),
+        limit: (n) => ((found = found.slice(0, n)), chain),
+        lean: async () => found,
+      }
+      return chain
+    },
+    countDocuments: async (which) => has(which).length,
+    updateMany: async (which, { $set }) => ({ modifiedCount: has(which).map((l) => Object.assign(l, $set)).length }),
+  }
+}
+test('new letters are read oldest first, and once marked not again', async () => {
+  const kept = Array.from({ length: MOST + 2 }, (_, n) => ({ _id: id(n), message: `${n}`, email: '', visitor: 'secret', forwarded: null, createdAt: new Date(n) })).reverse()
+  const letters = drawer(kept)
+  const first = await readLetters(false, letters)
+  assert.equal(first.letters.length, MOST)
+  assert.equal(first.more, 2)
+  assert.deepEqual(first.letters[0], { id: id(0), sent: new Date(0), from: null, message: '0', forwarded: null })
+  const ids = first.letters.map((l) => l.id)
+  assert.equal(await markForwarded(ids, letters, new Date(5)), MOST)
+  assert.equal(await markForwarded(ids, letters, new Date(9)), 0)
+  assert.deepEqual(kept.at(-1).forwarded, new Date(5))
+  const second = await readLetters(false, letters)
+  assert.deepEqual(second.letters.map((l) => l.message), [`${MOST}`, `${MOST + 1}`])
+  assert.equal(second.more, 0)
+  assert.equal((await readLetters(true, letters)).letters[0].message, `${MOST + 1}`)
 })

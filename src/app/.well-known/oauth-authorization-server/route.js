@@ -1,5 +1,5 @@
 import { hasKey, originOf } from '@/lib/portfolio/access'
-import { open, SCOPE } from '@/lib/portfolio/oauth'
+import { open, SCOPES } from '@/lib/portfolio/oauth'
 
 export function GET(req) {
   if (!hasKey()) return new Response(null, { status: 404 })
@@ -14,7 +14,7 @@ export function GET(req) {
       grant_types_supported: ['authorization_code', 'refresh_token'],
       code_challenge_methods_supported: ['S256'],
       token_endpoint_auth_methods_supported: ['none'],
-      scopes_supported: [SCOPE],
+      scopes_supported: SCOPES,
       authorization_response_iss_parameter_supported: true,
     },
     { headers: open },
