@@ -1,7 +1,7 @@
 # Explore the Kitchen (the room)
 
 Visitors see it as "Explore the Kitchen"; in the code it is the room, and its
-address is /#menu (an old /#room link still opens it).
+address is /#menu.
 
 The room is a preview phase layered 2.5D scene, not a composite illustration.
 The furniture drafts are drawn in code and painted by the **same** original

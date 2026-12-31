@@ -11,7 +11,3 @@ export function nameFrom(title) {
 
 // in one line, for a browser tab or a screen reader
 export const fullTitle = ({ title, subtitle }) => (subtitle ? `${title}: ${subtitle}` : title)
-
-// The address is made from the name. A project that got a new name is still
-// found at its old address, and is sent on from there.
-export const MOVED = { 'ballance-checklist': 'site-checklist' }
