@@ -20,8 +20,8 @@ test('resume generates a two-page A4 PDF with contact links', async () => {
 test('latest projects and AI integration skills remain in the shared data', () => {
   assert.ok(resume.projects.some((project) => project.title.startsWith('Danzi')))
   assert.ok(resume.projects.some((project) => project.title.startsWith('HupCast') && project.bullets.some((bullet) => bullet.includes('Model Context Protocol'))))
-  const items = resume.skills.flatMap((group) => group.items)
-  for (const skill of ['Enterprise Solutions', 'Vibe Coding', 'MCP Configuration & Integration', 'Context Engineering', 'SAP BW', 'SQL', 'dbt Cloud', 'ETL', 'Power BI', 'Database Design', 'AWS', 'Amazon Athena']) {
+  const items = [...resume.skills, ...resume.tools.flatMap(({ parts }) => parts)].flatMap((part) => part.items)
+  for (const skill of ['Data Modelling', 'ELT Development', 'Database Design', 'AI-Assisted Development', 'MCP Integration', 'Context Engineering', 'SAP BW', 'SQL', 'dbt Cloud', 'Power BI', 'Redshift', 'Athena', 'Excel']) {
     assert.ok(items.includes(skill))
   }
   assert.ok(resume.work[0].title.includes('Data Engineering'))
@@ -38,10 +38,12 @@ test('the recipe book holds the same facts on both kinds of page', async () => {
   for (const { where, copy } of [spread, phone]) {
     const html = copy.join('')
     for (const job of resume.work) for (const text of [job.title, job.organisation, job.date]) assert.ok(html.includes(text), text)
-    for (const group of resume.skills) {
-      assert.ok(group.webItems.every((item) => group.items.includes(item)))
-      for (const item of group.webItems) assert.ok(html.includes(`<li>${item.replaceAll('&', '&amp;')}</li>`), item)
+    for (const { label, items, web = items } of resume.tools.flatMap(({ parts }) => parts)) {
+      assert.ok(web.every((item) => items.some((full) => full.startsWith(item))))
+      if (label) assert.ok(html.includes(`<li class="label">${label.replaceAll('&', '&amp;')}</li>`), label)
+      for (const item of web) assert.ok(html.includes(`<li>${item.replaceAll('&', '&amp;')}</li>`), item)
     }
+    for (const { label, items } of resume.skills) for (const text of [`<h3>${label}</h3>`, ...items.map((item) => `<li>${item.replaceAll('&', '&amp;')}</li>`)]) assert.ok(html.includes(text), text)
     for (const text of [resume.name, resume.title, resume.page.profileHighlight, resume.education.degree, resume.education.institution, resume.education.award]) assert.ok(html.includes(text.replaceAll('&', '&amp;')), text)
     assert.ok(html.includes('href="/resume/download"'))
     // Rain Dev: from the first page's words and from the last page

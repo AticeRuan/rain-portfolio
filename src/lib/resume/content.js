@@ -135,11 +135,30 @@ export const resume = {
     // two commendation letters: July and December 2024
     award: 'Student Commendation ×2, 2024',
   },
+  // What Rain can do, apart from what Rain does it with (`tools`), so that a
+  // skill never stands in a row of products.
   skills: [
-    { group: 'Data Engineering & Analytics', items: ['SAP BW', 'SQL', 'dbt Cloud', 'ETL', 'Database Design', 'Data Modelling', 'Data Transformation', 'AWS', 'Amazon Redshift', 'Amazon Athena', 'Power BI', 'Amazon QuickSight', 'SAP Analytics Cloud'], webItems: ['SAP BW', 'SQL', 'dbt Cloud', 'ETL', 'Database Design', 'Data Modelling', 'AWS', 'Amazon Redshift', 'Amazon Athena', 'Power BI', 'Amazon QuickSight', 'SAP Analytics Cloud'] },
-    { group: 'Development & Automation', items: ['Enterprise Solutions', 'Vibe Coding', 'MCP Configuration & Integration', 'Context Engineering', 'Git', 'Docker', 'Agile/Scrum', 'Power Apps', 'Power Automate', 'SharePoint'], webItems: ['Enterprise Solutions', 'Vibe Coding', 'MCP Configuration & Integration', 'Context Engineering', 'Git', 'Power Apps', 'Power Automate'] },
-    { group: 'Frontend & Mobile Development', items: ['React.js', 'Next.js', 'React Native', 'JavaScript', 'TypeScript', 'HTML5', 'CSS3', 'Tailwind CSS', 'Framer Motion', 'Redux'], webItems: ['React.js', 'Next.js', 'React Native', 'JavaScript', 'TypeScript', 'Tailwind CSS'] },
-    { group: 'Backend & Databases', items: ['Node.js', 'Express.js', 'C#', 'Python', 'RESTful APIs', 'MongoDB', 'Firebase', 'MySQL', 'SQL Server', 'JWT'], webItems: ['Node.js', 'RESTful APIs', 'MongoDB', 'Firebase', 'SQL Server', 'MySQL'] },
-    { group: 'Design & Prototyping', items: ['Figma', 'UI/UX Design', 'User-Centred Design', 'UX Iteration', 'Responsive Design', 'Information Design', 'Interactive Prototyping', 'Technical Documentation'], webItems: ['Figma', 'UI/UX Design', 'UX Iteration', 'Responsive Design'] },
+    { label: 'Data', items: ['Data Modelling', 'ELT Development', 'Data Transformation', 'Data Validation', 'Database Design'] },
+    { label: 'Development', items: ['Frontend & Mobile Development', 'RESTful API Development', 'AI-Assisted Development', 'MCP Integration', 'Context Engineering'] },
+    { label: 'Design', items: ['UI/UX Design', 'User-Centred Design', 'Responsive Design', 'Interactive Prototyping', 'Technical Documentation'] },
+  ],
+  // The web page has the groups' names and a part's `web` items, where it has
+  // them; the PDF has a line for each part.
+  tools: [
+    { group: 'Data & Analytics', parts: [
+      { label: 'Data & Databases', items: ['SAP BW', 'dbt Cloud', 'MongoDB', 'MySQL'] },
+      { label: 'Analytics', items: ['Power BI', 'SAP Analytics Cloud', 'Amazon QuickSight'] },
+    ] },
+    { group: 'Cloud & Platforms', parts: [
+      { label: 'Amazon (AWS)', items: ['Redshift', 'Athena'] },
+      { label: 'Microsoft', items: ['SQL Server', 'Azure AI Speech', 'Power Apps', 'Power Automate', 'SharePoint', 'Excel'], web: ['SQL Server', 'Azure AI Speech', 'Power Apps', 'Power Automate', 'Excel'] },
+      { label: 'Google Cloud', items: ['Firebase (Firestore, Cloud Storage, Authentication)'], web: ['Firebase'] },
+      { label: 'Cloudflare', items: ['Workers', 'D1'] },
+    ] },
+    { group: 'Code & Design', parts: [
+      { label: 'Languages', items: ['SQL', 'JavaScript', 'TypeScript', 'Python', 'C#', 'HTML5', 'CSS3'], web: ['SQL', 'JavaScript', 'TypeScript', 'Python'] },
+      { label: 'Frameworks', items: ['React.js', 'Next.js', 'React Native', 'Node.js', 'Express.js', 'Tailwind CSS', 'Framer Motion', 'Redux'], web: ['React.js', 'Next.js', 'React Native', 'Node.js', 'Tailwind CSS'] },
+      { label: 'Design & Workflow', items: ['Figma', 'Git', 'Docker'], web: ['Figma', 'Git'] },
+    ] },
   ],
 }
