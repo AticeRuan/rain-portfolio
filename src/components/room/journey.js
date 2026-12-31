@@ -8,12 +8,9 @@ import { GROW, landingOf, modeOf, scenes } from './scenes'
 // Going from one page of the site to another behind the steam. The steam hangs
 // on the document itself, so it outlives the page that raised it; whichever
 // page comes next takes it over from here.
-// The address of the full kitchen. It used to be #room: such links still open it.
+// The address of the full kitchen.
 export const address = '#menu'
-export const atRoom = () => {
-  if (location.hash === '#room') history.replaceState(history.state, '', `${location.pathname}${location.search}${address}`)
-  return location.hash === address
-}
+export const atRoom = () => location.hash === address
 
 let under = null // { steam, piece, to: 'page' or 'room' }
 

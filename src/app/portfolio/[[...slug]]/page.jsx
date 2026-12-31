@@ -1,6 +1,6 @@
-import { fullTitle, MOVED } from '@/lib/portfolio/names'
+import { fullTitle } from '@/lib/portfolio/names'
 import { cache } from 'react'
-import { notFound, permanentRedirect } from 'next/navigation'
+import { notFound } from 'next/navigation'
 import Pantry from '@/components/pantry/pantry'
 import { shelfProjects } from '@/lib/portfolio/projects'
 import { pageMeta, short, tabTitle } from '@/lib/site'
@@ -19,7 +19,6 @@ async function find(params) {
   const [slug, ...more] = ((await params).slug ?? []).map(decodeURIComponent)
   const projects = await read()
   const project = slug && projects?.find((p) => p.slug === slug)
-  if (!project && !more.length && Object.hasOwn(MOVED, slug ?? '')) permanentRedirect(`/portfolio/${MOVED[slug]}`)
   if (more.length || (slug && projects && !project)) notFound()
   return { projects, project }
 }

@@ -1,6 +1,6 @@
 # The Fridge page
 
-Layers for `/fridge` (social links, `src/components/fridge`), painted by the same
+Layers for `/social` (social links, `src/components/fridge`), painted by the same
 List-to-Share brush program as the room.
 
 ```bash
