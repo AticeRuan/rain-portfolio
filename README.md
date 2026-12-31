@@ -6,7 +6,6 @@ A personal portfolio website built with Next.js, React and MongoDB. The site sho
 
 - Next.js 15
 - React 19
-- NextUI
 - Tailwind CSS
 - Framer Motion
 - MongoDB and Mongoose
