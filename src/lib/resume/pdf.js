@@ -23,7 +23,8 @@ const palette = {
 
 // Word wrap using the actual PDF font metrics; split an exceptionally long
 // word too, so URLs or later edits cannot spill outside a column.
-function wrap(value, font, size, width) {
+// `taken` is the room a label has at the start of the first line.
+function wrap(value, font, size, width, taken = 0) {
   const words = value.trim().split(/\s+/)
   const lines = []
   let line = ''
@@ -38,7 +39,7 @@ function wrap(value, font, size, width) {
     }
     if (!rest) continue
     const candidate = line ? `${line} ${rest}` : rest
-    if (font.widthOfTextAtSize(candidate, size) > width && line) {
+    if (font.widthOfTextAtSize(candidate, size) > width - (lines.length ? 0 : taken) && line) {
       lines.push(line)
       line = rest
     } else line = candidate
@@ -52,10 +53,11 @@ const heightOf = (lines) => lines.reduce((sum, line) => sum + line.height, 0)
 
 function makeLayout(fonts) {
   const text = (value, width, options = {}) => {
-    const { font = fonts.body, size = 9.5, leading = size * 1.24, indent = 0, colour = palette.ink, bullet = false, link } = options
-    return wrap(value, font, size, width - indent).map((line, index) => ({
+    const { font = fonts.body, size = 9.5, leading = size * 1.24, indent = 0, colour = palette.ink, bullet = false, link, label } = options
+    const lead = label && { text: label, font: fonts.bold, width: fonts.bold.widthOfTextAtSize(`${label} `, size) }
+    return wrap(value, font, size, width - indent, lead?.width).map((line, index) => ({
       text: line, font, size, height: leading, indent, colour,
-      bullet: bullet && index === 0, link,
+      bullet: bullet && index === 0, link, lead: index === 0 ? lead : undefined,
     }))
   }
   const heading = (value, width) => [
@@ -87,12 +89,12 @@ function makeLayout(fonts) {
     ...text(education.award, width, { size: 9.1, leading: 12, colour: palette.muted }),
     spacer(11),
   ]])
-  const skills = (width, groups) => section('Technical Skills', groups.map(({ group, items }) => [
-    ...text(group, width, { font: fonts.bold, size: 9.5, leading: 12 }),
-    ...text(items.join(', '), width, { size: 9.25, leading: 11.9 }),
-    spacer(7),
+  // a line for each row, its label in bold
+  const rows = (title, width, list) => section(title, list.map(({ label, items }, i) => [
+    ...text(items.join(', '), width, { size: 9.25, leading: 12, label: `${label}:` }),
+    spacer(i === list.length - 1 ? 10 : 4.5),
   ]))
-  return { text, heading, entry, section, contact, educationBlocks, skills }
+  return { text, heading, entry, section, contact, educationBlocks, rows }
 }
 
 function drawLines(doc, page, lines, x, top) {
@@ -102,7 +104,8 @@ function drawLines(doc, page, lines, x, top) {
       const tx = x + line.indent
       const baseline = y - line.size
       if (line.bullet) page.drawText('•', { x: x + 3, y: baseline, size: line.size, font: line.font, color: line.colour })
-      page.drawText(line.text, { x: tx, y: baseline, size: line.size, font: line.font, color: line.colour })
+      if (line.lead) page.drawText(line.lead.text, { x: tx, y: baseline, size: line.size, font: line.lead.font, color: line.colour })
+      page.drawText(line.text, { x: tx + (line.lead?.width ?? 0), y: baseline, size: line.size, font: line.font, color: line.colour })
       if (line.link) {
         const width = line.font.widthOfTextAtSize(line.text, line.size)
         page.drawLine({ start: { x: tx, y: baseline - 1.4 }, end: { x: tx + width, y: baseline - 1.4 }, thickness: 0.45, color: palette.muted })
@@ -201,11 +204,11 @@ export async function generateResumePdf() {
 
   const projectBlocks = (title, items, width) => layout.section(title, items.map((item) => layout.entry(item, width)))
 
-  // Work comes first; the projects follow across the whole next page.
-  spread(projectBlocks('Work Experience', resume.work, LEFT.width), [
+  // Work comes first, with education under it; the projects follow across the whole next page.
+  spread([...projectBlocks('Work Experience', resume.work, LEFT.width), ...layout.educationBlocks(LEFT.width)], [
     ...layout.contact(RIGHT.width),
-    ...layout.educationBlocks(RIGHT.width),
-    ...layout.skills(RIGHT.width, resume.skills),
+    ...layout.rows('Core Skills', RIGHT.width, resume.skills),
+    ...layout.rows('Tools & Technologies', RIGHT.width, resume.tools.flatMap(({ parts }) => parts)),
   ], true)
   spread(projectBlocks('Project Experience', resume.projects, FULL_WIDTH))
 

@@ -36,16 +36,25 @@ const facts = (job) => `<p class="facts"><b>${esc(job.organisation)}</b><span>${
 const dish = (job, art, tools) => `<section class="dish">${img(art, 'dish-art')}<h3>${esc(job.title)}</h3>${facts(job)}<p>${esc(job.page.join(' '))}</p>${chips(tools)}</section>`
 const lead = (job, art) => `<div class="lead">${img(art, 'lead-art')}<h3>${esc(job.title)}</h3>${facts(job)}</div>`
 
-const jars = ['jar-data', 'jar-auto', 'jar-front', 'jar-back', 'jar-design']
-const colours = ['mint', 'yel', 'blue', 'mint', 'peach']
-const shelf = (i, items = resume.skills[i].webItems) => `<section class="shelf">${img(jars[i])}<div><h3>${esc(resume.skills[i].group)}</h3>${chips(items, colours[i])}</div></section>`
-const shelves = [0, 1, 2, 3, 4]
+// Two kinds of shelf: what Rain can do, then the tools for it.
+const cans = resume.skills.map(({ label, items }) => ({ group: label, parts: [{ items }] }))
+const goods = [...cans, ...resume.tools]
+const jars = ['jar-back', 'jar-front', 'jar-design', 'jar-data', 'jar-cloud', 'jar-auto']
+const colours = ['mint', 'yel', 'peach', 'mint', 'blue', 'yel']
+// what the page shows of a shelf: each item with its part's label
+const shown = (i) => goods[i].parts.flatMap(({ label, items, web = items }) => web.map((item) => [label, item]))
+// a row of chips for each part, its label in front
+const rows = (list, colour) => [...new Set(list.map(([label]) => label))]
+  .map((name) => chips(list.filter(([label]) => label === name).map(([, item]) => item), colour).replace('<li>', name ? `<li class="label">${esc(name)}</li><li>` : '<li>')).join('')
+const shelf = (i, list = shown(i)) => `<section class="shelf">${img(jars[i])}<div><h3>${esc(goods[i].group)}</h3>${rows(list, colours[i])}</div></section>`
 // a long shelf on n pages
 const shelfOn = (i) => (n) => {
-  const items = resume.skills[i].webItems
-  const each = Math.ceil(items.length / n)
-  return Array.from({ length: Math.ceil(items.length / each) }, (_, k) => shelf(i, items.slice(k * each, (k + 1) * each)))
+  const list = shown(i)
+  const each = Math.ceil(list.length / n)
+  return Array.from({ length: Math.ceil(list.length / each) }, (_, k) => shelf(i, list.slice(k * each, (k + 1) * each)))
 }
+const canHead = head('What I can cook', 'Core skills')
+const toolHead = head('Ingredients', 'Tools &amp; technologies')
 
 const e = resume.education
 const method = (list, start = 1) => `<ol class="method" start="${start}" style="counter-reset:m ${start - 1}">${list.map((b) => `<li>${esc(b)}</li>`).join('')}</ol>`
@@ -59,7 +68,7 @@ const profile = resume.page.profile.map((t) => `<p>${esc(t).replace('apps of my 
 const mark = `<p class="mark"><span>${esc(resume.page.profileHighlight)}</span></p>`
 
 const line = ([id, title, note]) => `<li><button type="button" data-sound="" data-go="${id}"><b>${title}</b><i></i><span>{${id}}</span><small>${note}</small></button></li>`
-const lines = [['work', 'Work experience', 'Main dishes'], ['skills', 'Technical skills', 'Ingredients'], ['education', 'Education', 'Cooking school'], ['away', 'Full resume', 'To take away, as a PDF']].map(line)
+const lines = [['work', 'Work experience', 'Main dishes'], ['skills', 'Skills and tools', 'What I can cook, and with what'], ['education', 'Education', 'Cooking school'], ['away', 'Full resume', 'To take away, as a PDF']].map(line)
 const contents = (list) => `<ol class="contents">${list.join('')}</ol>`
 
 const bag = `${img('bag', 'bag')}<h2>Take it home</h2>`
@@ -87,8 +96,14 @@ const chapters = (phone) => [
   },
   {
     id: 'skills',
-    pages: [head('Ingredients', 'Technical skills') + shelf(0) + shelf(1), `<div class="shelves">${shelf(2)}${shelf(3)}${shelf(4)}</div>`],
-    parts: [head('Ingredients', 'Technical skills'), ...shelves.map(shelfOn)],
+    pages: [canHead + shelf(0) + shelf(1) + shelf(2)],
+    parts: [canHead, ...[0, 1, 2].map(shelfOn)],
+  },
+  // under the Skills tab as well, but always from the top of a page
+  {
+    id: 'tools',
+    pages: [toolHead + shelf(3) + shelf(4), `<div class="shelves">${shelf(5)}</div>`],
+    parts: [toolHead, ...[3, 4, 5].map(shelfOn)],
   },
   {
     id: 'education',

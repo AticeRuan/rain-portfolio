@@ -474,6 +474,17 @@ body:has(.recipe) {
   width: auto;
   justify-self: center;
 }
+.recipe .chips li.label {
+  padding-inline: 0 .2em;
+  font-weight: 700;
+  border-image: none;
+}
+.recipe .chips li.label::after {
+  content: ':';
+}
+.recipe .chips+.chips {
+  margin-top: .4em;
+}
 .recipe .shelf {
   display: grid;
   grid-template-columns: 6.4em 1fr;
